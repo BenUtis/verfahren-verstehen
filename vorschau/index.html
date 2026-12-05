@@ -274,6 +274,7 @@ const VV=(t,c)=>`<b class="v" style="color:${c||"inherit"}">${t}</b>`;
 const FR=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
 const PK=(k,t)=>`<span class="pk${k}">${num(t)}</span>`;
 const num=x=>String(x).replace("-","−").replace(".",",");
+const ABS=h=>`<span class="absv" style="display:inline-block;vertical-align:middle;border-left:2px solid currentColor;border-right:2px solid currentColor;padding:0 2px;margin:0 2px;line-height:1">${h}</span>`;
 const cv=(...a)=>`<span class="cv">${a.map(x=>`<span>${num(x)}</span>`).join("")}</span>`;
 const LG=(rows,cls)=>`<table class="lgs${cls?" "+cls:""}">${rows.map(r=>{const op=r[0]==="~";if(op)r=r.slice(1);const ei=r.indexOf("=");return `<tr${op?' class="op"':""}>${r.map((c,i)=>`<td class="${i==0?"l":i==ei?"e":i>ei&&ei>0?"r":""}">${c}</td>`).join("")}</tr>`}).join("")}</table>`;
 const SVB=t=>`<span class="svb">${t}</span>`, DVC=t=>`<span class="dvc">${t}</span>`;
@@ -440,7 +441,7 @@ const P=o=>PROCS.push(o);
 (()=>{
   const O=M(0,0,0), X=M(3,0,0), Fp=M(3,4,0), Pp=M(3,4,2.6);
   const bx=[[O,X],[X,Fp],[Fp,Pp],[O,M(0,4,0)],[M(0,4,0),Fp],[M(0,0,2.6),M(3,0,2.6)],[M(3,0,2.6),Pp],[Pp,M(0,4,2.6)],[M(0,4,2.6),M(0,0,2.6)],[O,M(0,0,2.6)],[X,M(3,0,2.6)],[M(0,4,0),M(0,4,2.6)]];
-  P({id:"lv",given:`${VV("a",C.line)} mit a₁, a₂, a₃`,group:"Grundlagen",title:"Länge eines Vektors",short:"Zweimal Pythagoras",goal:`|${VV("a")}|`,
+  P({id:"lv",given:`${VV("a",C.line)} = ${cv("a₁","a₂","a₃")}`,group:"Grundlagen",title:"Länge eines Vektors",short:"Zweimal Pythagoras",goal:`|${VV("a")}|`,
     view:{az:-34,el:18},
     els:[
       edges("box",bx,C.grey,{w:1.6}),
@@ -458,14 +459,14 @@ const P=o=>PROCS.push(o);
     steps:[
       {show:["box","a","O"],t:`Gegeben ist ein Vektor ${VV("a",C.line)} mit den Koordinaten a₁, a₂, a₃. Als Pfeil vom Ursprung aus ist er die Raumdiagonale eines Quaders. Berechnen Sie die Länge von ${VV("a")}.<br><b>Was ist gesucht?</b>`},
       {show:["sought"],t:`Gesucht ist die <b>Länge</b> (der Betrag) |${VV("a")}| des Vektors.`},
-      {show:["res"],hide:["sought"],h:"Ergebnis",t:`<b>|${VV("a")}| = √(a₁² + a₂² + a₃²)</b><br>Der Abstand zweier Punkte A und B ist die Länge des Verbindungsvektors: |${VV("AB")}|.`},
+      {show:["res"],hide:["sought"],h:"Ergebnis",t:`<b>|${VV("a")}| = ${ABS(cv("a₁","a₂","a₃"))} = √(a₁² + a₂² + a₃²)</b><br>Der Abstand zweier Punkte A und B ist die Länge des Verbindungsvektors: |${VV("AB")}|.`},
       {show:["a1","a2","r1","d"],h:"Warum gilt das?",t:`Unten im Quader stehen a₁ und a₂ senkrecht aufeinander. Pythagoras für die Bodendiagonale d:<br><b>d² = a₁² + a₂²</b>`},
       {show:["a3","r2"],h:"Warum gilt das?",t:`Die Höhe a₃ steht senkrecht auf der Bodendiagonalen d. Noch einmal Pythagoras:<br><b>|${VV("a")}|² = d² + a₃² = a₁² + a₂² + a₃²</b>`}
     ],
     ex:{task:`Gegeben sind die Punkte ${PT("A",1,-2,4)} und ${PT("B",3,4,1)}. Berechnen Sie den Abstand der Punkte A und B.`,
       steps:[
         [`Verbindungsvektor ${VV("AB")}`,`${VV("AB")} = ${cv("3 − 1","4 − (−2)","1 − 4")} = ${cv(2,6,-3)}`],
-        ["Länge berechnen",`|${VV("AB")}| = √(2² + 6² + (−3)²) = √(4 + 36 + 9) = √49 = <b>7</b><br>Der Abstand beträgt 7 LE.`]
+        ["Länge berechnen",`|${VV("AB")}| = ${ABS(cv(2,6,-3))} = √(2² + 6² + (−3)²) = √(4 + 36 + 9) = √49 = <b>7</b><br>Der Abstand beträgt 7 LE.`]
       ],
       v3d:{rows:["A(1|-2|4)","B(3|4|1)","AB"],sel:["A","B"],task:"both"}}
   });
