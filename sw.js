@@ -1,6 +1,6 @@
 /* Service Worker: speichert alle Dateien für den Offline-Betrieb.
    Diese Datei wird von build_webapp.py erzeugt – Version und Dateiliste nicht von Hand ändern. */
-const VERSION = "54f17a8134";
+const VERSION = "d8edaa6b7d";
 const CACHE = "verfahren-" + VERSION;
 const FILES = [
   "./",
