@@ -2305,8 +2305,7 @@ const LR=(lab,c,rhs,extra)=>{const vs=[x1,x2,x3],out=[lab];let first=true;
   const O=[3.0,-2.8,-1.9];
   const E1t=K("E₁",C.plane),E2t=K("E₂",C.plane2),E3t=K("E₃",C.plane3);
   const st=(l3)=>"<div>"+LG([["I","∗"+x1,"+","∗"+x2,"+","∗"+x3,"=","∗"],["II","","","∗"+x2,"+","∗"+x3,"=","∗"],["III","","","","",l3[0],"=",l3[1]]])+"</div>";
-  const gauss1=`<b>1. ${x1} entfernen:</b> Gleichung I mit einer passenden Zahl multiplizieren und zu II addieren, z. B. (−2) · I + II. Genauso mit III. So fällt ${x1} in II und III weg. Gleichung I bleibt stehen.<br><i>Nicht subtrahieren, sondern immer mit einer (negativen) Zahl multiplizieren und dann addieren.</i>`;
-  const gauss2=back=>`<b>2. ${x2} entfernen:</b> Die neue Gleichung II mit einer passenden Zahl multiplizieren und zur neuen III addieren. Jetzt hat das LGS <b>Stufenform</b>: In III steht höchstens noch ${x3}.<br>${back}`;
+  const gauss=back=>`<b>1. Stufenform:</b> Das LGS zunächst mit dem <b>Gauß-Verfahren</b> auf Stufenform bringen.<br>${back}`;
   const mk=(id,var_,G,res,back,why,ex)=>{
     P({id,given:`LGS mit drei Gleichungen I, II, III`,group:"Gleichungssysteme",title:"Gauß-Verfahren: "+var_,goal:"Lösungsmenge",var:var_,...fam,
       view:G.view||{az:-30,el:18},
@@ -2321,8 +2320,7 @@ const LR=(lab,c,rhs,extra)=>{const vs=[x1,x2,x3],out=[lab];let first=true;
         {show:["E1","E2","E3","O"],t:`Gegeben ist ein lineares Gleichungssystem (LGS) aus drei Gleichungen I, II, III mit den Unbekannten ${x1}, ${x2}, ${x3}. Lösen Sie das LGS.<br><b>Was ist gesucht?</b>`},
         {show:G.sought,t:`Gesucht sind alle Zahlentripel (${x1} | ${x2} | ${x3}), die <b>alle drei Gleichungen zugleich</b> erfüllen.<br>Anschaulich ist jede Gleichung eine Ebene (${E1t}, ${E2t}, ${E3t}). Gesucht sind ihre <b>gemeinsamen Punkte</b>.`},
         {show:G.res,hide:G.sought,h:"Ergebnis",t:res},
-        {h:"So rechnet man",t:gauss1},
-        {h:"So rechnet man",t:gauss2(back)},
+        {h:"So rechnet man",t:gauss(back)},
         {show:G.why,h:"Warum gilt das?",t:why}
       ],
       ex});
@@ -2336,7 +2334,7 @@ const LR=(lab,c,rhs,extra)=>{const vs=[x1,x2,x3],out=[lab];let first=true;
     sought:["sought"],res:["S"],why:["s12"]};
   mk("lgs1","genau eine Lösung",g1,
     `Mit dem Gauß-Verfahren auf <b>Stufenform</b> bringen (∗ steht für irgendeine Zahl):${st(["∗"+x3,"∗"])}Steht in III eine Zahl ≠ 0 vor ${x3}, gibt es <b>genau eine Lösung</b>: ${x3} ausrechnen, dann rückwärts in II und I einsetzen. Die Lösung ist der <b>Schnittpunkt S</b> der drei Ebenen.`,
-    `<b>3. Rückwärts einsetzen:</b> ${x3} aus III, dann ${x2} aus II, dann ${x1} aus I.`,
+    `<b>2. Rückwärts einsetzen:</b> ${x3} aus III, dann ${x2} aus II, dann ${x1} aus I.`,
     `Die Umformungen ändern die Gleichungen, aber nicht ihre gemeinsamen Lösungen.<br>Anschaulich: ${E1t} und ${E2t} schneiden sich in einer Geraden (orange). Diese Gerade durchstößt ${E3t} in <b>genau einem Punkt S</b>.`,
     {task:`Lösen Sie das LGS:${LGB([LR("I",[1,1,1],6),LR("II",[2,1,-1],1),LR("III",[1,-1,2],5)])}`,
       steps:[
@@ -2355,7 +2353,7 @@ const LR=(lab,c,rhs,extra)=>{const vs=[x1,x2,x3],out=[lab];let first=true;
     extra:[vl("lA",A),vl("lB",B),vl("lC",Cc)],sought:[],res:[],why:["lA","lB","lC"]};
   mk("lgs2","keine Lösung",g2,
     `Mit dem Gauß-Verfahren auf <b>Stufenform</b> bringen. In der letzten Zeile fallen alle Unbekannten weg:${st(["0","∗"])}Steht rechts eine Zahl ≠ 0 (z. B. 0 = 2), ist das ein <b>Widerspruch</b>. Das LGS hat <b>keine Lösung</b>: L = { }.`,
-    `Ein Widerspruch wie 0 = 2 ist immer falsch, egal welche Werte ${x1}, ${x2}, ${x3} haben. Dann ist man fertig.`,
+    `<b>2. Letzte Zeile ansehen:</b> Ein Widerspruch wie 0 = 2 ist immer falsch, egal welche Werte ${x1}, ${x2}, ${x3} haben. Dann ist man fertig.`,
     `Die drei Ebenen haben <b>keinen gemeinsamen Punkt</b>. Hier schneiden sich je zwei Ebenen in einer Geraden (orange), aber die drei Geraden sind parallel – wie die Kanten eines Prismas.<br>Ein Widerspruch entsteht auch, wenn zwei der Ebenen parallel sind.`,
     {task:`Lösen Sie das LGS:${LGB([LR("I",[1,1,1],2),LR("II",[1,2,-1],1),LR("III",[2,3,0],5)])}`,
       steps:[
@@ -2373,7 +2371,7 @@ const LR=(lab,c,rhs,extra)=>{const vs=[x1,x2,x3],out=[lab];let first=true;
     sought:["sought"],res:["s"],why:[]};
   mk("lgs3","unendlich viele Lösungen",g3,
     `Mit dem Gauß-Verfahren auf <b>Stufenform</b> bringen. In der letzten Zeile fällt alles weg:${st(["0","0"])}<b>0 = 0</b> ist immer wahr. Eine Unbekannte ist frei wählbar: ${x3} = t setzen und rückwärts einsetzen. Es gibt <b>unendlich viele Lösungen</b>, sie bilden die <b>Gerade s</b>.`,
-    `<b>3. Rückwärts einsetzen:</b> ${x3} = t, dann ${x2} aus II und ${x1} aus I, beide hängen von t ab. Die Lösung als Gerade schreiben.`,
+    `<b>2. Rückwärts einsetzen:</b> ${x3} = t, dann ${x2} aus II und ${x1} aus I, beide hängen von t ab. Die Lösung als Gerade schreiben.`,
     `Alle drei Ebenen enthalten <b>dieselbe Gerade s</b> – wie die Seiten eines aufgeschlagenen Buchs. Jeder Punkt von s erfüllt alle drei Gleichungen, deshalb gibt es unendlich viele Lösungen.`,
     {task:`Lösen Sie das LGS:${LGB([LR("I",[1,1,1],2),LR("II",[1,2,-1],1),LR("III",[2,3,0],3)])}`,
       steps:[
