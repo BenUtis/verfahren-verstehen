@@ -850,18 +850,20 @@ const P=o=>PROCS.push(o);
 /* A2 Abstand Punkt – Gerade (Hilfsebene) */
 (()=>{
   const Pg=[-2.6,0,0], O=[-3.3,-1.0,-1.9], R=[0.8,0,1.9], Lf=[0.8,0,0];
-  const g=K("g",C.line), v=VV("v",C.dir), Rr=K("R",C.black), H=K("H",C.help), Ll=K("L",C.help), LR=VV("LR",C.goal);
-  P({id:"pg",given:`${K("g",C.line)}: ${VV("x")} = ${VV("p")} + t · ${VV("v",C.dir)}, Punkt R`,group:"Abstände",title:"Abstand Punkt – Gerade",short:"Hilfsebene H und Lotfußpunkt L",goal:"d(R; g)",
-    view:{az:-30,el:18},
+  /* Kopie von v wandert in einem Bogen durch den Raum zu R (Variable m: 0 = bei P, 1 = bei R) */
+  const vcA=V=>{const m=clamp(V.m,0,1);return add(lerp(add(Pg,[0,0,0.55]),R,m),[0,-0.9*Math.sin(Math.PI*m),0.9*Math.sin(Math.PI*m)]);};
+  const g=K("g",C.line), v=VV("v",C.n), Rr=K("R",C.black), H=K("H",C.help), Ll=K("L",C.help), LR=VV("LR",C.goal);
+  P({id:"pg",given:`${K("g",C.line)}: ${VV("x")} = ${VV("p")} + t · ${VV("v",C.n)}, Punkt R`,group:"Abstände",title:"Abstand Punkt – Gerade",short:"Hilfsebene H und Lotfußpunkt L",goal:"d(R; g)",
+    view:{az:-30,el:18},vars:{m:0},
     els:[
-      pln("H",[[0.8,-1.7,-1.4],[0.8,1.7,-1.4],[0.8,1.7,2.9],[0.8,-1.7,2.9]],C.help,C.hfill,{lab:L("H",16,14,{at:[0.8,-1.7,-1.4]})}),
+      pln("H",[[0.8,-1.7,-1.4],[0.8,1.7,-1.4],[0.8,1.7,2.9],[0.8,-1.7,2.9]],C.help,C.hfill,{delay:2700,lab:L("H",16,14,{at:[0.8,-1.7,-1.4]})}),
       seg("g",[-4.2,0,0],[4.2,0,0],C.line,{w:3.4,lab:L("g",16,6,{at:"b"})}),
       seg("sought",R,Lf,C.goal,{sought:true,lab:L("d(R; g)",56,0,{at:"m"})}),
       rt("rtS",Lf,[0,0,1],[1,0,0],C.goal),
       arr("sv",O,Pg,C.sv,{w:2.6,lab:L("p",-16,0,{vec:1,at:"m"})}),
       pt("P",Pg,C.black,L("P",-6,18)),
-      arr("v",Pg,add(Pg,[1.2,0,0]),C.dir,{w:6,lab:L("v",0,-16,{vec:1,at:"m"})}),
-      arr("vR",R,add(R,[1.2,0,0]),C.dir,{w:6,lab:L("v",0,-16,{vec:1,at:"m"})}),
+      arr("v",Pg,add(Pg,[1.2,0,0]),C.n,{w:6,halo:1,lab:L("v",0,-16,{vec:1,at:"m"})}),
+      arr("vR",vcA,V=>add(vcA(V),[1.2,0,0]),C.n,{w:6,halo:1,live:1,lab:L("v",0,-16,{vec:1,at:"m"})}),
       arr("LR",Lf,R,C.goal,{w:5,lab:L("d",-16,0,{at:"m"})}),
       pt("O",O,C.black,L("O",0,20)),
       pt("R",R,C.black,L("R",-18,-6)),
@@ -870,7 +872,7 @@ const P=o=>PROCS.push(o);
     steps:[
       {show:["g","O","sv","v","R","P"],t:`Gegeben sind eine Gerade ${g} (Stützvektor schwarz, Richtungsvektor ${v}) und ein Punkt ${Rr}, der nicht auf ${g} liegt. Berechnen Sie den Abstand von ${Rr} zu ${g}.<br><b>Was ist gesucht?</b>`},
       {show:["sought","rtS"],t:`Gesucht ist der <b>Abstand d(R; g)</b>: die kürzeste Entfernung von ${Rr} zur Geraden ${g}. Diese Strecke steht <b>senkrecht</b> auf ${g}.`},
-      {show:["H","vR"],t:`<b>Hilfsebene ${H} aufstellen:</b> ${Rr} liegt in ${H}, und der Richtungsvektor ${v} von ${g} ist Normalenvektor von ${H}. Dadurch steht ${H} senkrecht auf ${g}.`},
+      {show:["H","vR"],vars:{m:1},vdelay:600,vdur:2000,t:`<b>Hilfsebene ${H} aufstellen:</b> Den Richtungsvektor ${v} von ${g} kopieren und an ${Rr} ansetzen. Dort ist er der <b>Normalenvektor</b> von ${H}, und ${Rr} liegt in ${H}. Dadurch steht ${H} senkrecht auf ${g}.<br><i>Ausnahmsweise ist ${v} hier rot, weil er zum Normalenvektor wird.</i>`},
       {show:["L"],t:`<b>Lotfußpunkt ${Ll} berechnen</b> (Durchstoßpunkt, Schnitt Gerade – Ebene): ${g} mit ${H} schneiden.`},
       {show:["LR"],hide:["sought"],h:"Ergebnis",t:`<b>Abstand berechnen:</b> Die Strecke von ${Ll} nach ${Rr} steht senkrecht auf ${g}. Ihre Länge ist der Abstand:<br><b>d(R; g) = |${LR}|</b>`}
     ],
@@ -1682,10 +1684,10 @@ function goStep(k){
   const S=targetSet(k); let n=0;
   for(const el of proc.els){
     const s=ST[el.id]; const cur=tval(s,now); const tgt=S.has(el.id)?1:0;
-    if(tgt!==s.to){s.from=cur;s.to=tgt;s.dur=tgt?(el.type==="plane"||el.type==="solid"?900:800):420;s.t0=now+(tgt&&el.type!=="occ"?(n++)*230:0);}
+    if(tgt!==s.to){s.from=cur;s.to=tgt;s.dur=tgt?(el.type==="plane"||el.type==="solid"?900:800):420;s.t0=now+(tgt&&el.type!=="occ"?(n++)*230+(el.delay||0):0);}
   }
   const cv_=cumVars(k);
-  for(const name in cv_){const s=VT[name]; const cur=tval(s,now); if(cv_[name]!==s.to){s.from=cur;s.to=cv_[name];s.t0=now+150;s.dur=1300;}}
+  for(const name in cv_){const s=VT[name]; const cur=tval(s,now); if(cv_[name]!==s.to){const st_=proc.steps[k];s.from=cur;s.to=cv_[name];s.t0=now+150+(st_.vdelay||0);s.dur=st_.vdur||1300;}}
   const nv=cumView(k);
   if(nv.az!==before.az||nv.el!==before.el)camTw={from:{az:cam.az,el:cam.el},to:{az:nv.az,el:nv.el},t0:now,dur:1300};
   updateCard(); kick();
@@ -3008,7 +3010,7 @@ const SC={
   peh:()=>{const n=[2,-1,2],R=[5,-1,6],Lf=[1,1,2];return[X.pl(0,n,5,C.plane,C.pfill,"E"),X.pt(0,R,C.black,"R(5|−1|6)"),
     X.ar(1,Lf,add(Lf,n),C.n,"n",{vec:1}),X.sg(3,R,Lf,C.goal,"d = 6",{w:5}),X.rt(3,Lf,n,[1,2,0])];},
   pg:()=>{const P=[1,0,2],v=[1,2,-2],R=[4,3,2],Lf=[2,2,0];return[X.ln(0,P,v,C.line,"g"),X.pt(0,R,C.black,"R(4|3|2)"),
-    X.pl(1,v,6,C.help,C.hfill,"H",{fop:.35}),X.pt(2,Lf,C.help,"L(2|2|0)"),X.sg(3,Lf,R,C.goal,"d = 3",{w:5}),X.rt(3,Lf,v,sub(R,Lf))];},
+    X.ar(1,R,add(R,v),C.n,"v",{vec:1}),X.pl(1,v,6,C.help,C.hfill,"H",{fop:.35}),X.pt(2,Lf,C.help,"L(2|2|0)"),X.sg(3,Lf,R,C.goal,"d = 3",{w:5}),X.rt(3,Lf,v,sub(R,Lf))];},
   ws:()=>{const Gs=[4,-1,3],Ht=[2,0,1],u=[1,2,0],v=[1,0,-1];return[X.ln(0,[3,-3,3],u,C.line2,"g"),X.ln(0,[0,0,3],v,C.line,"h"),
     X.pt(3,Gs,C.help,"G_1(4|−1|3)"),X.pt(3,Ht,C.help,"H_2(2|0|1)"),X.sg(4,Gs,Ht,C.goal,"d = 3",{w:5}),X.rt(4,Gs,u,sub(Ht,Gs)),X.rt(4,Ht,v,sub(Gs,Ht))];},
   wsh:()=>{const n=[2,-1,2],P=[3,-3,3],Lf=foot(P,n,6);return[X.ln(0,P,[1,2,0],C.line2,"g"),X.ln(0,[0,0,3],[1,0,-1],C.line,"h"),
