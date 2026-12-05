@@ -851,7 +851,7 @@ const P=o=>PROCS.push(o);
 (()=>{
   const Pg=[-2.6,0,0], O=[-3.3,-1.0,-1.9], R=[0.8,0,1.9], Lf=[0.8,0,0];
   /* Kopie von v wandert in einem Bogen durch den Raum zu R (Variable m: 0 = bei P, 1 = bei R) */
-  const vcA=V=>{const m=clamp(V.m,0,1);return add(lerp(add(Pg,[0,0,0.55]),R,m),[0,-0.9*Math.sin(Math.PI*m),0.9*Math.sin(Math.PI*m)]);};
+  const vcA=V=>{const m=clamp(V.m,0,1);return add(lerp(Pg,R,m),[0,-0.9*Math.sin(Math.PI*m),0.9*Math.sin(Math.PI*m)]);};
   const g=K("g",C.line), v=VV("v",C.n), Rr=K("R",C.black), H=K("H",C.help), Ll=K("L",C.help), LR=VV("LR",C.goal);
   P({id:"pg",given:`${K("g",C.line)}: ${VV("x")} = ${VV("p")} + t · ${VV("v",C.n)}, Punkt R`,group:"Abstände",title:"Abstand Punkt – Gerade",short:"Hilfsebene H und Lotfußpunkt L",goal:"d(R; g)",
     view:{az:-30,el:18},vars:{m:0},
@@ -872,7 +872,7 @@ const P=o=>PROCS.push(o);
     steps:[
       {show:["g","O","sv","v","R","P"],t:`Gegeben sind eine Gerade ${g} (Stützvektor schwarz, Richtungsvektor ${v}) und ein Punkt ${Rr}, der nicht auf ${g} liegt. Berechnen Sie den Abstand von ${Rr} zu ${g}.<br><b>Was ist gesucht?</b>`},
       {show:["sought","rtS"],t:`Gesucht ist der <b>Abstand d(R; g)</b>: die kürzeste Entfernung von ${Rr} zur Geraden ${g}. Diese Strecke steht <b>senkrecht</b> auf ${g}.`},
-      {show:["H","vR"],vars:{m:1},vdelay:600,vdur:2000,t:`<b>Hilfsebene ${H} aufstellen:</b> Den Richtungsvektor ${v} von ${g} kopieren und an ${Rr} ansetzen. Dort ist er der <b>Normalenvektor</b> von ${H}, und ${Rr} liegt in ${H}. Dadurch steht ${H} senkrecht auf ${g}.<br><i>Ausnahmsweise ist ${v} hier rot, weil er zum Normalenvektor wird.</i>`},
+      {show:["H","vR"],vars:{m:1},vdelay:250,vdur:2000,t:`<b>Hilfsebene ${H} aufstellen:</b> Den Richtungsvektor ${v} von ${g} kopieren und an ${Rr} ansetzen. Dort ist er der <b>Normalenvektor</b> von ${H}, und ${Rr} liegt in ${H}. Dadurch steht ${H} senkrecht auf ${g}.<br><i>Ausnahmsweise ist ${v} hier rot, weil er zum Normalenvektor wird.</i>`},
       {show:["L"],t:`<b>Lotfußpunkt ${Ll} berechnen</b> (Durchstoßpunkt, Schnitt Gerade – Ebene): ${g} mit ${H} schneiden.`},
       {show:["LR"],hide:["sought"],h:"Ergebnis",t:`<b>Abstand berechnen:</b> Die Strecke von ${Ll} nach ${Rr} steht senkrecht auf ${g}. Ihre Länge ist der Abstand:<br><b>d(R; g) = |${LR}|</b>`}
     ],
