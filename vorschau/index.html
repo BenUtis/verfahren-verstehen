@@ -265,8 +265,8 @@ const M=(a,b,c)=>[b,-a,c];
    Gerade blau (zweite Gerade grün) · Ebene blau (zweite Ebene grün)
    Stütz-/Ortsvektor schwarz · Richtungsvektor grün · Normalenvektor rot
    Hilfsobjekte orange · Gesuchtes und Ergebnis (z. B. Abstand) lila */
-const C={line:"#1f3fbf",line2:"#2e9e3a",plane:"#1f3fbf",pfill:"#cdd6f6",plane2:"#2e9e3a",pfill2:"#cfead3",
-  sv:"#222",dir:"#0b6b2e",dirB:"#0f2a8c",n:"#d32f2f",help:"#f57c00",hfill:"#ffe1bd",goal:"#c026d3",black:"#222",grey:"#8a8f99",axis:"#3c4352"};
+const C={line:"#0d1fa3",line2:"#2e9e3a",plane:"#1f3fbf",pfill:"#cdd6f6",plane2:"#2e9e3a",pfill2:"#cfead3",
+  sv:"#1a8cff",dir:"#d91f26",dirB:"#16a02c",n:"#d32f2f",help:"#f57c00",hfill:"#ffe1bd",goal:"#c026d3",black:"#222",grey:"#8a8f99",axis:"#3c4352"};
 
 /* ---------- Text-Hilfen ---------- */
 const K=(t,c)=>`<b style="color:${c}">${t}</b>`;
@@ -286,7 +286,7 @@ const x1="x<sub>1</sub>",x2="x<sub>2</sub>",x3="x<sub>3</sub>";
 /* ---------- Element-Bausteine ---------- */
 const pt=(id,p,col,lab,o={})=>({id,type:"point",p,col,lab,...o});
 const seg=(id,a,b,col,o={})=>({id,type:"seg",a,b,col,...o});
-const arr=(id,a,b,col,o={})=>({id,type:"arrow",a,b,col,...o});
+const arr=(id,a,b,col,o={})=>({id,type:"arrow",a,b,col,...(col===C.sv?{halo:1,haloW:5}:{}),...o});
 const pln=(id,pts,col,fill,o={})=>({id,type:"plane",pts,col,fill,...o});
 const rt=(id,v,d1,d2,col,o={})=>({id,type:"right",v,d1,d2,col,...o});
 const ang=(id,v,d1,d2,r,col,o={})=>({id,type:"angle",v,d1,d2,r,col,...o});
@@ -670,11 +670,11 @@ const P=o=>PROCS.push(o);
 (()=>{
   const S=[0.4,0.3,0], dg=nrm([0.9,0.55,1.3]), R=add(S,mul(dg,2.3)), O=[3.8,-2.9,-1.5];
   const Gt=V=>lerp(add(S,mul(dg,1.2+1.7*Math.sin(V.T*1.0))),S,V.k);
-  P({id:"sge",given:`${K("E",C.plane)} in Koordinatenform, ${K("g",C.line2)}: ${VV("x")} = ${VV("p")} + t · ${VV("v",C.dir)}`,group:"Grundlagen",title:"Schnitt Gerade – Ebene",short:"x₁, x₂, x₃ aus g in E einsetzen",goal:"Schnittpunkt S",
+  P({id:"sge",given:`${K("E",C.plane)} in Koordinatenform, ${K("g",C.line)}: ${VV("x")} = ${VV("p")} + t · ${VV("v",C.dir)}`,group:"Grundlagen",title:"Schnitt Gerade – Ebene",short:"x₁, x₂, x₃ aus g in E einsetzen",goal:"Schnittpunkt S",
     view:{az:-26,el:20},vars:{k:0},
     els:[
       pln("E",rectXY(-3,3,-2.2,2.2,0),C.plane,C.pfill,{lab:L("E",18,-6,{at:[3,2.2,0]})}),
-      seg("g",add(S,mul(dg,-2.6)),add(S,mul(dg,3.6)),C.line2,{w:3.4,lab:L("g",14,-6,{at:"b"})}),
+      seg("g",add(S,mul(dg,-2.6)),add(S,mul(dg,3.6)),C.line,{w:3.4,lab:L("g",14,-6,{at:"b"})}),
       arr("sv",O,R,C.sv,{w:2.4,lab:L("p",14,4,{vec:1,at:"m"})}),
       arr("dir",R,add(R,mul(dg,1.2)),C.dir,{w:6,lab:L("v",18,6,{vec:1,at:"m"})}),
       pt("sought",S,C.goal,L("S = ?",-40,14),{sought:true}),
@@ -920,10 +920,10 @@ const P=o=>PROCS.push(o);
 /* A3 Abstand windschiefer Geraden (Lotfußpunkte | Hilfsebene) */
 (()=>{
   const hd=nrm([0.55,1,0]), Gs=[0,0,2], Ht=[0,0,0], O=[2.6,-2.6,-0.7];
-  const g=K("g",C.line), h=K("h",C.line2), u=VV("u",C.dirB), v=VV("v",C.dir);
+  const g=K("g",C.line), h=K("h",C.line), u=VV("u",C.dir), v=VV("v",C.dirB);
   const fam={fam:"ws",famTitle:"Abstand windschiefer Geraden",famShort:"Lotfußpunkte oder Hilfsebene",varKind:"Weg"};
   const common=[
-    seg("h",mul(hd,4.0),mul(hd,-3.0),C.line2,{w:4,lab:L("h",14,-8,{at:"a"})}),
+    seg("h",mul(hd,4.0),mul(hd,-3.0),C.line,{w:4,lab:L("h",14,-8,{at:"a"})}),
     seg("g",[-4.8,0,2],[3.1,0,2],C.line,{w:4,halo:1,lab:L("g",16,6,{at:"b"})}),
     seg("sought",Gs,Ht,C.goal,{sought:true,lab:L("d(g; h)",-50,0,{at:"m"})}),
     rt("rtSG",Gs,[0,0,-1],[1,0,0],C.goal),
@@ -936,14 +936,14 @@ const P=o=>PROCS.push(o);
   const v3d={rows:["g: x = (3|-3|3) + s*(1|2|0)","h: x = (0|0|3) + t*(1|0|-1)"],sel:["g","h"],task:"dist"};
   const mG=V=>[-1.6+1.9*Math.sin(V.T*0.9),0,2], mH=V=>mul(hd,1.0+1.7*Math.sin(V.T*1.25+1));
   const GH=VV("G<sub>s</sub>H<sub>t</sub>");
-  P({id:"ws",given:`${K("g",C.line)}: ${VV("x")} = ${VV("p")} + s · ${VV("u",C.dirB)}, ${K("h",C.line2)}: ${VV("x")} = ${VV("q")} + t · ${VV("v",C.dir)}`,group:"Abstände",title:"Windschiefe Geraden: Lotfußpunkte",goal:"d(g; h)",var:"Lotfußpunkte",...fam,
+  P({id:"ws",given:`${K("g",C.line)}: ${VV("x")} = ${VV("p")} + s · ${VV("u",C.dir)}, ${K("h",C.line)}: ${VV("x")} = ${VV("q")} + t · ${VV("v",C.dirB)}`,group:"Abstände",title:"Windschiefe Geraden: Lotfußpunkte",goal:"d(g; h)",var:"Lotfußpunkte",...fam,
     view:{az:22,el:22},
     els:[...common,
       arr("svg",O,[0.6,0,2],C.sv,{w:2.2,lab:L("p",8,-14,{vec:1,at:"m"})}),
       arr("svh",O,mul(hd,-1.4),C.sv,{w:2.2,lab:L("q",0,16,{vec:1,at:"m"})}),
       pt("P",[0.6,0,2],C.black,L("P",-4,-16)),pt("Q",mul(hd,-1.4),C.black,L("Q",-16,-4)),
-      arr("u",[0.6,0,2],[1.9,0,2],C.dirB,{w:6,lab:L("u",4,-16,{vec:1,at:"m"})}),
-      arr("v",mul(hd,-1.4),mul(hd,-2.7),C.dir,{w:6,lab:L("v",-18,4,{vec:1,at:"m"})}),
+      arr("u",[0.6,0,2],[1.9,0,2],C.dir,{w:6,lab:L("u",4,-16,{vec:1,at:"m"})}),
+      arr("v",mul(hd,-1.4),mul(hd,-2.7),C.dirB,{w:6,lab:L("v",-18,4,{vec:1,at:"m"})}),
       arr("md",mG,mH,C.help,{w:3.4,halo:1,live:1,lab:L("G_sH_t",26,-4,{vec:1,at:"m"})}),
       pt("mG",mG,C.help,L("G_s",-6,-18),{live:1}),
       pt("mH",mH,C.help,L("H_t",20,14),{live:1}),
@@ -973,16 +973,16 @@ const P=o=>PROCS.push(o);
   });
   const Pp=[-2.2,0,2], Lf=[-2.2,0,0], Hp=mul(hd,-1.2), O2=[2.8,-2.9,-0.8];
   const E=K("E",C.help), n=VV("n",C.n), Pt=K("P",C.black), Ll=K("L",C.help);
-  P({id:"wsh",given:`${K("g",C.line)}: ${VV("x")} = ${VV("p")} + s · ${VV("u",C.dirB)}, ${K("h",C.line2)}: ${VV("x")} = ${VV("q")} + t · ${VV("v",C.dir)}`,group:"Abstände",title:"Windschiefe Geraden: Hilfsebene",goal:"d(g; h)",var:"Hilfsebene",...fam,
+  P({id:"wsh",given:`${K("g",C.line)}: ${VV("x")} = ${VV("p")} + s · ${VV("u",C.dir)}, ${K("h",C.line)}: ${VV("x")} = ${VV("q")} + t · ${VV("v",C.dirB)}`,group:"Abstände",title:"Windschiefe Geraden: Hilfsebene",goal:"d(g; h)",var:"Hilfsebene",...fam,
     view:{az:22,el:22},vars:{m:0},
     els:[
       pln("E",[[-3.6,-2.8,0],[2.0,-2.8,0],[2.0,2.8,0],[-3.6,2.8,0]],C.help,C.hfill,{fop:.6,lab:L("E",0,0,{at:[-2.8,-2.1,0],c:C.help})}),
       ...common,
       arr("svg",O,Pp,C.sv,{w:2.2,lab:L("p",8,-14,{vec:1,at:"m"})}),
       arr("svh",O,Hp,C.sv,{w:2.2,lab:L("q",0,16,{vec:1,at:"m"})}),
-      arr("u",Pp,add(Pp,[1.25,0,0]),C.dirB,{w:6,lab:L("u",0,-16,{vec:1,at:"m"})}),
-      arr("v",Hp,add(Hp,mul(hd,-1.25)),C.dir,{w:6,lab:L("v",-18,4,{vec:1,at:"m"})}),
-      arr("u2",V=>lerp(Pp,Hp,V.m),V=>add(lerp(Pp,Hp,V.m),[1.25,0,0]),C.dirB,{w:6,lab:L("u",4,16,{vec:1,at:"m"})}),
+      arr("u",Pp,add(Pp,[1.25,0,0]),C.dir,{w:6,lab:L("u",0,-16,{vec:1,at:"m"})}),
+      arr("v",Hp,add(Hp,mul(hd,-1.25)),C.dirB,{w:6,lab:L("v",-18,4,{vec:1,at:"m"})}),
+      arr("u2",V=>lerp(Pp,Hp,V.m),V=>add(lerp(Pp,Hp,V.m),[1.25,0,0]),C.dir,{w:6,lab:L("u",4,16,{vec:1,at:"m"})}),
       arr("n",Hp,add(Hp,[0,0,1.4]),C.n,{w:4,lab:L("n",-16,0,{vec:1,at:"b"})}),
       rt("rtu",Hp,[0,0,1],[1,0,0],C.n,{s:.3}),
       rt("rtv",Hp,[0,0,1],mul(hd,-1),C.n,{s:.3}),
@@ -1107,13 +1107,13 @@ const P=o=>PROCS.push(o);
   (()=>{
     const D=[-0.8,0,0], R=[1.2,0,2], Lf=[1.2,0,0], R2=[1.2,0,-2], O=[3.9,-3.4,-1.6];
     const ga=[-2.8,0,-2], gb=[2.0,0,2.8], ha=[-2.8,0,2], hb=[2.0,0,-2.8], dg=nrm(sub(gb,ga)), dh=nrm(sub(hb,ha));
-    const g=K("g",C.line2), E=K("E",C.plane), Rr=K("R",C.black), R2t=K("R'",C.help), Dd=K("S",C.help), Ll=K("L",C.help), g2=K("g'",C.goal), OD=VV("OS"), DR2=VV("SR'",C.dir);
-    P({id:"gse",given:`${K("E",C.plane)} in Koordinatenform, ${K("g",C.line2)}: ${VV("x")} = ${VV("r")} + t · ${VV("v",C.dir)}`,group:"Spiegeln und Drehen",title:"Gerade an Ebene spiegeln: g schneidet E",goal:"g'",var:"g schneidet E",...fam,
+    const g=K("g",C.line), E=K("E",C.plane), Rr=K("R",C.black), R2t=K("R'",C.help), Dd=K("S",C.help), Ll=K("L",C.help), g2=K("g'",C.goal), OD=VV("OS"), DR2=VV("SR'",C.dir);
+    P({id:"gse",given:`${K("E",C.plane)} in Koordinatenform, ${K("g",C.line)}: ${VV("x")} = ${VV("r")} + t · ${VV("v",C.dir)}`,group:"Spiegeln und Drehen",title:"Gerade an Ebene spiegeln: g schneidet E",goal:"g'",var:"g schneidet E",...fam,
       view:{az:-26,el:20},
       els:[
         pln("E",rectXY(-3.4,3.4,-3.2,2,0),C.plane,C.pfill,{lab:L("E",18,0,{at:[3.4,2,0]})}),
         seg("sought",ha,hb,C.goal,{sought:true,lab:L("g' = ?",-10,-20,{at:"a"})}),
-        seg("g",ga,gb,C.line2,{w:3.4,lab:L("g",16,0,{at:"b"})}),
+        seg("g",ga,gb,C.line,{w:3.4,lab:L("g",16,0,{at:"b"})}),
         arr("sv",O,R,C.sv,{w:2.2}),
         arr("dirR",R,add(R,mul(dg,1.1)),C.dir,{w:6,lab:L("v",-16,-6,{vec:1,at:"m"})}),
         seg("lot",R,R2,C.help,{w:2.6}),
@@ -1148,13 +1148,13 @@ const P=o=>PROCS.push(o);
   /* g parallel zu E */
   (()=>{
     const Pp=[0.3,0,2], Lf=[0.3,0,0], P2=[0.3,0,-2], O=[4.0,-1.6,-0.8], nb=[-1.9,-0.7,0];
-    const g=K("g",C.line2), E=K("E",C.plane), Pt=K("P",C.black), P2t=K("P'",C.help), n=VV("n",C.n), g2=K("g'",C.goal), Ll=K("L",C.help);
-    P({id:"gpe",given:`${K("E",C.plane)} in Koordinatenform, ${K("g",C.line2)}: ${VV("x")} = ${VV("p")} + t · ${VV("v",C.dir)}`,group:"Spiegeln und Drehen",title:"Gerade an Ebene spiegeln: g parallel zu E",goal:"g'",var:"g parallel zu E",...fam,
+    const g=K("g",C.line), E=K("E",C.plane), Pt=K("P",C.black), P2t=K("P'",C.help), n=VV("n",C.n), g2=K("g'",C.goal), Ll=K("L",C.help);
+    P({id:"gpe",given:`${K("E",C.plane)} in Koordinatenform, ${K("g",C.line)}: ${VV("x")} = ${VV("p")} + t · ${VV("v",C.dir)}`,group:"Spiegeln und Drehen",title:"Gerade an Ebene spiegeln: g parallel zu E",goal:"g'",var:"g parallel zu E",...fam,
       view:{az:-22,el:18},
       els:[
         pln("E",rectXY(-3.2,3.2,-1.8,1.8,0),C.plane,C.pfill,{lab:L("E",16,14,{at:[3.2,-1.8,0]})}),
         seg("sought",[-3.8,0,-2],[3.8,0,-2],C.goal,{sought:true,lab:L("g' = ?",44,0,{at:"b"})}),
-        seg("g",[-3.8,0,2],[3.8,0,2],C.line2,{w:3.4,lab:L("g",16,0,{at:"b"})}),
+        seg("g",[-3.8,0,2],[3.8,0,2],C.line,{w:3.4,lab:L("g",16,0,{at:"b"})}),
         arr("dirP",Pp,[-0.95,0,2],C.dir,{w:6,lab:L("v",0,-16,{vec:1,at:"m"})}),
         arr("sv",O,Pp,C.sv,{w:2.6}),
         arr("nE",nb,add(nb,[0,0,1.2]),C.n,{lab:L("n",16,0,{vec:1,at:"m"})}),
@@ -1231,20 +1231,20 @@ const P=o=>PROCS.push(o);
   const Q=(a,b)=>add(mul(e1,a),mul(e2,b));
   const S=Q(0.6,0.3), dg=Q(Math.cos(28*Math.PI/180),Math.sin(28*Math.PI/180)), dh=Q(Math.cos(-13*Math.PI/180),Math.sin(-13*Math.PI/180));
   const Pg=add(S,mul(dg,-3.0)), Ph=add(S,mul(dh,-3.4)), O=add(Q(-4.4,-0.6),[0,-0.7,-0.5]);
-  const g=K("g",C.line), h=K("h",C.line2), u=VV("u",C.dirB), v=VV("v",C.dir), Ss=K("S",C.black);
-  P({id:"wgg",given:`${K("g",C.line)}: ${VV("x")} = ${VV("p")} + s · ${VV("u",C.dirB)}, ${K("h",C.line2)}: ${VV("x")} = ${VV("q")} + t · ${VV("v",C.dir)}`,group:"Winkel",title:"Schnittwinkel zweier Geraden",short:"Winkel zwischen den Richtungsvektoren",goal:"α",
+  const g=K("g",C.line), h=K("h",C.line), u=VV("u",C.dir), v=VV("v",C.dirB), Ss=K("S",C.black);
+  P({id:"wgg",given:`${K("g",C.line)}: ${VV("x")} = ${VV("p")} + s · ${VV("u",C.dir)}, ${K("h",C.line)}: ${VV("x")} = ${VV("q")} + t · ${VV("v",C.dirB)}`,group:"Winkel",title:"Schnittwinkel zweier Geraden",short:"Winkel zwischen den Richtungsvektoren",goal:"α",
     view:{az:-14,el:14},vars:{m:0},
     els:[
       seg("g",add(S,mul(dg,-4.6)),add(S,mul(dg,3.6)),C.line,{w:3.4,lab:L("g",16,-4,{at:"b"})}),
-      seg("h",add(S,mul(dh,-4.6)),add(S,mul(dh,5.0)),C.line2,{w:3.4,lab:L("h",14,14,{at:"b"})}),
+      seg("h",add(S,mul(dh,-4.6)),add(S,mul(dh,5.0)),C.line,{w:3.4,lab:L("h",14,14,{at:"b"})}),
       ang("sought",S,dh,dg,1.5,C.goal,{sought:true,lab:L("α = ?",0,0)}),
       arr("svg",O,Pg,C.sv,{w:2.2,lab:L("p",-6,-16,{vec:1,at:"m"})}),
       arr("svh",O,Ph,C.sv,{w:2.2,lab:L("q",4,16,{vec:1,at:"m"})}),
       pt("P",Pg,C.black,L("P",-6,-16)),pt("Q",Ph,C.black,L("Q",0,18)),
-      arr("u",Ph,add(Ph,mul(dh,1.5)),C.dir,{w:6,lab:L("v",0,-18,{vec:1,at:"m"})}),
-      arr("v",Pg,add(Pg,mul(dg,1.3)),C.dirB,{w:6,lab:L("u",8,18,{vec:1,at:"m"})}),
-      arr("u2",V=>lerp(Ph,S,V.m),V=>add(lerp(Ph,S,V.m),mul(dh,1.5)),C.dir,{w:6,lab:L("v",0,20,{vec:1,at:"m"})}),
-      arr("v2",V=>lerp(Pg,S,V.m),V=>add(lerp(Pg,S,V.m),mul(dg,1.3)),C.dirB,{w:6,lab:L("u",-6,-18,{vec:1,at:"m"})}),
+      arr("u",Ph,add(Ph,mul(dh,1.5)),C.dirB,{w:6,lab:L("v",0,-18,{vec:1,at:"m"})}),
+      arr("v",Pg,add(Pg,mul(dg,1.3)),C.dir,{w:6,lab:L("u",8,18,{vec:1,at:"m"})}),
+      arr("u2",V=>lerp(Ph,S,V.m),V=>add(lerp(Ph,S,V.m),mul(dh,1.5)),C.dirB,{w:6,lab:L("v",0,20,{vec:1,at:"m"})}),
+      arr("v2",V=>lerp(Pg,S,V.m),V=>add(lerp(Pg,S,V.m),mul(dg,1.3)),C.dir,{w:6,lab:L("u",-6,-18,{vec:1,at:"m"})}),
       ang("a",S,dh,dg,1.5,C.goal,{w:3.4,lab:L("α",0,0)}),
       pt("O",O,C.black,L("O",-18,6)),
       pt("S",S,C.black,L("S",-14,-16))
@@ -1268,12 +1268,12 @@ const P=o=>PROCS.push(o);
 /* W3 Schnittwinkel Gerade – Ebene */
 (()=>{
   const S=[0,0,0], dg=nrm([1.0,0.35,0.78]), gp=nrm([1.0,0.35,0]), O=[3.4,-3.0,-1.4], R=add(S,mul(dg,2.6));
-  const g=K("g",C.line2), E=K("E",C.plane), n=VV("n",C.n), v=VV("v",C.dir);
-  P({id:"wge",given:`${K("E",C.plane)} in Koordinatenform, ${K("g",C.line2)}: ${VV("x")} = ${VV("p")} + t · ${VV("v",C.dir)}`,group:"Winkel",title:"Schnittwinkel Gerade – Ebene",short:"Über n und v, dann Sinus",goal:"α",
+  const g=K("g",C.line), E=K("E",C.plane), n=VV("n",C.n), v=VV("v",C.dirB);
+  P({id:"wge",given:`${K("E",C.plane)} in Koordinatenform, ${K("g",C.line)}: ${VV("x")} = ${VV("p")} + t · ${VV("v",C.dir)}`,group:"Winkel",title:"Schnittwinkel Gerade – Ebene",short:"Über n und v, dann Sinus",goal:"α",
     view:{az:-62,el:14},vars:{m:0},
     els:[
       pln("E",rectXY(-3,3,-2.4,2.4,0),C.plane,C.pfill,{lab:L("E",-18,-6,{at:[-3,-2.4,0]})}),
-      seg("g",add(S,mul(dg,-2.6)),add(S,mul(dg,3.6)),C.line2,{w:3.4,lab:L("g",14,-6,{at:"b"})}),
+      seg("g",add(S,mul(dg,-2.6)),add(S,mul(dg,3.6)),C.line,{w:3.4,lab:L("g",14,-6,{at:"b"})}),
       seg("gp",S,add(S,mul(gp,2.8)),C.help,{w:2.6,dash:"8 6"}),
       ang("sought",S,gp,dg,1.5,C.goal,{sought:true,lab:L("α = ?",0,0)}),
       arr("sv",O,R,C.sv,{w:2.2}),
@@ -1633,7 +1633,7 @@ function render(now){
           if(p>0.95){lines+=`<circle cx="${f1(sa_[0])}" cy="${f1(sa_[1])}" r="5" fill="${C.goal}"/>`;if(el.type==="arrow")tops+=arrowHead(sa_,sb,C.goal,3.6,false);else lines+=`<circle cx="${f1(sb[0])}" cy="${f1(sb[1])}" r="5" fill="${C.goal}"/>`;}
           labelAt(el,p,b);break;
         }
-        if(el.halo)lines+=`<path d="${pathD(sa_,sb)}" stroke="#fbfcfe" stroke-width="${w+12}" stroke-linecap="butt"/>`;
+        if(el.halo)lines+=`<path d="${pathD(sa_,sb)}" stroke="#fbfcfe" stroke-width="${w+(el.haloW||12)}" stroke-linecap="butt"/>`;
         if(el.type==="arrow"){
           const dx=sb[0]-sa_[0], dy=sb[1]-sa_[1], Ls=Math.hypot(dx,dy);
           if(Ls>1){
@@ -2037,7 +2037,7 @@ const EBG=(()=>{
 (()=>{
   const fam={fam:"lgg",famTitle:"Lage zweier Geraden",famShort:"Entscheidungsbaum",varKind:"Fall"};
   const O=[3.2,-2.9,-1.3], Pg=[-2.6,-0.7,0.3], dg=nrm([1,0.25,0.15]);
-  const g=K("g",C.line), h=K("h",C.line2), u=VV("u",C.dirB), v=VV("v",C.dir);
+  const g=K("g",C.line), h=K("h",C.line), u=VV("u",C.dir), v=VV("v",C.dirB);
   const tree=hi=>TREE([
     {t:`Sind ${u} und ${v} Vielfache voneinander?`},
     {d:1,t:`ja → Liegt Q (Stützpunkt von ${h}) auf ${g}? (Punktprobe)`},
@@ -2050,11 +2050,11 @@ const EBG=(()=>{
       view:{az:-24,el:18},
       els:[
         seg("g",add(Pg,mul(dg,-1.0)),add(Pg,mul(dg,5.6)),C.line,{w:3.4,lab:L("g",14,-8,{at:"b"})}),
-        seg("h",add(Ph,mul(dh,extra.ha||-1.6)),add(Ph,mul(dh,extra.hb||4.4)),C.line2,{w:3.4,dash:extra.dash,lab:L("h",14,12,{at:"b"})}),
+        seg("h",add(Ph,mul(dh,extra.ha||-1.6)),add(Ph,mul(dh,extra.hb||4.4)),C.line,{w:3.4,dash:extra.dash,lab:L("h",14,12,{at:"b"})}),
         arr("svg",O,Pg,C.sv,{w:2.2,lab:L("p",-14,-4,{vec:1,at:"m"})}),arr("svh",O,Ph,C.sv,{w:2.2,lab:L("q",14,4,{vec:1,at:"m"})}),
         pt("P",Pg,C.black,L("P",-14,12)),pt("Q",Ph,C.black,L("Q",12,16)),
-        arr("u",Pg,add(Pg,mul(dg,1.3)),C.dirB,{w:6,lab:L("u",0,-18,{vec:1,at:"m"})}),
-        arr("v",Ph,add(Ph,mul(dh,1.3)),C.dir,{w:6,lab:L("v",0,18,{vec:1,at:"m"})}),
+        arr("u",Pg,add(Pg,mul(dg,1.3)),C.dir,{w:6,lab:L("u",0,-18,{vec:1,at:"m"})}),
+        arr("v",Ph,add(Ph,mul(dh,1.3)),C.dirB,{w:6,lab:L("v",0,18,{vec:1,at:"m"})}),
         ...(S?[pt("S",S,C.goal,L("S",12,-12))]:[]),
         pt("O",O,C.black,L("O",18,6))
       ],
@@ -2116,7 +2116,7 @@ const EBG=(()=>{
 /* N6 Lage Gerade – Ebene (drei Fälle) */
 (()=>{
   const fam={fam:"lge",famTitle:"Lage Gerade – Ebene",famShort:"Zuerst n · v betrachten",varKind:"Fall"};
-  const O=[3.6,-2.9,-1.5], g=K("g",C.line2), E=K("E",C.plane);
+  const O=[3.6,-2.9,-1.5], g=K("g",C.line), E=K("E",C.plane);
   const tree=hi=>TREE([{t:`Zuerst ${VV("n",C.n)} und ${VV("v",C.dir)} betrachten: ${VV("n",C.n)} · ${VV("v",C.dir)} berechnen.`},
     {d:1,t:`${VV("n",C.n)} · ${VV("v",C.dir)} ≠ 0: <b>schneidend</b> (Schnittpunkt S: ${x1}, ${x2}, ${x3} aus ${g} in ${E} einsetzen)`},
     {d:1,t:`${VV("n",C.n)} · ${VV("v",C.dir)} = 0: ${g} ist parallel zu ${E} oder liegt in ${E}. Punktprobe mit dem Stützpunkt P:`},
@@ -2127,7 +2127,7 @@ const EBG=(()=>{
       view:{az:-26,el:20},
       els:[
         pln("E",rectXY(-3,3,-2.2,2.2,0),C.plane,C.pfill,{lab:L("E",18,-6,{at:[3,2.2,0]})}),
-        seg("g",add(R,mul(dg,extra.a||-2.6)),add(R,mul(dg,extra.b||3.0)),C.line2,{w:3.4,lab:L("g",14,-6,{at:"b"})}),
+        seg("g",add(R,mul(dg,extra.a||-2.6)),add(R,mul(dg,extra.b||3.0)),C.line,{w:3.4,lab:L("g",14,-6,{at:"b"})}),
         arr("sv",O,R,C.sv,{w:2.4,lab:L("p",-14,-4,{vec:1,at:"m"})}),pt("P",R,C.black,L("P",-16,-6)),
         arr("v",R,add(R,mul(dg,1.2)),C.dir,{w:6,lab:L("v",0,-18,{vec:1,at:"m"})}),
         ...(extra.D?[pt("D",extra.D,C.goal,L("S",-16,16))]:[]),
@@ -3035,13 +3035,13 @@ const SC={
     X.pl(3,n,4,C.plane,C.pfill,"E")];},
   pp1:()=>{const p=[1,2,0],v=[2,-1,3];return[X.ln(0,p,v,C.line,"g"),X.pt(1,[5,0,6],C.goal,"P(5|0|6)"),X.pt(2,[3,1,4],C.help,"Q(3|1|4)")];},
   pp2:()=>[X.pl(0,[2,-1,3],7,C.plane,C.pfill,"E"),X.pt(1,[1,1,2],C.goal,"P(1|1|2)"),X.pt(2,[3,1,1],C.help,"Q(3|1|1)")],
-  lgg1:()=>[X.ln(0,[1,0,2],[2,1,-1],C.line,"g"),X.ln(0,[5,2,0],[-4,-2,2],C.line2,"h",{dash:"8 6"}),X.pt(2,[5,2,0],C.help,"(5|2|0)")],
-  lgg2:()=>[X.ln(0,[1,0,2],[2,1,-1],C.line,"g"),X.ln(0,[2,1,1],[4,2,-2],C.line2,"h"),X.pt(2,[2,1,1],C.help,"(2|1|1)")],
-  lgg3:()=>[X.ln(0,[1,0,2],[2,1,-1],C.line,"g"),X.ln(0,[2,2,0],[1,-1,1],C.line2,"h"),X.pt(4,[3,1,1],C.goal,"S(3|1|1)")],
-  lgg4:()=>[X.ln(0,[1,0,2],[2,1,-1],C.line,"g"),X.ln(0,[2,2,1],[1,-1,1],C.line2,"h"),X.pt(3,[3,1,1],C.help,"(3|1|1)"),X.pt(3,[3,1,2],C.help,"(3|1|2)")],
-  lge1:()=>[X.pl(0,[2,1,-2],3,C.plane,C.pfill,"E"),X.ln(0,[1,3,4],[1,-1,2],C.line2,"g"),X.pt(2,[-1,5,0],C.goal,"S(−1|5|0)")],
-  lge2:()=>[X.pl(0,[2,1,-2],3,C.plane,C.pfill,"E"),X.ln(0,[1,1,1],[1,0,1],C.line2,"g")],
-  lge3:()=>[X.pl(0,[2,1,-2],3,C.plane,C.pfill,"E"),X.ln(0,[1,1,0],[1,0,1],C.line2,"g")],
+  lgg1:()=>[X.ln(0,[1,0,2],[2,1,-1],C.line,"g"),X.ln(0,[5,2,0],[-4,-2,2],C.line,"h",{dash:"8 6"}),X.pt(2,[5,2,0],C.help,"(5|2|0)")],
+  lgg2:()=>[X.ln(0,[1,0,2],[2,1,-1],C.line,"g"),X.ln(0,[2,1,1],[4,2,-2],C.line,"h"),X.pt(2,[2,1,1],C.help,"(2|1|1)")],
+  lgg3:()=>[X.ln(0,[1,0,2],[2,1,-1],C.line,"g"),X.ln(0,[2,2,0],[1,-1,1],C.line,"h"),X.pt(4,[3,1,1],C.goal,"S(3|1|1)")],
+  lgg4:()=>[X.ln(0,[1,0,2],[2,1,-1],C.line,"g"),X.ln(0,[2,2,1],[1,-1,1],C.line,"h"),X.pt(3,[3,1,1],C.help,"(3|1|1)"),X.pt(3,[3,1,2],C.help,"(3|1|2)")],
+  lge1:()=>[X.pl(0,[2,1,-2],3,C.plane,C.pfill,"E"),X.ln(0,[1,3,4],[1,-1,2],C.line,"g"),X.pt(2,[-1,5,0],C.goal,"S(−1|5|0)")],
+  lge2:()=>[X.pl(0,[2,1,-2],3,C.plane,C.pfill,"E"),X.ln(0,[1,1,1],[1,0,1],C.line,"g")],
+  lge3:()=>[X.pl(0,[2,1,-2],3,C.plane,C.pfill,"E"),X.ln(0,[1,1,0],[1,0,1],C.line,"g")],
   lee1:()=>[X.pl(0,[1,2,-1],4,C.plane,C.pfill,"E_1"),X.pt(2,[4,0,0],C.help,"(4|0|0)")],
   lee2:()=>[X.pl(0,[1,2,-1],4,C.plane,C.pfill,"E_1"),X.pl(0,[2,4,-2],5,C.plane2,C.pfill2,"E_2")],
   lee3:()=>[X.pl(0,[1,2,-1],4,C.plane,C.pfill,"E_1"),X.pl(0,[1,-1,1],2,C.plane2,C.pfill2,"E_2")],
@@ -3086,9 +3086,9 @@ const SC={
     X.ar(1,Lf,add(Lf,n),C.n,"n",{vec:1}),X.sg(3,R,Lf,C.goal,"d = 6",{w:5}),X.rt(3,Lf,n,[1,2,0])];},
   pg:()=>{const P=[1,0,2],v=[1,2,-2],R=[4,3,2],Lf=[2,2,0];return[X.ln(0,P,v,C.line,"g"),X.ar(0,[0,0,0],P,C.sv,null,{w:2.4}),X.ar(0,P,add(P,v),C.n,"v",{vec:1,w:4.5}),X.pt(0,R,C.black,"R(4|3|2)"),
     X.ar(1,R,add(R,v),C.n,"n",{vec:1,w:4.5,mv:{a:P,dur:1800,delay:250,arc:1.5}}),X.pl(1,v,6,C.help,C.hfill,"H",{fop:.35,after:2200}),X.pt(2,Lf,C.help,"L(2|2|0)"),X.sg(3,Lf,R,C.goal,"d = 3",{w:5}),X.rt(3,Lf,v,sub(R,Lf))];},
-  ws:()=>{const Gs=[4,-1,3],Ht=[2,0,1],u=[1,2,0],v=[1,0,-1];return[X.ln(0,[3,-3,3],u,C.line2,"g"),X.ln(0,[0,0,3],v,C.line,"h"),
+  ws:()=>{const Gs=[4,-1,3],Ht=[2,0,1],u=[1,2,0],v=[1,0,-1];return[X.ln(0,[3,-3,3],u,C.line,"g"),X.ln(0,[0,0,3],v,C.line,"h"),
     X.pt(3,Gs,C.help,"G_1(4|−1|3)"),X.pt(3,Ht,C.help,"H_2(2|0|1)"),X.sg(4,Gs,Ht,C.goal,"d = 3",{w:5}),X.rt(4,Gs,u,sub(Ht,Gs)),X.rt(4,Ht,v,sub(Gs,Ht))];},
-  wsh:()=>{const n=[2,-1,2],P=[3,-3,3],Lf=foot(P,n,6);return[X.ln(0,P,[1,2,0],C.line2,"g"),X.ln(0,[0,0,3],[1,0,-1],C.line,"h"),
+  wsh:()=>{const n=[2,-1,2],P=[3,-3,3],Lf=foot(P,n,6);return[X.ln(0,P,[1,2,0],C.line,"g"),X.ln(0,[0,0,3],[1,0,-1],C.line,"h"),
     X.ar(1,[0,0,3],add([0,0,3],n),C.n,"n",{vec:1}),X.pl(2,n,6,C.help,C.hfill,"E",{fop:.35}),X.pt(3,P,C.black,"P(3|−3|3)"),X.sg(3,P,Lf,C.goal,"d = 3",{w:5}),X.rt(3,Lf,n,[1,2,0])];},
   spe:()=>{const n=[1,2,-2],P=[5,5,-3],Lf=[3,1,1],P2=[1,-3,5];return[X.pl(0,n,3,C.plane,C.pfill,"E"),X.pt(0,P,C.black,"P(5|5|−3)"),
     X.ln(1,P,n,C.help,"g"),X.pt(2,Lf,C.help,"L(3|1|1)"),X.ar(3,P,Lf,C.help,"PL",{vec:1}),X.ar(3,Lf,P2,C.help,"PL",{vec:1}),X.pt(3,P2,C.goal,"P'(1|−3|5)")];},
@@ -3100,9 +3100,9 @@ const SC={
     X.ln(2,P,n,C.help,null,{w:2.4}),X.pt(2,Lf,C.help,"L(1|0|1)"),X.pt(3,P2,C.help,"P'(−1|1|−1)"),X.ln(4,P2,v,C.goal,"g'",{w:4.5})];},
   wv:()=>{const A=[1,0,2],B=[3,2,3],Cc=[1,3,6];return[X.pt(0,A,C.black,"A"),X.pt(0,B,C.black,"B"),X.pt(0,Cc,C.black,"C"),
     X.ar(1,A,B,C.line,"AB",{vec:1}),X.ar(1,A,Cc,C.line2,"AC",{vec:1}),X.ang(3,A,sub(B,A),sub(Cc,A),C.goal,"α ≈ 48,2°")];},
-  wgg:()=>{const S=[2,4,2],u=[1,2,2],v=[2,-1,2];return[X.ln(0,[1,2,0],u,C.line,"g"),X.ln(0,[0,5,0],v,C.line2,"h"),X.pt(0,S,C.black,"S(2|4|2)"),
-    X.ar(1,S,add(S,u),C.dirB,"u",{vec:1}),X.ar(1,S,add(S,v),C.dir,"v",{vec:1}),X.ang(3,S,u,v,C.goal,"α ≈ 63,6°")];},
-  wge:()=>{const n=[2,1,2],v=[1,2,2],S=[1.5,1,1],pr=sub(v,mul(n,dot(v,n)/dot(n,n)));return[X.pl(0,n,6,C.plane,C.pfill,"E"),X.ln(0,[1,0,0],v,C.line2,"g"),X.pt(0,S,C.black,"S"),
+  wgg:()=>{const S=[2,4,2],u=[1,2,2],v=[2,-1,2];return[X.ln(0,[1,2,0],u,C.line,"g"),X.ln(0,[0,5,0],v,C.line,"h"),X.pt(0,S,C.black,"S(2|4|2)"),
+    X.ar(1,S,add(S,u),C.dir,"u",{vec:1}),X.ar(1,S,add(S,v),C.dirB,"v",{vec:1}),X.ang(3,S,u,v,C.goal,"α ≈ 63,6°")];},
+  wge:()=>{const n=[2,1,2],v=[1,2,2],S=[1.5,1,1],pr=sub(v,mul(n,dot(v,n)/dot(n,n)));return[X.pl(0,n,6,C.plane,C.pfill,"E"),X.ln(0,[1,0,0],v,C.line,"g"),X.pt(0,S,C.black,"S"),
     X.ar(1,S,add(S,n),C.n,"n",{vec:1}),X.ar(1,S,add(S,v),C.dir,"v",{vec:1}),X.sg(3,S,add(S,mul(pr,2.2)),C.help,null,{dash:"7 6"}),X.ang(3,S,pr,v,C.goal,"α ≈ 62,7°")];},
   wee:()=>{const n1=[2,1,-2],n2=[1,4,8],Q=[1,2,0];return[X.pl(0,n1,4,C.plane,C.pfill,"E_1"),X.pl(0,n2,9,C.plane2,C.pfill2,"E_2"),X.pt(0,Q,C.black,null,{r:3.5}),
     X.ar(1,Q,add(Q,n1),C.n,"n_1",{vec:1}),X.ar(1,Q,add(Q,mul(n2,1/3)),C.n,"n_2",{vec:1}),X.ang(3,Q,n1,n2,C.goal,"α ≈ 68,3°")];},
@@ -3233,7 +3233,7 @@ function exRender(){
         if(o.l)lab(lerp(o.a,o.b,.5),o.l,o.c,{dx:o.fs?0:30,dy:0,fs:o.fs});break;}
       case "ar":{const [oa,ob,run]=exMv(o);if(run)busy=true;if(o.mv&&o.ghost)lines+=exStroke(o.mv.a,add(o.mv.a,sub(o.b,o.a)),o.c,(o.w||3.2)*0.6,"4 5");o={...o,a:oa,b:ob};const a=exProj(o.a),b=exProj(o.b),w=o.w||3.2,dx=b[0]-a[0],dy=b[1]-a[1],Ls=Math.hypot(dx,dy);if(Ls<1)break;
         const hl=Math.min(10+w*1.6,Ls*.5),ct=1-hl*.75/Ls,cut=[a[0]+dx*ct,a[1]+dy*ct];
-        lines+=exStroke(o.a,lerp(o.a,o.b,ct),o.c,w,o.dash);
+        if(o.c===C.sv)lines+=exStroke(o.a,lerp(o.a,o.b,ct),"#ffffff",w+4);lines+=exStroke(o.a,lerp(o.a,o.b,ct),o.c,w,o.dash);
         tops+=arrowHead(a,b,o.c,w,exHid(exProj(lerp(o.a,o.b,.97))));
         if(o.l){const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],nx=-dy/Ls,ny=dx/Ls,sg_=(o.off&&o.off[1])?1:-1;labs+=labelSVG(m[0]+nx*16*sg_,m[1]+ny*16*sg_,{t:o.l,vec:o.vec,fs:EXV.W<500?15:17},o.c,1);}break;}
       case "pt":{if(o.inv)break;const s=exProj(o.p);tops+=`<circle cx="${f1(s[0])}" cy="${f1(s[1])}" r="${o.r||5}" fill="${o.c}" stroke="#fff" stroke-width="2" opacity="${exHid(s)?.55:1}"/>`;if(o.l)lab(o.p,o.l,o.c,{dx:0,dy:-16});break;}
