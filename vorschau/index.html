@@ -1541,13 +1541,13 @@ function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
 function labelSVG(x,y,lab,col,op){
   const fs=lab.fs||(W<600?18:21); const toks=[]; const t=lab.t;
   for(let i=0;i<t.length;i++){ if(t[i]==="_"&&i+1<t.length){toks.push({c:t[i+1],sub:1});i++;} else toks.push({c:t[i],sub:0}); }
-  let wsum=0; toks.forEach(k=>wsum+= (k.sub?0.42:(/[ ;(),.|']/.test(k.c)?0.32:(/[mMwW]/.test(k.c)?0.85:0.62)))*fs);
+  const tw=k=>(k.sub?0.42:(/[ ;(),.|'·]/.test(k.c)?0.32:(/[mMwW]/.test(k.c)?0.85:0.62)))*fs; let wsum=0, wpre=0; toks.forEach((k,i)=>{wsum+=tw(k); if(lab.vecFrom&&i<lab.vecFrom)wpre+=tw(k);});
   let shift=0, sp="";
   toks.forEach(k=>{const target=k.sub?fs*0.3:0;const dy=target-shift;shift=target;sp+=`<tspan font-size="${k.sub?Math.round(fs*.68):fs}" dy="${f1(dy)}">${esc(k.c)}</tspan>`;});
   const by=y+fs*0.35;
   let s=`<g opacity="${f1(op*100)/100}"><text x="${f1(x)}" y="${f1(by)}" text-anchor="middle" font-weight="700" fill="${col}" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">${sp}</text>`;
   if(lab.vec){
-    const ay=by-fs*0.92, x0=x-wsum/2+1, x1=x+wsum/2+2;
+    const ay=by-fs*0.92, x0=x-wsum/2+1+wpre, x1=x+wsum/2+2;
     s+=`<path d="M${f1(x0)} ${f1(ay)}H${f1(x1-3)}" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M${f1(x0)} ${f1(ay)}H${f1(x1-3)}" stroke="${col}" stroke-width="2"/><path d="M${f1(x1)} ${f1(ay)}l-6 -3.6v7.2z" fill="${col}"/>`;
   }
   return s+"</g>";
@@ -2079,7 +2079,7 @@ const EBG=(()=>{
     {task:`Untersuche die Lage von g: ${VV("x")} = ${cv(1,0,2)} + s · ${cv(2,1,-1)} und h: ${VV("x")} = ${cv(5,2,0)} + t · ${cv(-4,-2,2)}.`,
       steps:[
         ["1. Richtungsvektoren",ML([-4,-2,2],[2,1,-1],`${VV("v")}`,`${VV("u")}`,"parallel oder identisch")],
-        ["2. Punktprobe (5 | 2 | 0) auf g",LG([["I","5","=","1 + 2s","⇒ s = 2"],["II","2","=","s","⇒ s = 2"],["III","0","=","2 − s","⇒ s = 2"]])+`Immer s = 2: Der Punkt liegt auf g. <b>g und h sind identisch.</b>`]
+        ["2. Punktprobe (5 | 2 | 0) auf g",LG([["I","5","=","1 + 2s","⇒ s = 2"],["II","2","=","s","⇒ s = 2"],["III","0","=","2 − s","⇒ s = 2"]])+`<br>Immer s = 2: Der Punkt liegt auf g. <b>g und h sind identisch.</b>`]
       ],
       probe:`Probe: Für t = 1 liefert h den Punkt (1 | 0 | 2), den Stützpunkt von g ✓`,
       v3d:{rows:["g: x = (1|0|2) + s*(2|1|-1)","h: x = (5|2|0) + t*(-4|-2|2)"],sel:["g","h"],task:"lage"}});
@@ -2090,7 +2090,7 @@ const EBG=(()=>{
     {task:`Untersuche die Lage von g: ${VV("x")} = ${cv(1,0,2)} + s · ${cv(2,1,-1)} und h: ${VV("x")} = ${cv(2,1,1)} + t · ${cv(4,2,-2)}.`,
       steps:[
         ["1. Richtungsvektoren",ML([4,2,-2],[2,1,-1],`${VV("v")}`,`${VV("u")}`,"parallel oder identisch")],
-        ["2. Punktprobe (2 | 1 | 1) auf g",LG([["I","2","=","1 + 2s",`⇒ s = ${FR(1,2)}`],["II","1","=","s","⇒ s = 1"]])+`Schon verschiedene s: Der Punkt liegt nicht auf g. <b>g und h sind parallel.</b>`]
+        ["2. Punktprobe (2 | 1 | 1) auf g",LG([["I","2","=","1 + 2s",`⇒ s = ${FR(1,2)}`],["II","1","=","s","⇒ s = 1"]])+`<br>Schon verschiedene s: Der Punkt liegt nicht auf g. <b>g und h sind parallel.</b>`]
       ],
       v3d:{rows:["g: x = (1|0|2) + s*(2|1|-1)","h: x = (2|1|1) + t*(4|2|-2)"],sel:["g","h"],task:"lage"}});
   /* schneidend */
@@ -2831,8 +2831,8 @@ const FAMPH=[-40,45,100,150];
   P({id:"ead1",given:`${K("E",C.plane)} in Koordinatenform, Abstand d`,group:"Abstände",title:"Ebenen im Abstand d: Punkt verschieben",goal:"F₁, F₂",var:"Punkt verschieben",...fam,
     view:{az:-26,el:14},
     els:[...base,
-      arr("n0a",Pp,Q1,C.help,{w:5,halo:1,lab:L("d·n_0",-34,0,{at:"m"})}),
-      arr("n0b",Pp,Q2,C.help,{w:5,halo:1,lab:L("−d·n_0",-38,0,{at:"m"})}),
+      arr("n0a",Pp,Q1,C.help,{w:5,halo:1,lab:L("d·n_0",-40,0,{at:"m",vec:1,vecFrom:2})}),
+      arr("n0b",Pp,Q2,C.help,{w:5,halo:1,lab:L("−d·n_0",-44,0,{at:"m",vec:1,vecFrom:3})}),
       rt("rtP",Pp,[0,0,1],[1,0,0],C.help),
       pt("P",Pp,C.black,L("P",18,12)),
       pt("Q1",Q1,C.goal,L("Q_1",18,-10)),
@@ -3150,6 +3150,7 @@ function exSetup(list){
   list.forEach(o=>{["p","a","b"].forEach(k=>{if(Array.isArray(o[k]))pts.push(o[k]);});if(o.pts)o.pts.forEach(p=>pts.push(p));});
   const mn=[0,0,0],mx=[0,0,0];pts.forEach(p=>{for(let i=0;i<3;i++){mn[i]=Math.min(mn[i],p[i]);mx[i]=Math.max(mx[i],p[i]);}});
   EXV.box=[mn.map(x=>Math.floor(x)-1),mx.map(x=>Math.ceil(x)+1)];
+  list.forEach(o=>{if(o.k!=="pl"||planePoly(o.n,o.rhs,EXV.box))return; o.n.forEach((c,i)=>{if(c){const v=o.rhs/c;if(Math.abs(v)<=8){mn[i]=Math.min(mn[i],v);mx[i]=Math.max(mx[i],v);}}}); EXV.box=[mn.map(x=>Math.floor(x)-1),mx.map(x=>Math.ceil(x)+1)];});
   EXV.ax={P:mx.map(x=>Math.max(2,Math.ceil(x)+1)),N:mn.map(x=>Math.max(0,Math.ceil(-x)+(x<0?1:0)))};
   EXV.cx=mul(add(EXV.box[0],EXV.box[1]),.5);
   exAutoView(list); exFit(); exRender();
