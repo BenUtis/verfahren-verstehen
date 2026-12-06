@@ -276,6 +276,12 @@ const PK=(k,t)=>`<span class="pk${k}">${num(t)}</span>`;
 const num=x=>String(x).replace("-","−").replace(".",",");
 const ABS=h=>`<span class="absv" style="display:inline-flex;align-items:center;vertical-align:middle;text-indent:0;white-space:nowrap;border-left:2px solid currentColor;border-right:2px solid currentColor;padding:0 3px;margin:2px 3px">${h}</span>`;
 const cv=(...a)=>`<span class="cv">${a.map(x=>`<span>${num(x)}</span>`).join("")}</span>`;
+/* Vielfache prüfen: A = λ · B, Zeilen I–III nach λ auflösen (Prüfliste 38) */
+const LQ=(p,q)=>{const g=(x,y)=>y?g(y,x%y):x;if(q<0){p=-p;q=-q;}const d=g(Math.abs(p),q)||1;p/=d;q/=d;return q===1?num(p):(p<0?"−":"")+FR(Math.abs(p),q);};
+const ML=(a,b,An,Bn,yes,no)=>{const R=["I","II","III"],ls=[];let ok=true,l0=null;
+  a.forEach((x,i)=>{const y=b[i];if(y===0){const t=x===0;ls.push(`${R[i]}: ${num(x)} = λ · 0 ${t?"(wahr für jedes λ)":"(falsch)"}`);if(!t)ok=false;return;}
+    const v=x/y;ls.push(`${R[i]}: ${num(x)} = λ · ${y<0?"("+num(y)+")":num(y)} ⇒ λ = ${LQ(x,y)}`);if(l0===null)l0=v;else if(Math.abs(v-l0)>1e-9)ok=false;});
+  return `${An} = λ · ${Bn}: ${cv(...a)} = λ · ${cv(...b)}<br>${ls.join("<br>")}<br>`+(ok?`Alle Zeilen liefern dasselbe λ ⇒ Vielfache${yes?" ⇒ "+yes:""}.`:`Kein gemeinsames λ (Widerspruch) ⇒ keine Vielfachen${no?" ⇒ "+no:""}.`);};
 const LG=(rows,cls)=>`<table class="lgs${cls?" "+cls:""}">${rows.map(r=>{const op=r[0]==="~";if(op)r=r.slice(1);const ei=r.indexOf("=");return `<tr${op?' class="op"':""}>${r.map((c,i)=>`<td class="${i==0?"l":i==ei?"e":i>ei&&ei>0?"r":""}">${c}</td>`).join("")}</tr>`}).join("")}</table>`;
 const SVB=t=>`<span class="svb">${t}</span>`, DVC=t=>`<span class="dvc">${t}</span>`;
 const PF=(nm,rows,a,b)=>LG(rows.map((r,i)=>[["x<sub>1</sub>","x<sub>2</sub>","x<sub>3</sub>"][i],"=",SVB(r[0]),r[1],DVC(r[2])+" · t"]),"pf")+`<br><b>${nm}: ${VV("x")} = </b>${SVB(cv(...a))} + t · ${DVC(cv(...b))}`;
@@ -2072,7 +2078,7 @@ const EBG=(()=>{
     `<b>2. Frage:</b> Liegt Q (Stützpunkt von ${h}) auf ${g}? Punktprobe: Ja.`,
     {task:`Untersuche die Lage von g: ${VV("x")} = ${cv(1,0,2)} + s · ${cv(2,1,-1)} und h: ${VV("x")} = ${cv(5,2,0)} + t · ${cv(-4,-2,2)}.`,
       steps:[
-        ["1. Richtungsvektoren",`${cv(-4,-2,2)} = −2 · ${cv(2,1,-1)}: Vielfache.`],
+        ["1. Richtungsvektoren",ML([-4,-2,2],[2,1,-1],`${VV("v")}`,`${VV("u")}`,"parallel oder identisch")],
         ["2. Punktprobe (5 | 2 | 0) auf g",LG([["I","5","=","1 + 2s","⇒ s = 2"],["II","2","=","s","⇒ s = 2"],["III","0","=","2 − s","⇒ s = 2"]])+`Immer s = 2: Der Punkt liegt auf g. <b>g und h sind identisch.</b>`]
       ],
       probe:`Probe: Für t = 1 liefert h den Punkt (1 | 0 | 2), den Stützpunkt von g ✓`,
@@ -2083,7 +2089,7 @@ const EBG=(()=>{
     `<b>2. Frage:</b> Liegt Q (Stützpunkt von ${h}) auf ${g}? Punktprobe: Nein.`,
     {task:`Untersuche die Lage von g: ${VV("x")} = ${cv(1,0,2)} + s · ${cv(2,1,-1)} und h: ${VV("x")} = ${cv(2,1,1)} + t · ${cv(4,2,-2)}.`,
       steps:[
-        ["1. Richtungsvektoren",`${cv(4,2,-2)} = 2 · ${cv(2,1,-1)}: Vielfache.`],
+        ["1. Richtungsvektoren",ML([4,2,-2],[2,1,-1],`${VV("v")}`,`${VV("u")}`,"parallel oder identisch")],
         ["2. Punktprobe (2 | 1 | 1) auf g",LG([["I","2","=","1 + 2s",`⇒ s = ${FR(1,2)}`],["II","1","=","s","⇒ s = 1"]])+`Schon verschiedene s: Der Punkt liegt nicht auf g. <b>g und h sind parallel.</b>`]
       ],
       v3d:{rows:["g: x = (1|0|2) + s*(2|1|-1)","h: x = (2|1|1) + t*(4|2|-2)"],sel:["g","h"],task:"lage"}});
@@ -2093,7 +2099,7 @@ const EBG=(()=>{
     `<b>2. Frage:</b> Gleichsetzen ${VV("p")} + s · ${u} = ${VV("q")} + t · ${v}. Das LGS (drei Zeilen, zwei Unbekannte) hat eine Lösung. s oder t in die Gerade einsetzen ergibt <b>S</b>.`,
     {task:`Untersuche die Lage von g: ${VV("x")} = ${cv(1,0,2)} + s · ${cv(2,1,-1)} und h: ${VV("x")} = ${cv(2,2,0)} + t · ${cv(1,-1,1)}.`,
       steps:[
-        ["1. Richtungsvektoren",`${cv(2,1,-1)} und ${cv(1,-1,1)} sind keine Vielfachen.`],
+        ["1. Richtungsvektoren",ML([1,-1,1],[2,1,-1],`${VV("v")}`,`${VV("u")}`,"","nicht parallel")],
         ["2. Gleichsetzen",LG([["I","1 + 2s","=","2 + t"],["II","s","=","2 − t"],["III","2 − s","=","t"]])],
         ["3. LGS lösen",`II in I: 1 + 2 · (2 − t) = 2 + t ⇒ 3 = 3t ⇒ <b>t = 1</b>, s = 1<br>Probe in III: 2 − 1 = 1 ✓ Lösung gefunden: <b>schneidend</b>`],
         ["4. Schnittpunkt",`s = 1 in g: ${cv(1,0,2)} + ${cv(2,1,-1)} = ${cv(3,1,1)}, also <b>${PT("S",3,1,1)}</b>`]
@@ -2106,7 +2112,7 @@ const EBG=(()=>{
     `<b>2. Frage:</b> Gleichsetzen ${VV("p")} + s · ${u} = ${VV("q")} + t · ${v}. Das LGS hat <b>keine</b> Lösung (Widerspruch in einer Zeile).`,
     {task:`Untersuche die Lage von g: ${VV("x")} = ${cv(1,0,2)} + s · ${cv(2,1,-1)} und h: ${VV("x")} = ${cv(2,2,1)} + t · ${cv(1,-1,1)}.`,
       steps:[
-        ["1. Richtungsvektoren",`${cv(2,1,-1)} und ${cv(1,-1,1)} sind keine Vielfachen.`],
+        ["1. Richtungsvektoren",ML([1,-1,1],[2,1,-1],`${VV("v")}`,`${VV("u")}`,"","nicht parallel")],
         ["2. Gleichsetzen",LG([["I","1 + 2s","=","2 + t"],["II","s","=","2 − t"],["III","2 − s","=","1 + t"]])],
         ["3. LGS lösen",`II in I: 1 + 2 · (2 − t) = 2 + t ⇒ <b>t = 1</b>, s = 1<br>In III: 2 − 1 = 1 + 1 ⇒ 1 = 2, <b>Widerspruch</b>: windschief`]
       ],
@@ -2199,18 +2205,18 @@ const EBG=(()=>{
   };
   mk("lee1","identisch",E1,[[1.6,0.9,0],[1.6,0.9,1.3]],[0,1,2],`Ja, Vielfache. <b>2. Frage:</b> Einen Punkt von ${E1t} bestimmen (zwei Koordinaten wählen, die dritte ausrechnen) und in ${E2t} einsetzen. Die Gleichung stimmt.`,`Die Ebenen sind <b>identisch</b>: Beide Gleichungen beschreiben dieselbe Ebene.`,
     {task:`Untersuche die Lage von ${ET1} und E₂: 2${x1} + 4${x2} − 2${x3} = 8.`,
-      steps:[["1. Normalenvektoren",`${cv(2,4,-2)} = λ · ${cv(1,2,-1)} mit λ = 2: Vielfache, also parallel oder identisch.`],["2. Punktprobe",`Punkt von E₁: ${x2} = 0, ${x3} = 0 ⇒ ${x1} = 4, also P(4 | 0 | 0).<br>In E₂: 2 · 4 + 4 · 0 − 2 · 0 = 8 = 8 ✓: P liegt auch in E₂. <b>Identisch.</b>`]],
+      steps:[["1. Normalenvektoren",ML([2,4,-2],[1,2,-1],`${VV("n")}₂`,`${VV("n")}₁`,"parallel oder identisch")],["2. Punktprobe",`Punkt von E₁: ${x2} = 0, ${x3} = 0 ⇒ ${x1} = 4, also P(4 | 0 | 0).<br>In E₂: 2 · 4 + 4 · 0 − 2 · 0 = 8 = 8 ✓: P liegt auch in E₂. <b>Identisch.</b>`]],
       probe:`Zusatz: Die ganze Gleichung von E₂ ist das 2-Fache von E₁ (auch 8 = 2 · 4) ✓`,
       v3d:{rows:["E: x1 + 2x2 - x3 = 4","F: 2x1 + 4x2 - 2x3 = 8"],sel:["E","F"],task:"lage"}});
   mk("lee2","parallel",rectXY(-3,3,-2.2,2.2,1.7),[[1.6,0.9,1.7],[1.6,0.9,3.0]],[0,1,3],`Ja, Vielfache. <b>2. Frage:</b> Einen Punkt von ${E1t} bestimmen und in ${E2t} einsetzen. Die Gleichung stimmt nicht.`,`Die Ebenen sind <b>parallel</b>: gleiche Stellung, aber kein gemeinsamer Punkt.`,
     {task:`Untersuche die Lage von ${ET1} und E₂: 2${x1} + 4${x2} − 2${x3} = 5.`,
-      steps:[["1. Normalenvektoren",`${cv(2,4,-2)} = λ · ${cv(1,2,-1)} mit λ = 2: Vielfache, also parallel oder identisch.`],["2. Punktprobe",`Punkt von E₁: ${x2} = 0, ${x3} = 0 ⇒ ${x1} = 4, also P(4 | 0 | 0).<br>In E₂: 2 · 4 + 4 · 0 − 2 · 0 = 8 ≠ 5: P liegt nicht in E₂. <b>Parallel.</b>`]],
+      steps:[["1. Normalenvektoren",ML([2,4,-2],[1,2,-1],`${VV("n")}₂`,`${VV("n")}₁`,"parallel oder identisch")],["2. Punktprobe",`Punkt von E₁: ${x2} = 0, ${x3} = 0 ⇒ ${x1} = 4, also P(4 | 0 | 0).<br>In E₂: 2 · 4 + 4 · 0 − 2 · 0 = 8 ≠ 5: P liegt nicht in E₂. <b>Parallel.</b>`]],
       probe:`Zusatz: Die rechte Seite ist kein 2-Faches (2 · 4 = 8 ≠ 5), die Gleichungen sind also keine Vielfachen ✓`,
       v3d:{rows:["E: x1 + 2x2 - x3 = 4","F: 2x1 + 4x2 - 2x3 = 5"],sel:["E","F"],task:"lage"}});
   const q=[1.2*ca,1.0,1.2*sa];
   mk("lee3","schneidend",E2s,[q,add(q,mul(nE2,1.3))],[0,4],`Nein, keine Vielfachen. Dann können die Ebenen nicht parallel sein.`,`Die Ebenen <b>schneiden sich</b> in einer Geraden (Schnittgerade).`,
     {task:`Untersuche die Lage von ${ET1} und E₂: ${x1} − ${x2} + ${x3} = 2.`,
-      steps:[["1. Normalenvektoren",`${cv(1,-1,1)} = λ · ${cv(1,2,-1)}? Erste Zeile: λ = 1, zweite Zeile: −1 ≠ 1 · 2. Keine Vielfachen. <b>Schneidend.</b>`],["2. Schnittgerade",`Wie in „Schnittgerade zweier Ebenen“: eine Variable gleich t setzen und das LGS lösen.`]],
+      steps:[["1. Normalenvektoren",ML([1,-1,1],[1,2,-1],`${VV("n")}₂`,`${VV("n")}₁`,"","<b>schneidend</b>")],["2. Schnittgerade",`Wie in „Schnittgerade zweier Ebenen“: eine Variable gleich t setzen und das LGS lösen.`]],
       v3d:{rows:["E: x1 + 2x2 - x3 = 4","F: x1 - x2 + x3 = 2"],sel:["E","F"],task:"lage"}});
 })();
 
@@ -2491,7 +2497,7 @@ const FAMPH=[-40,45,100,150];
     whyT:`Parallele Ebenen haben dieselbe Stellung, also zeigen ihre Normalenvektoren in dieselbe (oder die genau entgegengesetzte) Richtung. Liegt außerdem ein Punkt von ${F} in ${Ek}, wären die Ebenen sogar identisch.`},
     {task:`Gegeben ist die Ebenenschar ${SCH_T} und die Ebene F: 2${x1} + 4${x2} + 2${x3} = 1. Bestimme a so, dass E<sub>a</sub> parallel zu F ist.`,
       steps:[
-        ["Normalenvektoren vergleichen",`${cv(1,"a",1)} = λ · ${cv(2,4,2)}<br>1. Zeile: 1 = 2λ ⇒ λ = ${FR(1,2)}<br>2. Zeile: a = 4 · ${FR(1,2)} ⇒ <b>a = 2</b> (3. Zeile: 1 = 2 · ${FR(1,2)} ✓)`],
+        ["Normalenvektoren vergleichen",`${cv(1,"a",1)} = λ · ${cv(2,4,2)}<br>I: 1 = λ · 2 ⇒ λ = ${FR(1,2)}<br>II: a = λ · 4 = 4 · ${FR(1,2)} ⇒ <b>a = 2</b><br>III: 1 = λ · 2 ⇒ λ = ${FR(1,2)} ✓`],
         ["Punktprobe",`E<sub>2</sub>: ${x1} + 2${x2} + ${x3} = 4.<br>Punkt von F: ${x2} = 0, ${x3} = 0 ⇒ 2${x1} = 1 ⇒ ${x1} = ${FR(1,2)}, also R(${FR(1,2)} | 0 | 0).<br>In E<sub>2</sub>: ${FR(1,2)} + 0 + 0 = ${FR(1,2)} ≠ 4: R liegt nicht in E<sub>2</sub>. Die Ebenen sind <b>parallel</b>, nicht identisch.`]
       ],
       v3d:{rows:["a = 1","E_a: x1 + a*x2 + x3 = 2 + a","F: 2x1 + 4x2 + 2x3 = 1"],sel:["E_a","F"],task:"spar"}});
@@ -2515,9 +2521,9 @@ const FAMPH=[-40,45,100,150];
     ex:{task:`Gegeben ist die Ebenenschar ${SCH_T}. Untersuche, ob die Ebenen F: 2${x1} + 6${x2} + 2${x3} = 10 und G: ${x1} + 3${x2} + ${x3} = 4 zur Schar gehören.`,
       probe:`Zusatz: F mit ${FR(1,2)} multipliziert ergibt ${x1} + 3${x2} + ${x3} = 5, genau die Gleichung von E<sub>3</sub> ✓`,
       steps:[
-        ["F: Normalenvektoren",`${cv(1,"a",1)} = λ · ${cv(2,6,2)}<br>1. Zeile: 1 = 2λ ⇒ λ = ${FR(1,2)}<br>2. Zeile: a = 6 · ${FR(1,2)} ⇒ <b>a = 3</b> (3. Zeile: 1 = 2 · ${FR(1,2)} ✓)`],
+        ["F: Normalenvektoren",`${cv(1,"a",1)} = λ · ${cv(2,6,2)}<br>I: 1 = λ · 2 ⇒ λ = ${FR(1,2)}<br>II: a = λ · 6 = 6 · ${FR(1,2)} ⇒ <b>a = 3</b><br>III: 1 = λ · 2 ⇒ λ = ${FR(1,2)} ✓`],
         ["F: Punktprobe",`E<sub>3</sub>: ${x1} + 3${x2} + ${x3} = 5.<br>Punkt von F: ${x2} = 0, ${x3} = 0 ⇒ 2${x1} = 10 ⇒ ${x1} = 5, also R(5 | 0 | 0).<br>In E<sub>3</sub>: 5 + 0 + 0 = 5 ✓. F = E<sub>3</sub>, also <b>gehört F zur Schar</b>.`],
-        ["G prüfen",`${cv(1,"a",1)} = λ · ${cv(1,3,1)} ⇒ λ = 1, a = 3.<br>Punkt von G: (4 | 0 | 0). In E<sub>3</sub>: 4 + 0 + 0 = 4 ≠ 5.<br><b>G gehört nicht zur Schar</b> (G ist parallel zu E<sub>3</sub>).`]
+        ["G prüfen",`${cv(1,"a",1)} = λ · ${cv(1,3,1)}<br>I: 1 = λ · 1 ⇒ λ = 1<br>II: a = λ · 3 ⇒ <b>a = 3</b><br>III: 1 = λ · 1 ⇒ λ = 1 ✓<br>Punkt von G: (4 | 0 | 0). In E<sub>3</sub>: 4 + 0 + 0 = 4 ≠ 5.<br><b>G gehört nicht zur Schar</b> (G ist parallel zu E<sub>3</sub>).`]
       ],
       v3d:{rows:["a = 1","E_a: x1 + a*x2 + x3 = 2 + a","F: 2x1 + 6x2 + 2x3 = 10"],sel:["E_a","F"],task:"sgeh"}}
   });
