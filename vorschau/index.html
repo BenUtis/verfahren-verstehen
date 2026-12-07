@@ -777,7 +777,7 @@ const P=o=>PROCS.push(o);
     view:{az:20,el:28},
     els:[...common,
       arr("n1",Pp,add(Pp,mul(n1,1.3)),C.n,{w:5,halo:1,lab:L("n_1",16,0,{vec:1,at:"b"})}),
-      arr("n2",Pp,add(Pp,mul(n2,1.3)),C.n,{w:5,halo:1,lab:L("n_2",16,0,{vec:1,at:"b"})}),
+      arr("n2",Pp,add(Pp,mul(n2,1.3)),C.dirB,{w:5,halo:1,lab:L("n_2",16,0,{vec:1,at:"b"})}),
       pt("P",Pp,C.help,L("P",-16,10)),
       arr("OP",O,Pp,C.sv,{w:2.4,lab:L("OP",0,18,{vec:1,at:"m"})}),
       arr("vs",Pp,add(Pp,mul(ds,1.4)),C.dir,{w:6,lab:L("v",18,0,{vec:1,at:"m"})})
@@ -1314,7 +1314,7 @@ const P=o=>PROCS.push(o);
   const al=40*Math.PI/180, ca=Math.cos(al), sa=Math.sin(al);
   const Q=[0,-0.8,0], hd=[ca,0,sa], n2=[-sa,0,ca], O=[2.8,-3.3,-1.5];
   const E2=[[-2.6*ca,-2.2,-2.6*sa],[2.6*ca,-2.2,2.6*sa],[2.6*ca,2.2,2.6*sa],[-2.6*ca,2.2,-2.6*sa]];
-  const E1t=K("E<sub>1</sub>",C.plane), E2t=K("E<sub>2</sub>",C.plane2), n1=VV("n<sub>1</sub>",C.n), n2t=VV("n<sub>2</sub>",C.n);
+  const E1t=K("E<sub>1</sub>",C.plane), E2t=K("E<sub>2</sub>",C.plane2), n1=VV("n<sub>1</sub>",C.n), n2t=VV("n<sub>2</sub>",C.dirB);
   P({id:"wee",given:`${K("E₁",C.plane)}, ${K("E₂",C.plane2)} in Koordinatenform`,group:"Winkel",title:"Schnittwinkel zweier Ebenen",short:"Über die Normalenvektoren n₁ und n₂",goal:"α",
     view:{az:30,el:22},
     els:[
@@ -1322,7 +1322,7 @@ const P=o=>PROCS.push(o);
       pln("E2",E2,C.plane2,C.pfill2,{fop:.5,lab:L("E_2",22,-8,{at:E2[2]})}),
       ang("sought",Q,[1,0,0],hd,1.25,C.goal,{sought:true,lab:L("α = ?",0,0)}),
       arr("n1",Q,add(Q,[0,0,1.7]),C.n,{w:4,lab:L("n_1",16,0,{vec:1,at:"b"})}),
-      arr("n2",Q,add(Q,mul(n2,1.7)),C.n,{w:4,lab:L("n_2",-16,-8,{vec:1,at:"b"})}),
+      arr("n2",Q,add(Q,mul(n2,1.7)),C.dirB,{w:4,lab:L("n_2",-16,-8,{vec:1,at:"b"})}),
       rt("r1",Q,[0,0,1],[1,0,0],C.n,{s:.3}),
       rt("r2",Q,n2,hd,C.n,{s:.3}),
       ang("ann",Q,[0,0,1],n2,0.95,C.goal,{w:3.4,lab:L("α",0,0)}),
@@ -2175,7 +2175,7 @@ const EBG=(()=>{
 (()=>{
   const fam={fam:"lee",famTitle:"Lage zweier Ebenen",famShort:"Normalenvektoren vergleichen",varKind:"Fall"};
   const O=[3.4,-3.2,-1.6];
-  const E1t=K("E₁",C.plane), E2t=K("E₂",C.plane2), n1=VV("n₁",C.n), n2=VV("n₂",C.n);
+  const E1t=K("E₁",C.plane), E2t=K("E₂",C.plane2), n1=VV("n₁",C.n), n2=VV("n₂",C.dirB);
   const tree=hi=>TREE([{t:`Gibt es ein λ mit ${n2} = λ · ${n1} (Vielfache)?`},
     {d:1,t:`ja → Punktprobe: Liegt ein Punkt von ${E1t} auch in ${E2t}?`},
     {d:2,t:`ja: <b>identisch</b>`},{d:2,t:`nein: <b>parallel</b>`},
@@ -2191,7 +2191,7 @@ const EBG=(()=>{
         pln("E1",E1,C.plane,C.pfill,{fop:.5,lab:L("E_1",-24,10,{at:E1[0]})}),
         pln("E2",E2,C.plane2,C.pfill2,{fop:.5,dash:id==="lee1"?"8 6":undefined,lab:L(id==="lee1"?"E_2 = E_1":"E_2",22,-8,{at:E2[2]})}),
         arr("n1",[-1.8,-1.2,0],[-1.8,-1.2,1.3],C.n,{w:5,lab:L("n_1",-18,0,{vec:1,at:"b"})}),
-        arr("n2",a2[0],a2[1],C.n,{w:5,lab:L("n_2",16,0,{vec:1,at:"b"})}),
+        arr("n2",a2[0],a2[1],C.dirB,{w:5,lab:L("n_2",16,0,{vec:1,at:"b"})}),
         pt("O",O,C.black,L("O",18,6))
       ],
       steps:[
@@ -2436,7 +2436,7 @@ const FAMPH=[-40,45,100,150];
 (()=>{
   const fam={fam:"sch",famTitle:"Ebenenschar: a bestimmen",famShort:"Bedingung aufstellen, nach a auflösen",varKind:"Fall"};
   const O=[3.0,-2.8,-1.9];
-  const Ek=K("E<sub>a</sub>",C.plane), F=K("F",C.plane2), nk=VV("n<sub>a</sub>",C.n), nF=VV("n<sub>F</sub>",C.n);
+  const Ek=K("E<sub>a</sub>",C.plane), F=K("F",C.plane2), nk=VV("n<sub>a</sub>",C.n), nF=VV("n<sub>F</sub>",C.dirB);
   const intro=(what)=>`Gegeben ist eine <b>Ebenenschar</b> ${Ek}: Für jede Zahl a erhält man eine andere Ebene. ${what}<br><b>Was ist gesucht?</b>`;
   const mk=(id,var_,given,cfg,ex)=>{
     P({id,given,group:"Scharen",title:"Ebenenschar: "+var_,goal:"a",var:var_,...fam,
@@ -2471,7 +2471,7 @@ const FAMPH=[-40,45,100,150];
   mk("sch2","Eₐ senkrecht zu F",`Ebenenschar ${K("E<sub>a</sub>",C.plane)}, Ebene ${K("F",C.plane2)}`,{
     els:[pln("F",rectXY(-2.6,2.6,-2.3,2.3,-1.35),C.plane2,C.pfill2,{fop:.4,lab:L("F",-18,10,{at:[-2.6,-2.3,-1.35]})}),
       arr("nk",Qf,add(Qf,[-1.25,0,0]),C.n,{w:5,halo:1,lab:L("n_a",0,-22,{vec:1,at:"b"})}),
-      arr("nF",Qf,add(Qf,[0,0,1.25]),C.n,{w:5,halo:1,lab:L("n_F",22,0,{vec:1,at:"b"})}),
+      arr("nF",Qf,add(Qf,[0,0,1.25]),C.dirB,{w:5,halo:1,lab:L("n_F",22,0,{vec:1,at:"b"})}),
       rt("rtn",Qf,[-1,0,0],[0,0,1],C.n)],given:["F"],
     task:`Bestimme a so, dass ${Ek} senkrecht (orthogonal) zur Ebene ${F} ist.`,
     goal:`Gesucht ist der Wert von a, für den ${Ek} <b>senkrecht auf ${F}</b> steht.`,
@@ -2489,7 +2489,7 @@ const FAMPH=[-40,45,100,150];
   mk("sch3","Eₐ parallel zu F",`Ebenenschar ${K("E<sub>a</sub>",C.plane)}, Ebene ${K("F",C.plane2)}`,{
     els:[pln("F",axPlane(cF,phF,2.0,1.9),C.plane2,C.pfill2,{fop:.4,lab:L("F",0,0,{at:add(cF,add(mul(vAt(phF),-1.9),[0,-2.0,0]))})}),
       arr("nk",Qk,add(Qk,mul(nAt(phF),1.1)),C.n,{w:5,halo:1,lab:L("n_a",20,0,{vec:1,at:"b"})}),
-      arr("nF",QF,add(QF,mul(nAt(phF),1.1)),C.n,{w:5,halo:1,lab:L("n_F",20,0,{vec:1,at:"b"})})],given:["F"],
+      arr("nF",QF,add(QF,mul(nAt(phF),1.1)),C.dirB,{w:5,halo:1,lab:L("n_F",20,0,{vec:1,at:"b"})})],given:["F"],
     task:`Bestimme a so, dass ${Ek} parallel zur Ebene ${F} ist.`,
     goal:`Gesucht ist der Wert von a, für den ${Ek} <b>parallel zu ${F}</b> ist (und nicht mit ${F} zusammenfällt).`,
     ph:phF,res:["nk","nF"],
@@ -2515,7 +2515,7 @@ const FAMPH=[-40,45,100,150];
     steps:[
       {show:["f0","f1","f2","F","Ek","O"],t:`Gegeben sind eine Ebenenschar ${Ek} und eine Ebene ${F}. Untersuche, ob ${F} zur Schar gehört.<br><b>Was ist gesucht?</b>`},
       {t:`Gesucht ist, ob es ein a gibt, für das ${Ek} <b>genau die Ebene ${F}</b> ist.`},
-      {vars:{ph:phF,wob:0},h:"Ergebnis",t:`<b>1.</b> Normalenvektoren vergleichen: ${VV("n<sub>a</sub>",C.n)} = λ · ${VV("n<sub>F</sub>",C.n)}. Zeilenweise λ und a bestimmen. Gibt es kein passendes a, gehört ${F} nicht zur Schar.<br><b>2.</b> Punktprobe: Einen Punkt von ${F} in ${Ek} mit diesem a einsetzen. Stimmt die Gleichung, sind die Ebenen identisch: ${F} gehört zur Schar. Sonst ist ${F} nur parallel und gehört nicht dazu.`},
+      {vars:{ph:phF,wob:0},h:"Ergebnis",t:`<b>1.</b> Normalenvektoren vergleichen: ${VV("n<sub>a</sub>",C.n)} = λ · ${VV("n<sub>F</sub>",C.dirB)}. Zeilenweise λ und a bestimmen. Gibt es kein passendes a, gehört ${F} nicht zur Schar.<br><b>2.</b> Punktprobe: Einen Punkt von ${F} in ${Ek} mit diesem a einsetzen. Stimmt die Gleichung, sind die Ebenen identisch: ${F} gehört zur Schar. Sonst ist ${F} nur parallel und gehört nicht dazu.`},
       {h:"Warum gilt das?",t:`Wie bei der Lage zweier Ebenen: Vielfache Normalenvektoren bedeuten parallel oder identisch. Haben die Ebenen zusätzlich einen gemeinsamen Punkt, sind sie identisch.`}
     ],
     ex:{task:`Gegeben ist die Ebenenschar ${SCH_T}. Untersuche, ob die Ebenen F: 2${x1} + 6${x2} + 2${x3} = 10 und G: ${x1} + 3${x2} + ${x3} = 4 zur Schar gehören.`,
@@ -2974,6 +2974,12 @@ function openEx(){
   }
   $("exTitle").textContent="Mit Zahlen: "+(proc.var?entryTitle(proc)+" ("+proc.var.replace(/<sub>(\d)<\/sub>/g,(m,d)=>"₀₁₂₃"[d]).replace(/<[^>]+>/g,"")+")":entryTitle(proc));
   $("exBody").innerHTML=h; $("exBody").scrollTop=0;
+  // Vektornamen im Zahlenbeispiel in denselben Farben wie in der Skizze (aus den Schritttexten des Verfahrens)
+  try{const nk=x=>x.replace(/<sub>([^<]*)<\/sub>/g,(m,d)=>d.split("").map(c=>"₀₁₂₃₄₅₆₇₈₉"["0123456789".indexOf(c)]||("ₐ"==="ₐ"&&c==="a"?"ₐ":"_"+c)).join("")).replace(/<[^>]+>/g,"").trim();
+    const cm=new Map(), src=[proc.given||"",...proc.steps.map(t=>t.t||"")].join(" ");
+    for(const m of src.matchAll(/<b class="v" style="color:([^"]+)">(.*?)<\/b>/g)){if(m[1]!=="inherit"){const k=nk(m[2]);if(!cm.has(k))cm.set(k,m[1]);}}
+    if(!cm.has("n"))cm.set("n",C.n);
+    $("exBody").querySelectorAll('b.v').forEach(el=>{if(el.style.color&&el.style.color!=="inherit")return;const ns=el.nextSibling, sb=ns&&ns.nodeName==="SUB"?"<sub>"+ns.textContent+"</sub>":(ns&&ns.nodeType===3?((ns.textContent.match(/^[₀-₉ₐ]+/)||[""])[0]):""); const c=cm.get(nk(el.innerHTML+sb))||(sb?null:cm.get(nk(el.innerHTML)));if(c)el.style.color=c;});}catch(e){}
   $("exPanel").classList.add("open");
   const sc=SC[proc.id];
   exScene.style.display=sc?"":"none";
