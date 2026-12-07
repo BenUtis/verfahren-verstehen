@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Verfahren verstehen, ohne zu rechnen</title>
+<title>Vektor Skizzen</title>
 <style>
 :root{--bg:#f4f6fa;--panel:#fff;--ink:#1d2433;--muted:#5b6475;--line:#e1e6ef;--accent:#1f3fbf;--violet:#c026d3}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -207,7 +207,7 @@ body.lay-c{background:#f6f7fb}
 <div id="app">
   <header>
     <button class="hbtn" id="menuBtn" aria-label="Verfahren wählen">☰<span class="lbl"> Verfahren</span></button>
-    <h1 id="title">Verfahren verstehen, ohne zu rechnen<small>Vektorgeometrie Schritt für Schritt</small></h1>
+    <h1 id="title">Vektor Skizzen<small>Vektorgeometrie Schritt für Schritt</small></h1>
     <button class="hbtn" id="homeBtn" aria-label="Übersicht">⌂<span class="lbl"> Übersicht</span></button>
   </header>
   <div id="main">
@@ -265,7 +265,7 @@ const M=(a,b,c)=>[b,-a,c];
    Gerade blau (zweite Gerade grün) · Ebene blau (zweite Ebene grün)
    Stütz-/Ortsvektor schwarz · Richtungsvektor grün · Normalenvektor rot
    Hilfsobjekte orange · Gesuchtes und Ergebnis (z. B. Abstand) lila */
-const C={line:"#0d1fa3",line2:"#2e9e3a",plane:"#1f3fbf",pfill:"#cdd6f6",plane2:"#2e9e3a",pfill2:"#cfead3",
+const C={line:"#0d1fa3",line2:"#2e9e3a",plane:"#1f3fbf",pfill:"#cdd6f6",plane2:"#a87708",pfill2:"#f3e3b5",
   sv:"#1a8cff",dir:"#d91f26",dirB:"#16a02c",n:"#d32f2f",help:"#f57c00",hfill:"#ffe1bd",goal:"#c026d3",black:"#222",grey:"#8a8f99",axis:"#3c4352"};
 
 /* ---------- Text-Hilfen ---------- */
@@ -2891,7 +2891,7 @@ function openProc(id){
   for(const k in (proc.vars||{}))VT[k]={from:proc.vars[k],to:proc.vars[k],t0:0,dur:1};
   cam={az:proc.view.az,el:proc.view.el,zoom:1}; camTw=null;
   $("home").style.display="none"; $("card").style.display="flex"; closeEx(); $("app").classList.remove("onhome","onstart"); setTopicColor(proc.group);
-  $("title").innerHTML=`${entryTitle(proc)}<small>${proc.group} · Verfahren verstehen, ohne zu rechnen</small>`;
+  $("title").innerHTML=`${entryTitle(proc)}<small>${proc.group} · Vektor Skizzen</small>`;
   const mem=famMembers(proc);
   $("vars").style.display=mem.length>1?"flex":"none";
   $("vars").innerHTML=mem.length>1?`<span class="vk">${proc.varKind} wählen:</span>`+mem.map(q=>`<button class="chip ${q===proc?"on":""}" data-v="${q.id}">${q.var}</button>`).join(""):"";
@@ -2904,7 +2904,7 @@ function showHome(g){
   if(typeof g!=="string")g=null;
   renderHome(g); $("app").classList.add("onhome"); $("app").classList.toggle("onstart",!g); homeTopic=g;
   proc=null; svg.innerHTML=""; $("home").style.display="block"; $("card").style.display="none"; $("goal").style.display="none"; $("given").style.display="none"; $("vars").style.display="none"; closeEx();
-  $("title").innerHTML=`Verfahren verstehen, ohne zu rechnen<small>Vektorgeometrie Schritt für Schritt</small>`;
+  $("title").innerHTML=`Vektor Skizzen<small>Vektorgeometrie Schritt für Schritt</small>`;
   markMenu();
   try{history.replaceState(null,"",g?"#thema-"+encodeURIComponent(g):"#");}catch(e){}
 }
@@ -2938,7 +2938,7 @@ function renderHome(g){
   setTopicColor(g);
   let h;
   if(!g){
-    h=`<div class="hwrap"><div class="hhead"><h2>Verfahren verstehen, ohne zu rechnen</h2><p>Vektorgeometrie Schritt für Schritt</p><p class="by">von Benjamin Zürn</p></div><div class="topics">`+
+    h=`<div class="hwrap"><div class="hhead"><h2>Vektor Skizzen</h2><p>Vektorgeometrie Schritt für Schritt</p><p class="by">von Benjamin Zürn</p></div><div class="topics">`+
       GROUPS.map(t=>`<button class="topic" data-topic="${t}" style="--tc:${TCOL[t][0]}">${TICON[t]}<div><b>${t}</b><span>${entries(t).length} Verfahren</span></div></button>`).join("")+`</div></div>`;
   } else {
     const es=entries(g), n=es.length, cols=n<=4?2:(n>=7?4:3);
@@ -3143,6 +3143,10 @@ function exProj(p){/* p in Mathe-Koordinaten */
 function clipLine(P,v,box){let t0=-1e9,t1=1e9;for(let i=0;i<3;i++){if(Math.abs(v[i])<1e-9){if(P[i]<box[0][i]||P[i]>box[1][i])return null;continue;}
   let a=(box[0][i]-P[i])/v[i],b=(box[1][i]-P[i])/v[i];if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b);}return t0<t1?[add(P,mul(v,t0)),add(P,mul(v,t1))]:null;}
 function planePoly(n,b,box){
+  /* Regel 55: Spurdreieck, wenn alle drei Spurpunkte im Ausschnitt liegen */
+  if(Math.abs(b)>1e-9&&n.every(x=>Math.abs(x)>1e-9)){const T=n.map((x,i)=>{const q=[0,0,0];q[i]=b/x;return q;});const on=[];(EXV.items||[]).forEach(o=>{["p","a","b"].forEach(k=>{if(Array.isArray(o[k])&&o[k].length===3)on.push(o[k]);});if(o.pts)o.pts.forEach(p=>on.push(p));});
+    const inside=on.filter(q=>Math.abs(dot(n,q)-b)<1e-6).every(q=>q.every((x,i)=>x*n[i]/b>=-1e-9));
+    if(inside&&T.every(q=>q.every((x,i)=>x>=box[0][i]-1e-9&&x<=box[1][i]+1e-9)))return T;}
   const c=[];for(let i=0;i<8;i++)c.push([box[i&1?1:0][0],box[i&2?1:0][1],box[i&4?1:0][2]]);
   const E=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]],out=[];
   E.forEach(([i,j])=>{const fi=dot(n,c[i])-b,fj=dot(n,c[j])-b;if((fi<=0&&fj>0)||(fi>0&&fj<=0)){out.push(lerp(c[i],c[j],fi/(fi-fj)));}});
@@ -3156,6 +3160,7 @@ function exSetup(list){
   list.forEach(o=>{["p","a","b"].forEach(k=>{if(Array.isArray(o[k]))pts.push(o[k]);});if(o.pts)o.pts.forEach(p=>pts.push(p));});
   const mn=[0,0,0],mx=[0,0,0];pts.forEach(p=>{for(let i=0;i<3;i++){mn[i]=Math.min(mn[i],p[i]);mx[i]=Math.max(mx[i],p[i]);}});
   EXV.box=[mn.map(x=>Math.floor(x)-1),mx.map(x=>Math.ceil(x)+1)];
+  list.forEach(o=>{if(o.k!=="pl")return; if(Math.abs(o.rhs)>1e-9&&o.n.every(c=>Math.abs(c)>1e-9)&&o.n.every(c=>Math.abs(o.rhs/c)<=8)){o.n.forEach((c,i)=>{const v=o.rhs/c;mn[i]=Math.min(mn[i],v);mx[i]=Math.max(mx[i],v);});EXV.box=[mn.map(x=>Math.floor(x)-1),mx.map(x=>Math.ceil(x)+1)];}});
   list.forEach(o=>{if(o.k!=="pl"||planePoly(o.n,o.rhs,EXV.box))return; o.n.forEach((c,i)=>{if(c){const v=o.rhs/c;if(Math.abs(v)<=8){mn[i]=Math.min(mn[i],v);mx[i]=Math.max(mx[i],v);}}}); EXV.box=[mn.map(x=>Math.floor(x)-1),mx.map(x=>Math.ceil(x)+1)];});
   EXV.ax={P:mx.map(x=>Math.max(2,Math.ceil(x)+1)),N:mn.map(x=>Math.max(0,Math.ceil(-x)+(x<0?1:0)))};
   EXV.cx=mul(add(EXV.box[0],EXV.box[1]),.5);
