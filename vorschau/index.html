@@ -276,12 +276,12 @@ const PK=(k,t)=>`<span class="pk${k}">${num(t)}</span>`;
 const num=x=>String(x).replace("-","−").replace(".",",");
 const ABS=h=>`<span class="absv" style="display:inline-flex;align-items:center;vertical-align:middle;text-indent:0;white-space:nowrap;border-left:2px solid currentColor;border-right:2px solid currentColor;padding:0 3px;margin:2px 3px">${h}</span>`;
 const cv=(...a)=>`<span class="cv">${a.map(x=>`<span>${num(x)}</span>`).join("")}</span>`;
-/* Vielfache prüfen: A = λ · B, Zeilen I–III nach λ auflösen (Prüfliste 38) */
+/* Vielfache prüfen: A = k · B, Zeilen I–III nach k auflösen (Prüfliste 38) */
 const LQ=(p,q)=>{const g=(x,y)=>y?g(y,x%y):x;if(q<0){p=-p;q=-q;}const d=g(Math.abs(p),q)||1;p/=d;q/=d;return q===1?num(p):(p<0?"−":"")+FR(Math.abs(p),q);};
 const ML=(a,b,An,Bn,yes,no)=>{const R=["I","II","III"],ls=[];let ok=true,l0=null;
-  a.forEach((x,i)=>{const y=b[i];if(y===0){const t=x===0;ls.push(`${R[i]}: ${num(x)} = λ · 0 ${t?"(wahr für jedes λ)":"(falsch)"}`);if(!t)ok=false;return;}
-    const v=x/y;ls.push(`${R[i]}: ${num(x)} = λ · ${y<0?"("+num(y)+")":num(y)} ⇒ λ = ${LQ(x,y)}`);if(l0===null)l0=v;else if(Math.abs(v-l0)>1e-9)ok=false;});
-  return `${An} = λ · ${Bn}: ${cv(...a)} = λ · ${cv(...b)}<br>${ls.join("<br>")}<br>`+(ok?`Alle Zeilen liefern dasselbe λ ⇒ Vielfache${yes?" ⇒ "+yes:""}.`:`Kein gemeinsames λ (Widerspruch) ⇒ keine Vielfachen${no?" ⇒ "+no:""}.`);};
+  a.forEach((x,i)=>{const y=b[i];if(y===0){const t=x===0;ls.push(`${R[i]}: ${num(x)} = k · 0 ${t?"(wahr für jedes k)":"(falsch)"}`);if(!t)ok=false;return;}
+    const v=x/y;ls.push(`${R[i]}: ${num(x)} = k · ${y<0?"("+num(y)+")":num(y)} ⇒ k = ${LQ(x,y)}`);if(l0===null)l0=v;else if(Math.abs(v-l0)>1e-9)ok=false;});
+  return `${An} = k · ${Bn}: ${cv(...a)} = k · ${cv(...b)}<br>${ls.join("<br>")}<br>`+(ok?`Alle Zeilen liefern dasselbe k ⇒ Vielfache${yes?" ⇒ "+yes:""}.`:`Kein gemeinsames k (Widerspruch) ⇒ keine Vielfachen${no?" ⇒ "+no:""}.`);};
 const LG=(rows,cls)=>`<table class="lgs${cls?" "+cls:""}">${rows.map(r=>{const op=r[0]==="~";if(op)r=r.slice(1);const ei=r.indexOf("=");return `<tr${op?' class="op"':""}>${r.map((c,i)=>`<td class="${i==0?"l":i==ei?"e":i>ei&&ei>0?"r":""}">${c}</td>`).join("")}</tr>`}).join("")}</table>`;
 const SVB=t=>`<span class="svb">${t}</span>`, DVC=t=>`<span class="dvc">${t}</span>`;
 const PF=(nm,rows,a,b)=>LG(rows.map((r,i)=>[["x<sub>1</sub>","x<sub>2</sub>","x<sub>3</sub>"][i],"=",SVB(r[0]),r[1],DVC(r[2])+" · t"]),"pf")+`<br><b>${nm}: ${VV("x")} = </b>${SVB(cv(...a))} + t · ${DVC(cv(...b))}`;
@@ -841,10 +841,11 @@ const P=o=>PROCS.push(o);
     ],
     ex:{task:exTask,
       steps:[
-        ["1. Normalenvektor ablesen",`${VV("n")} = ${cv(2,-1,2)}`],
-        ["2. Lotgerade durch R",`l: ${VV("x")} = ${cv(5,-1,6)} + t · ${cv(2,-1,2)}`],
-        ["3. Lotfußpunkt L (Schnitt Gerade – Ebene)",`Aus l ablesen: ${x1} = 5 + 2t, ${x2} = −1 − t, ${x3} = 6 + 2t. In E einsetzen:${EQ(`E: 2${x1} − ${x2} + 2${x3} = 5`)}2 · (5 + 2t) − (−1 − t) + 2 · (6 + 2t) = 5<br>23 + 9t = 5 ⇒ <b>t = −2</b><br>${VV("OL")} = ${cv(5,-1,6)} + (−2) · ${cv(2,-1,2)} = ${cv(1,1,2)}, also <b>${PT("L",1,1,2)}</b>`],
-        ["4. Abstand",`${VV("RL")} = ${cv(1,1,2)} − ${cv(5,-1,6)} = ${cv(-4,2,-4)}, |${VV("RL")}| = ${ABS(cv(-4,2,-4))} = √((−4)² + 2² + (−4)²) = √36 = <b>6</b><br>Der Abstand beträgt 6 LE.`]
+        ["1. Formel",`d(R; E) = |${VV("RL")}|, dabei ist L der Lotfußpunkt von R auf E.`],
+        ["2. Normalenvektor ablesen",`${VV("n",C.n)} = ${cv(2,-1,2)}`],
+        ["3. Lotgerade durch R",`l: ${VV("x")} = ${cv(5,-1,6)} + t · ${cv(2,-1,2)}`],
+        ["4. Lotfußpunkt L (Schnitt Gerade – Ebene)",`Aus l ablesen: ${x1} = 5 + 2t, ${x2} = −1 − t, ${x3} = 6 + 2t. In E einsetzen:${EQ(`E: 2${x1} − ${x2} + 2${x3} = 5`)}2 · (5 + 2t) − (−1 − t) + 2 · (6 + 2t) = 5<br>23 + 9t = 5 ⇒ <b>t = −2</b><br>${VV("OL")} = ${cv(5,-1,6)} + (−2) · ${cv(2,-1,2)} = ${cv(1,1,2)}, also <b>${PT("L",1,1,2)}</b>`],
+        ["5. Abstand",`${VV("RL")} = ${cv(1,1,2)} − ${cv(5,-1,6)} = ${cv(-4,2,-4)}, |${VV("RL")}| = ${ABS(cv(-4,2,-4))} = √((−4)² + 2² + (−4)²) = √36 = <b>6</b><br>Der Abstand beträgt 6 LE.`]
       ],
       probe:`Probe: L liegt in E: 2 · 1 − 1 + 2 · 2 = 5 ✓ (Der Weg mit der HNF ergibt ebenfalls 6.)`,v3d}
   });
@@ -873,8 +874,8 @@ const P=o=>PROCS.push(o);
     ],
     ex:{task:exTask,
       steps:[
-        ["1. Länge des Normalenvektors",`${VV("n")} = ${cv(2,-1,2)}, |${VV("n")}| = ${ABS(cv(2,-1,2))} = √(2² + (−1)² + 2²) = √9 = 3`],
-        ["2. HNF aufstellen",`E: ${FR(`2${x1} − ${x2} + 2${x3} − 5`,"3")} = 0`],
+        ["1. Formel (HNF)",`d(R; E) = ${FR(`|a₁r₁ + a₂r₂ + a₃r₃ − b|`,"√(a₁² + a₂² + a₃²)")}`],
+        ["2. Länge des Normalenvektors",`${VV("n",C.n)} = ${cv(2,-1,2)}, |${VV("n",C.n)}| = ${ABS(cv(2,-1,2))} = √(2² + (−1)² + 2²) = √9 = 3`],
         ["3. R einsetzen",`d(R; E) = ${FR("|2 · 5 − (−1) + 2 · 6 − 5|","√(2² + (−1)² + 2²)")} = ${FR("|18|","3")} = <b>6</b><br>Der Abstand beträgt 6 LE.`]
       ],
       probe:`Probe: Der Weg mit der Lotgeraden ergibt ebenfalls d = 6 (Lotfußpunkt L(1 | 1 | 2)) ✓`,v3d}
@@ -897,29 +898,30 @@ const P=o=>PROCS.push(o);
       arr("sv",O,Pg,C.sv,{w:2.6,lab:L("p",-16,0,{vec:1,at:"m"})}),
       pt("P",Pg,C.black,L("P",-6,18)),
       arr("v",Pg,add(Pg,[1.2,0,0]),C.n,{w:6,halo:1,lab:L("v",0,-16,{vec:1,at:"m"})}),
-      arr("vR",vcA,V=>add(vcA(V),[1.2,0,0]),C.n,{w:6,halo:1,live:1,lab:L("v",0,-16,{vec:1,at:"m"})}),
+      arr("vR",vcA,V=>add(vcA(V),[1.2,0,0]),C.n,{w:6,halo:1,live:1,lab:L("n",0,-16,{vec:1,at:"m"})}),
       arr("LR",Lf,R,C.goal,{w:5,lab:L("d",-16,0,{at:"m"})}),
       pt("O",O,C.black,L("O",0,20)),
       pt("R",R,C.black,L("R",-18,-6)),
       pt("L",Lf,C.help,L("L",-16,18),{style:"cross"})
     ],
     steps:[
-      {show:["g","O","sv","v","R","P"],t:`Gegeben sind eine Gerade ${g} (Stützvektor schwarz, Richtungsvektor ${v}) und ein Punkt ${Rr}, der nicht auf ${g} liegt. Berechne den Abstand von ${Rr} zu ${g}.<br><b>Was ist gesucht?</b>`},
+      {show:["g","O","sv","v","R","P"],t:`Gegeben sind eine Gerade ${g} (Stützvektor ${VV("p")}, Richtungsvektor ${v}) und ein Punkt ${Rr}, der nicht auf ${g} liegt. Berechne den Abstand von ${Rr} zu ${g}.<br><b>Was ist gesucht?</b>`},
       {show:["sought","rtS"],t:`Gesucht ist der <b>Abstand d(R; g)</b>: die kürzeste Entfernung von ${Rr} zur Geraden ${g}. Diese Strecke steht <b>senkrecht</b> auf ${g}.`},
-      {show:["H","vR"],vars:{m:1},vdelay:250,vdur:2000,t:`<b>Hilfsebene ${H} aufstellen:</b> Den Richtungsvektor ${v} von ${g} kopieren und an ${Rr} ansetzen. Dort ist er der <b>Normalenvektor</b> von ${H}, und ${Rr} liegt in ${H}. Dadurch steht ${H} senkrecht auf ${g}.<br><i>Ausnahmsweise ist ${v} hier rot, weil er zum Normalenvektor wird.</i>`},
+      {show:["H","vR"],vars:{m:1},vdelay:250,vdur:2000,t:`<b>Hilfsebene ${H} aufstellen:</b> Den Richtungsvektor ${v} von ${g} kopieren und an ${Rr} ansetzen. Dort ist er der <b>Normalenvektor</b> von ${H}, und ${Rr} liegt in ${H}. Dadurch steht ${H} senkrecht auf ${g}. Deshalb heißt die Kopie jetzt ${VV("n",C.n)}.`},
       {show:["L"],t:`<b>Lotfußpunkt ${Ll} berechnen</b> (Durchstoßpunkt, Schnitt Gerade – Ebene): ${g} mit ${H} schneiden.`},
       {show:["LR"],hide:["sought"],h:"Ergebnis",t:`<b>Abstand berechnen:</b> Die Strecke von ${Ll} nach ${Rr} steht senkrecht auf ${g}. Ihre Länge ist der Abstand:<br><b>d(R; g) = |${LR}|</b>`},
       {h:"Zweiter Weg",t:`<b>Mit dem Skalarprodukt:</b> ${Ll} liegt auf ${g}, also ${Ll}(…t…) mit den Koordinaten aus der Geradengleichung. Der Vektor ${VV("RL")} steht senkrecht auf ${v}: ${VV("RL")} · ${v} = 0. Daraus t berechnen, in ${g} einsetzen, Abstand = |${VV("RL")}|.`}
     ],
-    ex:{task:`Berechne den Abstand des Punktes ${PT("R",4,3,2)} von der Geraden g: ${VV("x")} = ${cv(1,0,2)} + t · ${cv(1,2,-2)}.`,
+    ex:{task:`Berechne den Abstand des Punktes ${PT("R",6,4,4)} von der Geraden g: ${VV("x")} = ${cv(1,0,2)} + t · ${cv(1,2,-2)}.`,
       steps:[
-        ["1. Hilfsebene H",`Der Richtungsvektor wird Normalenvektor: ${VV("n")} = ${VV("v")} = ${cv(1,2,-2)}, R ist Stützpunkt.<br>Normalenform: H: [${VV("x")} − ${cv(4,3,2)}] · ${cv(1,2,-2)} = 0<br>Ausmultiplizieren: ${cv(1,2,-2)} · ${VV("x")} = ${cv(1,2,-2)} · ${cv(4,3,2)} = 1 · 4 + 2 · 3 + (−2) · 2 = 6<br><b>H: ${x1} + 2${x2} − 2${x3} = 6</b>`],
-        ["2. Lotfußpunkt L (Schnitt g mit H)",`Aus g ablesen: ${x1} = 1 + t, ${x2} = 2t, ${x3} = 2 − 2t. In H einsetzen:${EQ(`H: ${x1} + 2${x2} − 2${x3} = 6`)}(1 + t) + 2 · (2t) − 2 · (2 − 2t) = 6<br>9t − 3 = 6 ⇒ <b>t = 1</b><br>${VV("OL")} = ${cv(1,0,2)} + 1 · ${cv(1,2,-2)} = ${cv(2,2,0)}, also <b>${PT("L",2,2,0)}</b>`],
-        ["3. Abstand",`${VV("LR")} = ${cv(4,3,2)} − ${cv(2,2,0)} = ${cv(2,1,2)}, |${VV("LR")}| = ${ABS(cv(2,1,2))} = √(2² + 1² + 2²) = √9 = <b>3</b><br>Der Abstand beträgt 3 LE.`],
-        ["Zweiter Weg: Skalarprodukt",`L liegt auf g: L(1 + t | 2t | 2 − 2t). ${VV("RL")} = ${cv("−3 + t","−3 + 2t","−2t")}<br>${VV("RL")} steht senkrecht auf ${VV("v")}: ${VV("RL")} · ${VV("v")} = 1 · (−3 + t) + 2 · (−3 + 2t) + (−2) · (−2t) = −9 + 9t = 0 ⇒ t = 1<br>Also wieder ${PT("L",2,2,0)} und d = 3.`]
+        ["1. Formel",`d(R; g) = |${VV("LR")}|, dabei ist L der Lotfußpunkt von R auf g (${VV("LR")} ⊥ ${VV("v",C.n)}).`],
+        ["2. Hilfsebene H",`Der Richtungsvektor wird Normalenvektor: ${VV("n",C.n)} = ${VV("v",C.n)} = ${cv(1,2,-2)}, R ist Stützpunkt.<br>Normalenform: H: [${VV("x")} − ${cv(6,4,4)}] · ${cv(1,2,-2)} = 0<br>Ausmultiplizieren: ${cv(1,2,-2)} · ${VV("x")} = ${cv(1,2,-2)} · ${cv(6,4,4)} = 1 · 6 + 2 · 4 + (−2) · 4 = 6<br><b>H: ${x1} + 2${x2} − 2${x3} = 6</b>`],
+        ["3. Lotfußpunkt L (Schnitt g mit H)",`Aus g ablesen: ${x1} = 1 + t, ${x2} = 2t, ${x3} = 2 − 2t. In H einsetzen:${EQ(`H: ${x1} + 2${x2} − 2${x3} = 6`)}(1 + t) + 2 · (2t) − 2 · (2 − 2t) = 6<br>9t − 3 = 6 ⇒ <b>t = 1</b><br>${VV("OL")} = ${cv(1,0,2)} + 1 · ${cv(1,2,-2)} = ${cv(2,2,0)}, also <b>${PT("L",2,2,0)}</b>`],
+        ["4. Abstand",`${VV("LR")} = ${cv(6,4,4)} − ${cv(2,2,0)} = ${cv(4,2,4)}, |${VV("LR")}| = ${ABS(cv(4,2,4))} = √(4² + 2² + 4²) = √36 = <b>6</b><br>Der Abstand beträgt 6 LE.`],
+        ["Zweiter Weg: Skalarprodukt",`L liegt auf g: L(1 + t | 2t | 2 − 2t). ${VV("RL")} = ${cv("−5 + t","−4 + 2t","−2 − 2t")}<br>${VV("RL")} steht senkrecht auf ${VV("v",C.n)}: ${VV("RL")} · ${VV("v",C.n)} = 1 · (−5 + t) + 2 · (−4 + 2t) + (−2) · (−2 − 2t) = −9 + 9t = 0 ⇒ t = 1<br>Also wieder ${PT("L",2,2,0)} und d = 6.`]
       ],
-      probe:`Probe: ${VV("LR")} steht senkrecht auf g: ${cv(2,1,2)} · ${cv(1,2,-2)} = 2 + 2 − 4 = 0 ✓`,
-      v3d:{rows:["g: x = (1|0|2) + t*(1|2|-2)","R(4|3|2)"],sel:["R","g"],task:"dist"}}
+      probe:`Probe: ${VV("LR")} steht senkrecht auf g: ${cv(4,2,4)} · ${cv(1,2,-2)} = 4 + 4 − 8 = 0 ✓`,
+      v3d:{rows:["g: x = (1|0|2) + t*(1|2|-2)","R(6|4|4)"],sel:["R","g"],task:"dist"}}
   });
 })();
 
@@ -938,8 +940,8 @@ const P=o=>PROCS.push(o);
   ];
   const t0=`Gegeben sind zwei <b>windschiefe</b> Geraden ${g} und ${h}: Sie schneiden sich nicht und sind auch nicht parallel. Berechne den Abstand der beiden Geraden.<br><b>Was ist gesucht?</b>`;
   const t1=`Gesucht ist der <b>Abstand d(g; h)</b>: die kürzeste Verbindungsstrecke zwischen den beiden Geraden. Sie steht <b>senkrecht auf beiden</b> Geraden.`;
-  const exTask=`Die Geraden g: ${VV("x")} = ${cv(3,-3,3)} + s · ${cv(1,2,0)} und h: ${VV("x")} = ${cv(0,0,3)} + t · ${cv(1,0,-1)} sind windschief. Berechne ihren Abstand.`;
-  const v3d={rows:["g: x = (3|-3|3) + s*(1|2|0)","h: x = (0|0|3) + t*(1|0|-1)"],sel:["g","h"],task:"dist"};
+  const exTask=`Die Geraden g: ${VV("x")} = ${cv(3,-3,3)} + s · ${cv(1,2,0)} und h: ${VV("x")} = ${cv(-2,1,1)} + t · ${cv(1,0,-1)} sind windschief. Berechne ihren Abstand.`;
+  const v3d={rows:["g: x = (3|-3|3) + s*(1|2|0)","h: x = (-2|1|1) + t*(1|0|-1)"],sel:["g","h"],task:"dist"};
   const mG=V=>[-1.6+1.9*Math.sin(V.T*0.9),0,2], mH=V=>mul(hd,1.0+1.7*Math.sin(V.T*1.25+1));
   const GH=VV("G<sub>s</sub>H<sub>t</sub>");
   P({id:"ws",given:`${K("g",C.line)}: ${VV("x")} = ${VV("p")} + s · ${VV("u",C.dir)}, ${K("h",C.line)}: ${VV("x")} = ${VV("q")} + t · ${VV("v",C.dirB)}`,group:"Abstände",title:"Windschiefe Geraden: Lotfußpunkte",goal:"d(g; h)",var:"Lotfußpunkte",...fam,
@@ -970,12 +972,13 @@ const P=o=>PROCS.push(o);
     ],
     ex:{task:exTask,
       steps:[
-        ["1. Allgemeine Punkte",`G<sub>s</sub>(3 + s | −3 + 2s | 3), H<sub>t</sub>(t | 0 | 3 − t)<br>${GH} = ${cv("t","0","3 − t")} − ${cv("3 + s","−3 + 2s","3")} = ${cv("t − 3 − s","3 − 2s","−t")}`],
-        ["2. Senkrecht zu beiden Geraden",`${GH} · ${cv(1,2,0)} = 0 und ${GH} · ${cv(1,0,-1)} = 0 ergibt:<br>${LG([["I","t","−","5s","=","−3"],["II","2t","−","s","=","3"]])}`],
-        ["3. LGS lösen",`${LG([["I","t","−","5s","=","−3"],["II","2t","−","s","=","3"],["~","(−2) · I + II","","","9s","=","9","⇒ <b>s = 1</b>"],["~","In I","t","","","=","−3 + 5","⇒ <b>t = 2</b>"]])}<br>G<sub>1</sub>(4 | −1 | 3), H<sub>2</sub>(2 | 0 | 1)`],
-        ["4. Abstand",`${GH} = ${cv(-2,1,-2)}, |${GH}| = ${ABS(cv(-2,1,-2))} = √((−2)² + 1² + (−2)²) = √9 = <b>3</b><br>Der Abstand beträgt 3 LE.`]
+        ["1. Formel",`d(g; h) = |${GH}| mit ${GH} ⊥ ${VV("u",C.dir)} und ${GH} ⊥ ${VV("v",C.dirB)}`],
+        ["2. Allgemeine Punkte",`G<sub>s</sub>(3 + s | −3 + 2s | 3), H<sub>t</sub>(−2 + t | 1 | 1 − t)<br>${GH} = ${cv("−2 + t","1","1 − t")} − ${cv("3 + s","−3 + 2s","3")} = ${cv("t − s − 5","4 − 2s","−t − 2")}`],
+        ["3. Senkrecht zu beiden Geraden",`${GH} · ${cv(1,2,0)} = 0: (t − s − 5) + 2 · (4 − 2s) = 0<br>${GH} · ${cv(1,0,-1)} = 0: (t − s − 5) − (−t − 2) = 0<br>${LG([["I","t","−","5s","=","−3"],["II","2t","−","s","=","3"]])}`],
+        ["4. LGS lösen",`${LG([["I","t","−","5s","=","−3"],["II","2t","−","s","=","3"],["~","(−2) · I + II","","","9s","=","9","⇒ <b>s = 1</b>"],["~","In I","t","","","=","−3 + 5","⇒ <b>t = 2</b>"]])}<br>G<sub>1</sub>(4 | −1 | 3), H<sub>2</sub>(0 | 1 | −1)`],
+        ["5. Abstand",`${GH} = ${cv(0,1,-1)} − ${cv(4,-1,3)} = ${cv(-4,2,-4)}<br>|${GH}| = ${ABS(cv(-4,2,-4))} = √((−4)² + 2² + (−4)²) = √36 = <b>6</b><br>Der Abstand beträgt 6 LE.`]
       ],
-      probe:`Probe: ${cv(-2,1,-2)} · ${cv(1,2,0)} = −2 + 2 + 0 = 0 ✓ und ${cv(-2,1,-2)} · ${cv(1,0,-1)} = −2 + 0 + 2 = 0 ✓`,v3d}
+      probe:`Probe: ${cv(-4,2,-4)} · ${cv(1,2,0)} = −4 + 4 + 0 = 0 ✓ und ${cv(-4,2,-4)} · ${cv(1,0,-1)} = −4 + 0 + 4 = 0 ✓`,v3d}
   });
   const Pp=[-2.2,0,2], Lf=[-2.2,0,0], Hp=mul(hd,-1.2), O2=[2.8,-2.9,-0.8];
   const E=K("E",C.help), n=VV("n",C.n), Pt=K("P",C.black), Ll=K("L",C.help);
@@ -1011,11 +1014,12 @@ const P=o=>PROCS.push(o);
     ],
     ex:{task:exTask,
       steps:[
-        ["1. Normalenvektor der Hilfsebene",`${VV("n")} = ${cv(1,2,0)} × ${cv(1,0,-1)} = ${cv(-2,1,-2)}, einfacher ${cv(2,-1,2)}; |${VV("n")}| = 3`],
-        ["2. Hilfsebene E durch h",`Stützpunkt (0 | 0 | 3) von h einsetzen: 2 · 0 − 0 + 2 · 3 = 6<br>E: 2${x1} − ${x2} + 2${x3} = 6`],
-        ["3. Abstand P – E (HNF)",`P(3 | −3 | 3) ist Stützpunkt von g:<br>d = ${FR("|2 · 3 − (−3) + 2 · 3 − 6|","3")} = ${FR("9","3")} = <b>3</b><br>Der Abstand beträgt 3 LE.`]
+        ["1. Normalenvektor der Hilfsebene",`${VV("n",C.n)} = ${cv(1,2,0)} × ${cv(1,0,-1)} = ${cv("2 · (−1) − 0 · 0","0 · 1 − 1 · (−1)","1 · 0 − 2 · 1")} = ${cv(-2,1,-2)}, mit (−1) multipliziert: ${VV("n",C.n)} = ${cv(2,-1,2)}<br>|${VV("n",C.n)}| = ${ABS(cv(2,-1,2))} = √(2² + (−1)² + 2²) = √9 = 3`],
+        ["2. Hilfsebene E durch h",`Normalenform mit dem Stützpunkt Q(−2 | 1 | 1) von h, dann ausmultiplizieren:<br>[${VV("x")} − ${cv(-2,1,1)}] · ${cv(2,-1,2)} = 0<br>2${x1} − ${x2} + 2${x3} = 2 · (−2) + (−1) · 1 + 2 · 1 = −3<br>E: 2${x1} − ${x2} + 2${x3} = −3`],
+        ["3. Formel (HNF)",`d(P; E) = ${FR(`|a₁p₁ + a₂p₂ + a₃p₃ − b|`,"√(a₁² + a₂² + a₃²)")}`],
+        ["4. Einsetzen",`P(3 | −3 | 3) ist Stützpunkt von g:<br>d = ${FR("|2 · 3 + (−1) · (−3) + 2 · 3 − (−3)|","√(2² + (−1)² + 2²)")} = ${FR("18","3")} = <b>6</b><br>Der Abstand beträgt 6 LE.`]
       ],
-      probe:`Probe: Der Weg über die Lotfußpunkte ergibt ebenfalls d = 3 ✓`,v3d}
+      probe:`Probe: Der Weg über die Lotfußpunkte ergibt ebenfalls d = 6 ✓`,v3d}
   });
 })();
 
@@ -1088,7 +1092,7 @@ const P=o=>PROCS.push(o);
       pt("P2",P2,C.goal,L("P'",-20,6))
     ],
     steps:[
-      {show:["g","O","sv","v","P"],t:`Gegeben sind eine Gerade ${g} (Stützvektor schwarz, Richtungsvektor ${v}) und ein Punkt ${Pt}. Spiegle ${Pt} an ${g}.<br><b>Was ist gesucht?</b>`},
+      {show:["g","O","sv","v","P"],t:`Gegeben sind eine Gerade ${g} (Stützvektor ${VV("p")}, Richtungsvektor ${v}) und ein Punkt ${Pt}. Spiegle ${Pt} an ${g}.<br><b>Was ist gesucht?</b>`},
       {show:["sought"],t:`Gesucht ist der <b>Spiegelpunkt ${P2t}</b>: Er liegt auf der anderen Seite von ${g}, genauso weit entfernt wie ${Pt}.`},
       {show:["H","vP"],vars:{m:1},vdelay:250,vdur:2000,t:`<b>Hilfsebene ${H} aufstellen:</b> Den Richtungsvektor ${v} von ${g} kopieren und an ${Pt} ansetzen. Dort ist er der <b>Normalenvektor</b> von ${H}, und ${Pt} liegt in ${H}. So steht ${H} senkrecht auf ${g}.<br>Zuerst die Normalenform aufstellen, dann zur Koordinatenform ausmultiplizieren.`},
       {show:["L"],t:`<b>Lotfußpunkt ${Ll} berechnen</b> (Schnitt Gerade – Ebene): ${g} mit ${H} schneiden.`},
@@ -2176,7 +2180,7 @@ const EBG=(()=>{
   const fam={fam:"lee",famTitle:"Lage zweier Ebenen",famShort:"Normalenvektoren vergleichen",varKind:"Fall"};
   const O=[3.4,-3.2,-1.6];
   const E1t=K("E₁",C.plane), E2t=K("E₂",C.plane2), n1=VV("n₁",C.n), n2=VV("n₂",C.dirB);
-  const tree=hi=>TREE([{t:`Gibt es ein λ mit ${n2} = λ · ${n1} (Vielfache)?`},
+  const tree=hi=>TREE([{t:`Gibt es ein k mit ${n2} = k · ${n1} (Vielfache)?`},
     {d:1,t:`ja → Punktprobe: Liegt ein Punkt von ${E1t} auch in ${E2t}?`},
     {d:2,t:`ja: <b>identisch</b>`},{d:2,t:`nein: <b>parallel</b>`},
     {d:1,t:`nein: <b>schneidend</b> (Schnittgerade, siehe „Schnittgerade zweier Ebenen“)`}],hi);
@@ -2197,7 +2201,7 @@ const EBG=(()=>{
       steps:[
         {show:["E1","E2","O"],t:`Gegeben sind zwei Ebenen ${E1t} und ${E2t} in Koordinatenform. Untersuche ihre gegenseitige Lage.<br><b>Was ist gesucht?</b>`},
         {show:["n1","n2"],t:`Gesucht ist, ob die Ebenen <b>identisch</b>, <b>parallel</b> sind oder sich <b>schneiden</b>.`},
-        {t:`<b>1. Frage:</b> Normalenvektoren ablesen (die Zahlen vor ${x1}, ${x2}, ${x3}). Gibt es ein λ mit ${n2} = λ · ${n1}?`},
+        {t:`<b>1. Frage:</b> Normalenvektoren ablesen (die Zahlen vor ${x1}, ${x2}, ${x3}). Gibt es ein k mit ${n2} = k · ${n1}?`},
         {t:q2},
         {h:"Ergebnis",t:`${res}${tree(hi)}`}
       ],
@@ -2493,11 +2497,11 @@ const FAMPH=[-40,45,100,150];
     task:`Bestimme a so, dass ${Ek} parallel zur Ebene ${F} ist.`,
     goal:`Gesucht ist der Wert von a, für den ${Ek} <b>parallel zu ${F}</b> ist (und nicht mit ${F} zusammenfällt).`,
     ph:phF,res:["nk","nF"],
-    result:`${Ek} ∥ ${F} genau dann, wenn die <b>Normalenvektoren Vielfache</b> voneinander sind:<br><b>${nk} = λ · ${nF}</b><br>Zeilenweise vergleichen: aus einer Zeile λ, aus einer anderen a. Danach eine <b>Punktprobe</b> mit einem Punkt von ${F}: Liegt er nicht in ${Ek}, sind die Ebenen parallel (nicht identisch).`,
+    result:`${Ek} ∥ ${F} genau dann, wenn die <b>Normalenvektoren Vielfache</b> voneinander sind:<br><b>${nk} = k · ${nF}</b><br>Zeilenweise vergleichen: aus einer Zeile k, aus einer anderen a. Danach eine <b>Punktprobe</b> mit einem Punkt von ${F}: Liegt er nicht in ${Ek}, sind die Ebenen parallel (nicht identisch).`,
     whyT:`Parallele Ebenen haben dieselbe Stellung, also zeigen ihre Normalenvektoren in dieselbe (oder die genau entgegengesetzte) Richtung. Liegt außerdem ein Punkt von ${F} in ${Ek}, wären die Ebenen sogar identisch.`},
     {task:`Gegeben ist die Ebenenschar ${SCH_T} und die Ebene F: 2${x1} + 4${x2} + 2${x3} = 1. Bestimme a so, dass E<sub>a</sub> parallel zu F ist.`,
       steps:[
-        ["Normalenvektoren vergleichen",`${cv(1,"a",1)} = λ · ${cv(2,4,2)}<br>I: 1 = λ · 2 ⇒ λ = ${FR(1,2)}<br>II: a = λ · 4 = 4 · ${FR(1,2)} ⇒ <b>a = 2</b><br>III: 1 = λ · 2 ⇒ λ = ${FR(1,2)} ✓`],
+        ["Normalenvektoren vergleichen",`${cv(1,"a",1)} = k · ${cv(2,4,2)}<br>I: 1 = k · 2 ⇒ k = ${FR(1,2)}<br>II: a = k · 4 = 4 · ${FR(1,2)} ⇒ <b>a = 2</b><br>III: 1 = k · 2 ⇒ k = ${FR(1,2)} ✓`],
         ["Punktprobe",`E<sub>2</sub>: ${x1} + 2${x2} + ${x3} = 4.<br>Punkt von F: ${x2} = 0, ${x3} = 0 ⇒ 2${x1} = 1 ⇒ ${x1} = ${FR(1,2)}, also R(${FR(1,2)} | 0 | 0).<br>In E<sub>2</sub>: ${FR(1,2)} + 0 + 0 = ${FR(1,2)} ≠ 4: R liegt nicht in E<sub>2</sub>. Die Ebenen sind <b>parallel</b>, nicht identisch.`]
       ],
       v3d:{rows:["a = 1","E_a: x1 + a*x2 + x3 = 2 + a","F: 2x1 + 4x2 + 2x3 = 1"],sel:["E_a","F"],task:"spar"}});
@@ -2515,15 +2519,15 @@ const FAMPH=[-40,45,100,150];
     steps:[
       {show:["f0","f1","f2","F","Ek","O"],t:`Gegeben sind eine Ebenenschar ${Ek} und eine Ebene ${F}. Untersuche, ob ${F} zur Schar gehört.<br><b>Was ist gesucht?</b>`},
       {t:`Gesucht ist, ob es ein a gibt, für das ${Ek} <b>genau die Ebene ${F}</b> ist.`},
-      {vars:{ph:phF,wob:0},h:"Ergebnis",t:`<b>1.</b> Normalenvektoren vergleichen: ${VV("n<sub>a</sub>",C.n)} = λ · ${VV("n<sub>F</sub>",C.dirB)}. Zeilenweise λ und a bestimmen. Gibt es kein passendes a, gehört ${F} nicht zur Schar.<br><b>2.</b> Punktprobe: Einen Punkt von ${F} in ${Ek} mit diesem a einsetzen. Stimmt die Gleichung, sind die Ebenen identisch: ${F} gehört zur Schar. Sonst ist ${F} nur parallel und gehört nicht dazu.`},
+      {vars:{ph:phF,wob:0},h:"Ergebnis",t:`<b>1.</b> Normalenvektoren vergleichen: ${VV("n<sub>a</sub>",C.n)} = k · ${VV("n<sub>F</sub>",C.dirB)}. Zeilenweise k und a bestimmen. Gibt es kein passendes a, gehört ${F} nicht zur Schar.<br><b>2.</b> Punktprobe: Einen Punkt von ${F} in ${Ek} mit diesem a einsetzen. Stimmt die Gleichung, sind die Ebenen identisch: ${F} gehört zur Schar. Sonst ist ${F} nur parallel und gehört nicht dazu.`},
       {h:"Warum gilt das?",t:`Wie bei der Lage zweier Ebenen: Vielfache Normalenvektoren bedeuten parallel oder identisch. Haben die Ebenen zusätzlich einen gemeinsamen Punkt, sind sie identisch.`}
     ],
     ex:{task:`Gegeben ist die Ebenenschar ${SCH_T}. Untersuche, ob die Ebenen F: 2${x1} + 6${x2} + 2${x3} = 10 und G: ${x1} + 3${x2} + ${x3} = 4 zur Schar gehören.`,
       probe:`Zusatz: F mit ${FR(1,2)} multipliziert ergibt ${x1} + 3${x2} + ${x3} = 5, genau die Gleichung von E<sub>3</sub> ✓`,
       steps:[
-        ["F: Normalenvektoren",`${cv(1,"a",1)} = λ · ${cv(2,6,2)}<br>I: 1 = λ · 2 ⇒ λ = ${FR(1,2)}<br>II: a = λ · 6 = 6 · ${FR(1,2)} ⇒ <b>a = 3</b><br>III: 1 = λ · 2 ⇒ λ = ${FR(1,2)} ✓`],
+        ["F: Normalenvektoren",`${cv(1,"a",1)} = k · ${cv(2,6,2)}<br>I: 1 = k · 2 ⇒ k = ${FR(1,2)}<br>II: a = k · 6 = 6 · ${FR(1,2)} ⇒ <b>a = 3</b><br>III: 1 = k · 2 ⇒ k = ${FR(1,2)} ✓`],
         ["F: Punktprobe",`E<sub>3</sub>: ${x1} + 3${x2} + ${x3} = 5.<br>Punkt von F: ${x2} = 0, ${x3} = 0 ⇒ 2${x1} = 10 ⇒ ${x1} = 5, also R(5 | 0 | 0).<br>In E<sub>3</sub>: 5 + 0 + 0 = 5 ✓. F = E<sub>3</sub>, also <b>gehört F zur Schar</b>.`],
-        ["G prüfen",`${cv(1,"a",1)} = λ · ${cv(1,3,1)}<br>I: 1 = λ · 1 ⇒ λ = 1<br>II: a = λ · 3 ⇒ <b>a = 3</b><br>III: 1 = λ · 1 ⇒ λ = 1 ✓<br>Punkt von G: (4 | 0 | 0). In E<sub>3</sub>: 4 + 0 + 0 = 4 ≠ 5.<br><b>G gehört nicht zur Schar</b> (G ist parallel zu E<sub>3</sub>).`]
+        ["G prüfen",`${cv(1,"a",1)} = k · ${cv(1,3,1)}<br>I: 1 = k · 1 ⇒ k = 1<br>II: a = k · 3 ⇒ <b>a = 3</b><br>III: 1 = k · 1 ⇒ k = 1 ✓<br>Punkt von G: (4 | 0 | 0). In E<sub>3</sub>: 4 + 0 + 0 = 4 ≠ 5.<br><b>G gehört nicht zur Schar</b> (G ist parallel zu E<sub>3</sub>).`]
       ],
       v3d:{rows:["a = 1","E_a: x1 + a*x2 + x3 = 2 + a","F: 2x1 + 6x2 + 2x3 = 10"],sel:["E_a","F"],task:"sgeh"}}
   });
@@ -2814,7 +2818,7 @@ const FAMPH=[-40,45,100,150];
   const fam={fam:"ead",famTitle:"Ebenen im Abstand d",famShort:"Parallele Ebenen auf beiden Seiten",varKind:"Weg"};
   const hgt=1.55, O=[3.6,-2.4,-2.6], Ep=rectXY(-3,3,-2,2,0), F1=rectXY(-3,3,-2,2,hgt), F2=rectXY(-3,3,-2,2,-hgt);
   const Pp=[-0.6,-0.3,0], Q1=[-0.6,-0.3,hgt], Q2=[-0.6,-0.3,-hgt];
-  const E=K("E",C.plane), F12=`${K("F₁",C.goal)}, ${K("F₂",C.goal)}`, n=VV("n",C.n), n0=VV("n₀",C.help);
+  const E=K("E",C.plane), F12=`${K("F₁",C.goal)}, ${K("F₂",C.goal)}`, n=VV("n",C.n);
   const base=[
     pln("E",Ep,C.plane,C.pfill,{fop:.45,lab:L("E",18,-6,{at:[3,2,0]})}),
     pln("F1s",F1,C.goal,"#f3d0f7",{fop:.18,dash:"8 6",lab:L("F_1 = ?",30,-6,{at:[3,2,hgt]})}),
@@ -2831,23 +2835,23 @@ const FAMPH=[-40,45,100,150];
   P({id:"ead1",given:`${K("E",C.plane)} in Koordinatenform, Abstand d`,group:"Abstände",title:"Ebenen im Abstand d: Punkt verschieben",goal:"F₁, F₂",var:"Punkt verschieben",...fam,
     view:{az:-26,el:14},
     els:[...base,
-      arr("n0a",Pp,Q1,C.help,{w:5,halo:1,lab:L("d·n_0",-40,0,{at:"m",vec:1,vecFrom:2})}),
-      arr("n0b",Pp,Q2,C.help,{w:5,halo:1,lab:L("−d·n_0",-44,0,{at:"m",vec:1,vecFrom:3})}),
+      arr("n0a",Pp,Q1,C.n,{w:5,halo:1,lab:L("k·n",-34,0,{at:"m",vec:1,vecFrom:2})}),
+      arr("n0b",Pp,Q2,C.n,{w:5,halo:1,lab:L("(−k)·n",-50,0,{at:"m",vec:1,vecFrom:5})}),
       rt("rtP",Pp,[0,0,1],[1,0,0],C.help),
       pt("P",Pp,C.black,L("P",18,12)),
       pt("Q1",Q1,C.goal,L("Q_1",18,-10)),
       pt("Q2",Q2,C.goal,L("Q_2",18,10))],
     steps:[
       {...s0,t:task},s1,
-      {show:["P","n0a","n0b","Q1","Q2","F1","F2","rtP"],hide:["F1s","F2s"],h:"Ergebnis",t:`<b>1.</b> Einen Punkt P in ${E} wählen.<br><b>2.</b> Einheitsnormalenvektor ${n0} = ${FR(1,`|${VV("n")}|`)} · ${n}.<br><b>3.</b> Von P aus d · ${n0} nach oben und (−d) · ${n0} nach unten gehen: ${VV("OQ")}<sub>1</sub> = ${VV("OP")} + d · ${n0}, ${VV("OQ")}<sub>2</sub> = ${VV("OP")} + (−d) · ${n0}<br><b>4.</b> ${F12} haben den Normalenvektor ${n} von ${E}; rechte Seite durch Einsetzen von Q<sub>1</sub> bzw. Q<sub>2</sub>.`},
-      {h:"Warum gilt das?",t:`Parallele Ebenen haben denselben Normalenvektor. ${n0} hat die Länge 1 und steht senkrecht auf ${E}. Deshalb ist Q<sub>1</sub> genau d von ${E} entfernt, ebenso Q<sub>2</sub> auf der anderen Seite.`}
+      {show:["P","n0a","n0b","Q1","Q2","F1","F2","rtP"],hide:["F1s","F2s"],h:"Ergebnis",t:`<b>1.</b> Einen Punkt P in ${E} wählen.<br><b>2.</b> Faktor k bestimmen: k · |${n}| = d.<br><b>3.</b> Von P aus k · ${n} nach oben und (−k) · ${n} nach unten gehen: ${VV("OQ")}<sub>1</sub> = ${VV("OP")} + k · ${n}, ${VV("OQ")}<sub>2</sub> = ${VV("OP")} + (−k) · ${n}<br><b>4.</b> ${F12} haben den Normalenvektor ${n} von ${E}: Normalenform mit Q<sub>1</sub> bzw. Q<sub>2</sub> als Stützpunkt, dann ausmultiplizieren.`},
+      {h:"Warum gilt das?",t:`Parallele Ebenen haben denselben Normalenvektor. k · ${n} steht senkrecht auf ${E} und hat die Länge k · |${n}| = d. Deshalb ist Q<sub>1</sub> genau d von ${E} entfernt, ebenso Q<sub>2</sub> auf der anderen Seite.`}
     ],
     ex:{task:exTask,
       steps:[
         ["1. Punkt P in E",`${PT("P",2,0,0)}: 2 · 2 − 0 + 0 = 4 ✓`],
-        ["2. Einheitsnormalenvektor",`|${VV("n")}| = ${ABS(cv(2,-1,2))} = √(2² + (−1)² + 2²) = √9 = 3, ${VV("n")}<sub>0</sub> = ${FR(1,3)} · ${cv(2,-1,2)}`],
-        ["3. Punkte Q₁, Q₂",`${VV("OQ")}<sub>1</sub> = ${cv(2,0,0)} + 6 · ${FR(1,3)} · ${cv(2,-1,2)} = ${cv(6,-2,4)}<br>${VV("OQ")}<sub>2</sub> = ${cv(2,0,0)} + (−6) · ${FR(1,3)} · ${cv(2,-1,2)} = ${cv(-2,2,-4)}`],
-        ["4. Ebenen",`Q<sub>1</sub> einsetzen: 2 · 6 + 2 + 2 · 4 = 22 ⇒ <b>F<sub>1</sub>: 2${x1} − ${x2} + 2${x3} = 22</b><br>Q<sub>2</sub> einsetzen: 2 · (−2) − 2 + 2 · (−4) = −14 ⇒ <b>F<sub>2</sub>: 2${x1} − ${x2} + 2${x3} = −14</b>`]
+        ["2. Faktor k",`|${VV("n")}| = ${ABS(cv(2,-1,2))} = √(2² + (−1)² + 2²) = √9 = 3<br>k · |${VV("n")}| = 6 ⇒ k · 3 = 6 ⇒ k = 2`],
+        ["3. Punkte Q₁, Q₂",`${VV("OQ")}<sub>1</sub> = ${cv(2,0,0)} + 2 · ${cv(2,-1,2)} = ${cv(6,-2,4)}<br>${VV("OQ")}<sub>2</sub> = ${cv(2,0,0)} + (−2) · ${cv(2,-1,2)} = ${cv(-2,2,-4)}`],
+        ["4. Ebenen",`Normalenform mit Q<sub>1</sub>, dann ausmultiplizieren:<br>2 · (${x1} − 6) − (${x2} + 2) + 2 · (${x3} − 4) = 0<br>2${x1} − 12 − ${x2} − 2 + 2${x3} − 8 = 0 ⇒ <b>F<sub>1</sub>: 2${x1} − ${x2} + 2${x3} = 22</b><br>Normalenform mit Q<sub>2</sub>:<br>2 · (${x1} + 2) − (${x2} − 2) + 2 · (${x3} + 4) = 0<br>2${x1} + 4 − ${x2} + 2 + 2${x3} + 8 = 0 ⇒ <b>F<sub>2</sub>: 2${x1} − ${x2} + 2${x3} = −14</b>`]
       ],
       probe:`Probe: Abstand von Q<sub>1</sub> zu E mit der HNF: d = ${FR("|2 · 6 − (−2) + 2 · 4 − 4|","√(2² + (−1)² + 2²)")} = ${FR(18,3)} = 6 ✓`,
       v3d:{rows:["E: 2x1 - x2 + 2x3 = 4","F: 2x1 - x2 + 2x3 = 22"],sel:["E","F"],task:null}}
@@ -2862,9 +2866,10 @@ const FAMPH=[-40,45,100,150];
     ],
     ex:{task:exTask,
       steps:[
-        ["1. HNF aufstellen",`|${VV("n")}| = ${ABS(cv(2,-1,2))} = √(2² + (−1)² + 2²) = √9 = 3; Bedingung: ${FR(`|2${x1} − ${x2} + 2${x3} − 4|`,"3")} = 6`],
-        ["2. Betrag auflösen",`Mit 3 multiplizieren: |2${x1} − ${x2} + 2${x3} − 4| = 18, also<br>2${x1} − ${x2} + 2${x3} − 4 = 18 oder 2${x1} − ${x2} + 2${x3} − 4 = −18`],
-        ["3. Ebenen",`Auf beiden Seiten 4 addieren:<br><b>F<sub>1</sub>: 2${x1} − ${x2} + 2${x3} = 22</b> und <b>F<sub>2</sub>: 2${x1} − ${x2} + 2${x3} = −14</b>`]
+        ["1. Formel (HNF)",`d(X; E) = ${FR(`|a₁${x1} + a₂${x2} + a₃${x3} − b|`,"√(a₁² + a₂² + a₃²)")}`],
+        ["2. Einsetzen",`|${VV("n")}| = ${ABS(cv(2,-1,2))} = √(2² + (−1)² + 2²) = √9 = 3<br>Bedingung: ${FR(`|2${x1} − ${x2} + 2${x3} − 4|`,"3")} = 6`],
+        ["3. Betrag auflösen",`Mit 3 multiplizieren: |2${x1} − ${x2} + 2${x3} − 4| = 18, also<br>2${x1} − ${x2} + 2${x3} − 4 = 18 oder 2${x1} − ${x2} + 2${x3} − 4 = −18`],
+        ["4. Ebenen",`Auf beiden Seiten 4 addieren:<br><b>F<sub>1</sub>: 2${x1} − ${x2} + 2${x3} = 22</b> und <b>F<sub>2</sub>: 2${x1} − ${x2} + 2${x3} = −14</b>`]
       ],
       probe:`Probe: Punkt (11 | 0 | 0) liegt in F<sub>1</sub> (2 · 11 = 22); sein Abstand zu E: d = ${FR("|2 · 11 − 0 + 2 · 0 − 4|","3")} = ${FR(18,3)} = 6 ✓`,
       v3d:{rows:["E: 2x1 - x2 + 2x3 = 4","F: 2x1 - x2 + 2x3 = 22"],sel:["E","F"],task:null}}
@@ -3033,7 +3038,7 @@ const SC={
   sfk:()=>{const c=[];for(const x of[0,4])for(const y of[0,4])for(const z of[0,4])c.push([x,y,z]);const E_=[];for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){const d=sub(c[i],c[j]);if(Math.abs(d[0])+Math.abs(d[1])+Math.abs(d[2])===4)E_.push(X.sg(0,c[i],c[j],C.black,null,{w:2}));}
     const hex=[[4,2,0],[4,0,2],[2,0,4],[0,2,4],[0,4,2],[2,4,0]];
     return[...E_,X.pl(0,[1,1,1],6,C.plane,C.pfill,null,{hide:2,fop:.2}),X.pt(1,[4,2,0],C.help,"(4|2|0)"),...hex.slice(1).map(p=>X.pt(2,p,C.help,null)),X.poly(3,hex,C.goal,"rgba(192,38,211,.25)")];},
-  ead1:()=>{const P=[2,0,0],Q1=[6,-2,4],Q2=[-2,2,-4];return[X.pl(0,[2,-1,2],4,C.plane,C.pfill,"E"),X.pt(1,P,C.black,"P(2|0|0)"),X.ar(3,P,Q1,C.help,"6·n₀"),X.ar(3,P,Q2,C.help,null),X.pt(3,Q1,C.goal,"Q_1"),X.pt(3,Q2,C.goal,"Q_2"),
+  ead1:()=>{const P=[2,0,0],Q1=[6,-2,4],Q2=[-2,2,-4];return[X.pl(0,[2,-1,2],4,C.plane,C.pfill,"E"),X.pt(1,P,C.black,"P(2|0|0)"),X.ar(2,P,[4,-1,2],C.n,"n",{vec:1}),X.ar(3,P,Q1,C.n,"2·n"),X.ar(3,P,Q2,C.n,"(−2)·n"),X.pt(3,Q1,C.goal,"Q_1"),X.pt(3,Q2,C.goal,"Q_2"),
     X.pl(4,[2,-1,2],22,C.goal,"rgba(192,38,211,.14)","F_1"),X.pl(4,[2,-1,2],-14,C.goal,"rgba(192,38,211,.14)","F_2")];},
   ead2:()=>[X.pl(0,[2,-1,2],4,C.plane,C.pfill,"E"),X.pt(0,[2,0,0],C.axis,null,{inv:1}),X.pt(0,[6,-2,4],C.axis,null,{inv:1}),X.pt(0,[-2,2,-4],C.axis,null,{inv:1}),
     X.pl(3,[2,-1,2],22,C.goal,"rgba(192,38,211,.14)","F_1"),X.pl(3,[2,-1,2],-14,C.goal,"rgba(192,38,211,.14)","F_2"),X.pt(4,[11,0,0],C.help,"(11|0|0)")],
@@ -3093,15 +3098,15 @@ const SC={
   sg2:()=>{const P=[3,1,0],Q=[1,2,1];return[X.pl(0,[1,1,1],4,C.plane,C.pfill,"E_1"),X.pl(0,[1,-1,3],2,C.plane2,C.pfill2,"E_2"),
     X.pt(1,P,C.help,"P(3|1|0)"),X.pt(2,Q,C.help,"Q(1|2|1)"),X.ln(3,P,sub(Q,P),C.goal,"s",{w:4.5}),X.ar(3,P,Q,C.dir,"PQ",{vec:1})];},
   pe:()=>{const n=[2,-1,2],R=[5,-1,6],Lf=[1,1,2];return[X.pl(0,n,5,C.plane,C.pfill,"E"),X.pt(0,R,C.black,"R(5|−1|6)"),
-    X.ar(1,R,add(R,n),C.n,"n",{vec:1,off:[0,1]}),X.ln(2,R,n,C.help,"g"),X.pt(3,Lf,C.help,"L(1|1|2)"),X.sg(4,R,Lf,C.goal,"d = 6",{w:5}),X.rt(4,Lf,n,[1,2,0])];},
+    X.ar(2,R,add(R,n),C.n,"n",{vec:1,off:[0,1]}),X.ln(3,R,n,C.help,"l"),X.pt(4,Lf,C.help,"L(1|1|2)"),X.sg(5,R,Lf,C.goal,"d = 6",{w:5}),X.rt(5,Lf,n,[1,2,0])];},
   peh:()=>{const n=[2,-1,2],R=[5,-1,6],Lf=[1,1,2];return[X.pl(0,n,5,C.plane,C.pfill,"E"),X.pt(0,R,C.black,"R(5|−1|6)"),
-    X.ar(1,Lf,add(Lf,n),C.n,"n",{vec:1}),X.sg(3,R,Lf,C.goal,"d = 6",{w:5}),X.rt(3,Lf,n,[1,2,0])];},
-  pg:()=>{const P=[1,0,2],v=[1,2,-2],R=[4,3,2],Lf=[2,2,0];return[X.ln(0,P,v,C.line,"g"),X.ar(0,[0,0,0],P,C.sv,null,{w:2.4}),X.ar(0,P,add(P,v),C.n,"v",{vec:1,w:4.5}),X.pt(0,R,C.black,"R(4|3|2)"),
-    X.ar(1,R,add(R,v),C.n,"n",{vec:1,w:4.5,mv:{a:P,dur:1800,delay:250,arc:1.5}}),X.pl(1,v,6,C.help,C.hfill,"H",{fop:.35,after:2200}),X.pt(2,Lf,C.help,"L(2|2|0)"),X.sg(3,Lf,R,C.goal,"d = 3",{w:5}),X.rt(3,Lf,v,sub(R,Lf))];},
-  ws:()=>{const Gs=[4,-1,3],Ht=[2,0,1],u=[1,2,0],v=[1,0,-1];return[X.ln(0,[3,-3,3],u,C.line,"g"),X.ln(0,[0,0,3],v,C.line,"h"),
-    X.pt(3,Gs,C.help,"G_1(4|−1|3)"),X.pt(3,Ht,C.help,"H_2(2|0|1)"),X.sg(4,Gs,Ht,C.goal,"d = 3",{w:5}),X.rt(4,Gs,u,sub(Ht,Gs)),X.rt(4,Ht,v,sub(Gs,Ht))];},
-  wsh:()=>{const n=[2,-1,2],P=[3,-3,3],Lf=foot(P,n,6);return[X.ln(0,P,[1,2,0],C.line,"g"),X.ln(0,[0,0,3],[1,0,-1],C.line,"h"),
-    X.ar(1,[0,0,3],add([0,0,3],n),C.n,"n",{vec:1}),X.pl(2,n,6,C.help,C.hfill,"E",{fop:.35}),X.pt(3,P,C.black,"P(3|−3|3)"),X.sg(3,P,Lf,C.goal,"d = 3",{w:5}),X.rt(3,Lf,n,[1,2,0])];},
+    X.ar(2,Lf,add(Lf,n),C.n,"n",{vec:1}),X.sg(3,R,Lf,C.goal,"d = 6",{w:5}),X.rt(3,Lf,n,[1,2,0])];},
+  pg:()=>{const P=[1,0,2],v=[1,2,-2],R=[6,4,4],Lf=[2,2,0];return[X.ln(0,P,v,C.line,"g"),X.ar(0,[0,0,0],P,C.sv,null,{w:2.4}),X.ar(0,P,add(P,v),C.n,"v",{vec:1,w:4.5}),X.pt(0,R,C.black,"R(6|4|4)"),
+    X.ar(2,R,add(R,v),C.n,"n",{vec:1,w:4.5,mv:{a:P,dur:1800,delay:250,arc:1.5}}),X.pl(2,v,6,C.help,C.hfill,"H",{fop:.35,after:2200}),X.pt(3,Lf,C.help,"L(2|2|0)"),X.sg(4,Lf,R,C.goal,"d = 6",{w:5}),X.rt(4,Lf,v,sub(R,Lf))];},
+  ws:()=>{const Gs=[4,-1,3],Ht=[0,1,-1],u=[1,2,0],v=[1,0,-1];return[X.ln(0,[3,-3,3],u,C.line,"g"),X.ln(0,[-2,1,1],v,C.line,"h"),
+    X.pt(4,Gs,C.help,"G_1(4|−1|3)"),X.pt(4,Ht,C.help,"H_2(0|1|−1)"),X.sg(5,Gs,Ht,C.goal,"d = 6",{w:5}),X.rt(5,Gs,u,sub(Ht,Gs)),X.rt(5,Ht,v,sub(Gs,Ht))];},
+  wsh:()=>{const n=[2,-1,2],P=[3,-3,3],Q=[-2,1,1],Lf=foot(P,n,-3);return[X.ln(0,P,[1,2,0],C.line,"g"),X.ln(0,Q,[1,0,-1],C.line,"h"),
+    X.ar(1,Q,add(Q,n),C.n,"n",{vec:1}),X.pl(2,n,-3,C.help,C.hfill,"E",{fop:.35}),X.pt(3,P,C.black,"P(3|−3|3)"),X.sg(4,P,Lf,C.goal,"d = 6",{w:5}),X.rt(4,Lf,n,[1,2,0])];},
   spe:()=>{const n=[1,2,-2],P=[5,5,-3],Lf=[3,1,1],P2=[1,-3,5];return[X.pl(0,n,3,C.plane,C.pfill,"E"),X.pt(0,P,C.black,"P(5|5|−3)"),
     X.ln(1,P,n,C.help,"g"),X.pt(2,Lf,C.help,"L(3|1|1)"),X.ar(3,P,Lf,C.help,"PL",{vec:1}),X.ar(3,Lf,P2,C.help,"PL",{vec:1}),X.pt(3,P2,C.goal,"P'(1|−3|5)")];},
   spg:()=>{const A=[2,1,0],v=[2,-1,2],P=[5,2,2],Lf=[4,0,2],P2=[3,-2,2];return[X.ln(0,A,v,C.line,"g"),X.ar(0,[0,0,0],A,C.sv,null,{w:2.4}),X.ar(0,A,add(A,v),C.n,"v",{vec:1,w:4.5}),X.pt(0,P,C.black,"P(5|2|2)"),
@@ -3143,6 +3148,13 @@ function exProj(p){/* p in Mathe-Koordinaten */
 function clipLine(P,v,box){let t0=-1e9,t1=1e9;for(let i=0;i<3;i++){if(Math.abs(v[i])<1e-9){if(P[i]<box[0][i]||P[i]>box[1][i])return null;continue;}
   let a=(box[0][i]-P[i])/v[i],b=(box[1][i]-P[i])/v[i];if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b);}return t0<t1?[add(P,mul(v,t0)),add(P,mul(v,t1))]:null;}
 function planePoly(n,b,box){
+  /* Regel 67: parallele (verschiedene) Ebenen als gleich große, deckungsgleiche Ausschnitte */
+  { const nh=nrm(n), offs=[]; (EXV.items||[]).forEach(o=>{if(o.k!=="pl")return;const c=cross(o.n,n);if(len(c)>1e-9*len(o.n)*len(n))return;const of=o.rhs/len(o.n)*Math.sign(dot(o.n,n));if(!offs.some(x=>Math.abs(x-of)<1e-6))offs.push(of);});
+    if(offs.length>1){ const on=[];(EXV.items||[]).forEach(o=>{["p","a","b"].forEach(k=>{if(Array.isArray(o[k])&&o[k].length===3)on.push(o[k]);});});
+      const pr=on.filter(q=>offs.some(of=>Math.abs(dot(nh,q)-of)<1e-6)).map(q=>sub(q,mul(nh,dot(nh,q))));
+      const c0=pr.length?avg(pr):[0,0,0], ax=[0,1,2].sort((x,y)=>Math.abs(nh[x])-Math.abs(nh[y]))[0], ea=[0,0,0]; ea[ax]=1;
+      const e1=nrm(sub(ea,mul(nh,dot(nh,ea)))), e2=cross(nh,e1); let h=2.2; pr.forEach(q=>{h=Math.max(h,Math.abs(dot(sub(q,c0),e1))*1.2+0.6,Math.abs(dot(sub(q,c0),e2))*1.2+0.6);});
+      const c=add(c0,mul(nh,b/len(n))); return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,bb])=>add(c,add(mul(e1,a*h),mul(e2,bb*h)))); } }
   /* Regel 55: Spurdreieck, wenn alle drei Spurpunkte im Ausschnitt liegen */
   if(Math.abs(b)>1e-9&&n.every(x=>Math.abs(x)>1e-9)){const T=n.map((x,i)=>{const q=[0,0,0];q[i]=b/x;return q;});const on=[];(EXV.items||[]).forEach(o=>{["p","a","b"].forEach(k=>{if(Array.isArray(o[k])&&o[k].length===3)on.push(o[k]);});if(o.pts)o.pts.forEach(p=>on.push(p));});
     const inside=on.filter(q=>Math.abs(dot(n,q)-b)<1e-6).every(q=>q.every((x,i)=>x*n[i]/b>=-1e-9));
