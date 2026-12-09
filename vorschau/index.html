@@ -284,7 +284,9 @@ const ML=(a,b,An,Bn,yes,no)=>{const R=["I","II","III"],ls=[];let ok=true,l0=null
   return `${An} = k · ${Bn}: ${cv(...a)} = k · ${cv(...b)}<br>${ls.join("<br>")}<br>`+(ok?`Alle Zeilen liefern dasselbe k ⇒ Vielfache${yes?" ⇒ "+yes:""}.`:`Kein gemeinsames k (Widerspruch) ⇒ keine Vielfachen${no?" ⇒ "+no:""}.`);};
 const LG=(rows,cls)=>`<table class="lgs${cls?" "+cls:""}">${rows.map(r=>{const op=r[0]==="~";if(op)r=r.slice(1);const ei=r.indexOf("=");return `<tr${op?' class="op"':""}>${r.map((c,i)=>`<td class="${i==0?"l":i==ei?"e":i>ei&&ei>0?"r":""}">${c}</td>`).join("")}</tr>`}).join("")}</table>`;
 const SVB=t=>`<span class="svb">${t}</span>`, DVC=t=>`<span class="dvc">${t}</span>`;
-const PF=(nm,rows,a,b)=>LG(rows.map((r,i)=>[["x<sub>1</sub>","x<sub>2</sub>","x<sub>3</sub>"][i],"=",SVB(r[0]),r[1],DVC(r[2])+" · t"]),"pf")+`<br><b>${nm}: ${VV("x")} = </b>${SVB(cv(...a))} + t · ${DVC(cv(...b))}`;
+/* Benjamin 09.12.: erst die Zeile wie gerechnet (x₂ = 1 + t), dahinter bündig „= Stützanteil + (Richtungsanteil) · t“ */
+const linT=(p,u)=>{let s=p!==0?num(p):"";if(u!==0){const c=(Math.abs(u)===1?"":num(Math.abs(u)))+"t";s=s?s+(u<0?" − ":" + ")+c:(u<0?"−":"")+c;}return s||"0";};
+const PF=(nm,rows,a,b)=>LG([0,1,2].map(i=>[["x<sub>1</sub>","x<sub>2</sub>","x<sub>3</sub>"][i],"=",linT(a[i],b[i]),"=",SVB(num(a[i])),"+",DVC(b[i]<0?"("+num(b[i])+")":num(b[i]))+" · t"]),"pf")+`<br><b>${nm}: ${VV("x")} = </b>${SVB(cv(...a))} + t · ${DVC(cv(...b))}`;
 const EQ=t=>`<span class="eqr">${t}</span>`;
 const PT=(n,a,b,c)=>`${n}(${num(a)} | ${num(b)} | ${num(c)})`;
 const x1="x<sub>1</sub>",x2="x<sub>2</sub>",x3="x<sub>3</sub>";
