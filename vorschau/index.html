@@ -1015,7 +1015,7 @@ const P=o=>PROCS.push(o);
     ex:{task:exTask,
       steps:[
         ["1. Normalenvektor der Hilfsebene",`${VV("n",C.n)} = ${cv(1,2,0)} × ${cv(1,0,-1)} = ${cv("2 · (−1) − 0 · 0","0 · 1 − 1 · (−1)","1 · 0 − 2 · 1")} = ${cv(-2,1,-2)}, mit (−1) multipliziert: ${VV("n",C.n)} = ${cv(2,-1,2)}<br>|${VV("n",C.n)}| = ${ABS(cv(2,-1,2))} = √(2² + (−1)² + 2²) = √9 = 3`],
-        ["2. Hilfsebene E durch h",`Normalenform mit dem Stützpunkt Q(−2 | 1 | 1) von h, dann ausmultiplizieren:<br>[${VV("x")} − ${cv(-2,1,1)}] · ${cv(2,-1,2)} = 0<br>2${x1} − ${x2} + 2${x3} = 2 · (−2) + (−1) · 1 + 2 · 1 = −3<br>E: 2${x1} − ${x2} + 2${x3} = −3`],
+        ["2. Hilfsebene E durch h",`Normalenform mit dem Stützpunkt Q(−2 | 1 | 1) von h, dann links ${VV("n",C.n)} · ${VV("x")}, rechts ${VV("n",C.n)} mal Stützvektor:<br>[${VV("x")} − ${cv(-2,1,1)}] · ${cv(2,-1,2)} = 0<br>${cv(2,-1,2)} · ${cv("x₁","x₂","x₃")} = ${cv(2,-1,2)} · ${cv(-2,1,1)}<br>2${x1} − ${x2} + 2${x3} = 2 · (−2) + (−1) · 1 + 2 · 1 = −3<br>E: 2${x1} − ${x2} + 2${x3} = −3`],
         ["3. Formel (HNF)",`d(P; E) = ${FR(`|a₁p₁ + a₂p₂ + a₃p₃ − b|`,"√(a₁² + a₂² + a₃²)")}`],
         ["4. Einsetzen",`P(3 | −3 | 3) ist Stützpunkt von g:<br>d = ${FR("|2 · 3 + (−1) · (−3) + 2 · 3 − (−3)|","√(2² + (−1)² + 2²)")} = ${FR("18","3")} = <b>6</b><br>Der Abstand beträgt 6 LE.`]
       ],
@@ -1094,7 +1094,7 @@ const P=o=>PROCS.push(o);
     steps:[
       {show:["g","O","sv","v","P"],t:`Gegeben sind eine Gerade ${g} (Stützvektor ${VV("p")}, Richtungsvektor ${v}) und ein Punkt ${Pt}. Spiegle ${Pt} an ${g}.<br><b>Was ist gesucht?</b>`},
       {show:["sought"],t:`Gesucht ist der <b>Spiegelpunkt ${P2t}</b>: Er liegt auf der anderen Seite von ${g}, genauso weit entfernt wie ${Pt}.`},
-      {show:["H","vP"],vars:{m:1},vdelay:250,vdur:2000,t:`<b>Hilfsebene ${H} aufstellen:</b> Den Richtungsvektor ${v} von ${g} kopieren und an ${Pt} ansetzen. Dort ist er der <b>Normalenvektor</b> von ${H}, und ${Pt} liegt in ${H}. So steht ${H} senkrecht auf ${g}.<br>Zuerst die Normalenform aufstellen, dann zur Koordinatenform ausmultiplizieren.`},
+      {show:["H","vP"],vars:{m:1},vdelay:250,vdur:2000,t:`<b>Hilfsebene ${H} aufstellen:</b> Den Richtungsvektor ${v} von ${g} kopieren und an ${Pt} ansetzen. Dort ist er der <b>Normalenvektor</b> von ${H}, und ${Pt} liegt in ${H}. So steht ${H} senkrecht auf ${g}.<br>Zuerst die Normalenform aufstellen, dann die Koordinatenform: ${VV("n")} · ${VV("x")} = ${VV("n")} · ${VV("OP")}. Links Normalenvektor mal ${x1}, ${x2}, ${x3}, rechts Normalenvektor mal Ortsvektor von ${Pt}.`},
       {show:["L"],t:`<b>Lotfußpunkt ${Ll} berechnen</b> (Schnitt Gerade – Ebene): ${g} mit ${H} schneiden.`},
       {show:["PL","rtL"],t:`Der Vektor ${PL} führt von ${Pt} nach ${Ll}. Er steht senkrecht auf ${g}.`},
       {show:["OP","LP2","P2","OP2"],hide:["sought"],h:"Ergebnis",t:`Vom Ursprung zu ${Pt}, dann den Vektor ${PL} <b>zweimal</b> anhängen:<br><b>${OP2} = ${OP} + 2 · ${PL}</b>`}
@@ -2667,7 +2667,7 @@ const FAMPH=[-40,45,100,150];
     steps:[
       {show:["P","Q","O"],t:`Gegeben sind zwei Punkte ${Pt} und ${Qt}. Bestimme eine Gleichung der Ebene ${E}, an der man ${Pt} spiegeln muss, um ${Qt} zu erhalten.<br><b>Was ist gesucht?</b>`},
       {show:["sought"],t:`Gesucht ist die <b>Spiegelebene ${E}</b> (lila).`},
-      {show:["PQ","M","E","rtM"],hide:["sought"],h:"Ergebnis",t:`<b>Normalenvektor:</b> ${n} = ${PQ} (oder ein Vielfaches davon).<br><b>Punkt in E:</b> der Mittelpunkt ${Mt} der Strecke PQ.<br>Koordinatenform n₁${x1} + n₂${x2} + n₃${x3} = b aufstellen, b durch Einsetzen von ${Mt} bestimmen.`},
+      {show:["PQ","M","E","rtM"],hide:["sought"],h:"Ergebnis",t:`<b>Normalenvektor:</b> ${n} = ${PQ} (oder ein Vielfaches davon).<br><b>Punkt in E:</b> der Mittelpunkt ${Mt} der Strecke PQ.<br>Koordinatenform: ${n} · ${VV("x")} = ${n} · ${VV("OM")}, also links n₁${x1} + n₂${x2} + n₃${x3}, rechts ${n} mal Ortsvektor von ${Mt}.`},
       {h:"Warum gilt das?",t:`Beim Spiegeln an einer Ebene steht die Strecke von ${Pt} zum Bildpunkt ${Qt} <b>senkrecht</b> auf der Ebene, also ist ${PQ} ein Normalenvektor. Außerdem sind ${Pt} und ${Qt} gleich weit von ${E} entfernt, deshalb geht ${E} durch den Mittelpunkt ${Mt}.`}
     ],
     ex:{task:`Der Punkt ${PT("P",1,2,3)} wird an einer Ebene E gespiegelt, sein Bildpunkt ist ${PT("Q",5,0,7)}. Bestimme eine Koordinatengleichung von E.`,
@@ -2843,7 +2843,7 @@ const FAMPH=[-40,45,100,150];
       pt("Q2",Q2,C.goal,L("Q_2",18,10))],
     steps:[
       {...s0,t:task},s1,
-      {show:["P","n0a","n0b","Q1","Q2","F1","F2","rtP"],hide:["F1s","F2s"],h:"Ergebnis",t:`<b>1.</b> Einen Punkt P in ${E} wählen.<br><b>2.</b> Faktor k bestimmen: k · |${n}| = d.<br><b>3.</b> Von P aus k · ${n} nach oben und (−k) · ${n} nach unten gehen: ${VV("OQ")}<sub>1</sub> = ${VV("OP")} + k · ${n}, ${VV("OQ")}<sub>2</sub> = ${VV("OP")} + (−k) · ${n}<br><b>4.</b> ${F12} haben den Normalenvektor ${n} von ${E}: Normalenform mit Q<sub>1</sub> bzw. Q<sub>2</sub> als Stützpunkt, dann ausmultiplizieren.`},
+      {show:["P","n0a","n0b","Q1","Q2","F1","F2","rtP"],hide:["F1s","F2s"],h:"Ergebnis",t:`<b>1.</b> Einen Punkt P in ${E} wählen.<br><b>2.</b> Faktor k bestimmen: k · |${n}| = d.<br><b>3.</b> Von P aus k · ${n} nach oben und (−k) · ${n} nach unten gehen: ${VV("OQ")}<sub>1</sub> = ${VV("OP")} + k · ${n}, ${VV("OQ")}<sub>2</sub> = ${VV("OP")} + (−k) · ${n}<br><b>4.</b> ${F12} haben den Normalenvektor ${n} von ${E}: links ${n} · ${VV("x")}, rechts ${n} mal Ortsvektor von Q<sub>1</sub> bzw. Q<sub>2</sub>.`},
       {h:"Warum gilt das?",t:`Parallele Ebenen haben denselben Normalenvektor. k · ${n} steht senkrecht auf ${E} und hat die Länge k · |${n}| = d. Deshalb ist Q<sub>1</sub> genau d von ${E} entfernt, ebenso Q<sub>2</sub> auf der anderen Seite.`}
     ],
     ex:{task:exTask,
@@ -2851,7 +2851,7 @@ const FAMPH=[-40,45,100,150];
         ["1. Punkt P in E",`${PT("P",2,0,0)}: 2 · 2 − 0 + 0 = 4 ✓`],
         ["2. Faktor k",`|${VV("n")}| = ${ABS(cv(2,-1,2))} = √(2² + (−1)² + 2²) = √9 = 3<br>k · |${VV("n")}| = 6 ⇒ k · 3 = 6 ⇒ k = 2`],
         ["3. Punkte Q₁, Q₂",`${VV("OQ")}<sub>1</sub> = ${cv(2,0,0)} + 2 · ${cv(2,-1,2)} = ${cv(6,-2,4)}<br>${VV("OQ")}<sub>2</sub> = ${cv(2,0,0)} + (−2) · ${cv(2,-1,2)} = ${cv(-2,2,-4)}`],
-        ["4. Ebenen",`Normalenform mit Q<sub>1</sub>, dann ausmultiplizieren:<br>2 · (${x1} − 6) − (${x2} + 2) + 2 · (${x3} − 4) = 0<br>2${x1} − 12 − ${x2} − 2 + 2${x3} − 8 = 0 ⇒ <b>F<sub>1</sub>: 2${x1} − ${x2} + 2${x3} = 22</b><br>Normalenform mit Q<sub>2</sub>:<br>2 · (${x1} + 2) − (${x2} − 2) + 2 · (${x3} + 4) = 0<br>2${x1} + 4 − ${x2} + 2 + 2${x3} + 8 = 0 ⇒ <b>F<sub>2</sub>: 2${x1} − ${x2} + 2${x3} = −14</b>`]
+        ["4. Ebenen",`Gleicher Normalenvektor wie E, links ${VV("n")} · ${VV("x")}, rechts ${VV("n")} mal Ortsvektor von Q<sub>1</sub> bzw. Q<sub>2</sub>:<br>2${x1} − ${x2} + 2${x3} = 2 · 6 + (−1) · (−2) + 2 · 4 = 22 ⇒ <b>F<sub>1</sub>: 2${x1} − ${x2} + 2${x3} = 22</b><br>2${x1} − ${x2} + 2${x3} = 2 · (−2) + (−1) · 2 + 2 · (−4) = −14 ⇒ <b>F<sub>2</sub>: 2${x1} − ${x2} + 2${x3} = −14</b>`]
       ],
       probe:`Probe: Abstand von Q<sub>1</sub> zu E mit der HNF: d = ${FR("|2 · 6 − (−2) + 2 · 4 − 4|","√(2² + (−1)² + 2²)")} = ${FR(18,3)} = 6 ✓`,
       v3d:{rows:["E: 2x1 - x2 + 2x3 = 4","F: 2x1 - x2 + 2x3 = 22"],sel:["E","F"],task:null}}
