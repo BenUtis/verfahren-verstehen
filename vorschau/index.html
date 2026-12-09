@@ -977,7 +977,7 @@ const P=o=>PROCS.push(o);
         ["1. Formel",`d(g; h) = |${GH}| mit ${GH} ⊥ ${VV("u",C.dir)} und ${GH} ⊥ ${VV("v",C.dirB)}`],
         ["2. Allgemeine Punkte",`G<sub>s</sub>(3 + s | −3 + 2s | 3), H<sub>t</sub>(−2 + t | 1 | 1 − t)<br>${GH} = ${cv("−2 + t","1","1 − t")} − ${cv("3 + s","−3 + 2s","3")} = ${cv("t − s − 5","4 − 2s","−t − 2")}`],
         ["3. Senkrecht zu beiden Geraden",`${GH} · ${cv(1,2,0)} = 0: (t − s − 5) + 2 · (4 − 2s) = 0<br>${GH} · ${cv(1,0,-1)} = 0: (t − s − 5) − (−t − 2) = 0<br>${LG([["I","t","−","5s","=","−3"],["II","2t","−","s","=","3"]])}`],
-        ["4. LGS lösen",`${LG([["I","t","−","5s","=","−3"],["II","2t","−","s","=","3"],["~","(−2) · I + II","","","9s","=","9","⇒ <b>s = 1</b>"],["~","In I","t","","","=","−3 + 5","⇒ <b>t = 2</b>"]])}<br>G<sub>1</sub>(4 | −1 | 3), H<sub>2</sub>(0 | 1 | −1)`],
+        ["4. LGS lösen",`${LG([["I","t","−","5s","=","−3"],["II","2t","−","s","=","3"],["~","(−2) · I + II","","","9s","=","9","⇒ <b>s = 1</b>"],["~","In I","t","","","=","−3 + 5","⇒ <b>t = 2</b>"]])}<br>G(4 | −1 | 3), H(0 | 1 | −1)`],
         ["5. Abstand",`${GH} = ${cv(0,1,-1)} − ${cv(4,-1,3)} = ${cv(-4,2,-4)}<br>|${GH}| = ${ABS(cv(-4,2,-4))} = √((−4)² + 2² + (−4)²) = √36 = <b>6</b><br>Der Abstand beträgt 6 LE.`]
       ],
       probe:`Probe: ${cv(-4,2,-4)} · ${cv(1,2,0)} = −4 + 4 + 0 = 0 ✓ und ${cv(-4,2,-4)} · ${cv(1,0,-1)} = −4 + 0 + 4 = 0 ✓`,v3d}
@@ -2841,8 +2841,8 @@ const FAMPH=[-40,45,100,150];
       arr("n0b",Pp,Q2,C.n,{w:5,halo:1,lab:L("(−k)·n",-50,0,{at:"m",vec:1,vecFrom:5})}),
       rt("rtP",Pp,[0,0,1],[1,0,0],C.help),
       pt("P",Pp,C.black,L("P",18,12)),
-      pt("Q1",Q1,C.goal,L("Q_1",18,-10)),
-      pt("Q2",Q2,C.goal,L("Q_2",18,10))],
+      pt("Q1",Q1,C.help,L("Q_1",18,-10)),
+      pt("Q2",Q2,C.help,L("Q_2",18,10))],
     steps:[
       {...s0,t:task},s1,
       {show:["P","n0a","n0b","Q1","Q2","F1","F2","rtP"],hide:["F1s","F2s"],h:"Ergebnis",t:`<b>1.</b> Einen Punkt P in ${E} wählen.<br><b>2.</b> Faktor k bestimmen: k · |${n}| = d.<br><b>3.</b> Von P aus k · ${n} nach oben und (−k) · ${n} nach unten gehen: ${VV("OQ")}<sub>1</sub> = ${VV("OP")} + k · ${n}, ${VV("OQ")}<sub>2</sub> = ${VV("OP")} + (−k) · ${n}<br><b>4.</b> ${F12} haben den Normalenvektor ${n} von ${E}: links ${n} · ${VV("x")}, rechts ${n} mal Ortsvektor von Q<sub>1</sub> bzw. Q<sub>2</sub>.`},
