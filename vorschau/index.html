@@ -266,7 +266,7 @@ const M=(a,b,c)=>[b,-a,c];
    Stütz-/Ortsvektor schwarz · Richtungsvektor grün · Normalenvektor rot
    Hilfsobjekte orange · Gesuchtes und Ergebnis (z. B. Abstand) lila */
 const C={line:"#0d1fa3",line2:"#2e9e3a",plane:"#1f3fbf",pfill:"#cdd6f6",plane2:"#a87708",pfill2:"#f3e3b5",
-  sv:"#1a8cff",dir:"#d91f26",dirB:"#16a02c",n:"#d32f2f",help:"#f57c00",hfill:"#ffe1bd",goal:"#c026d3",black:"#222",grey:"#8a8f99",axis:"#3c4352"};
+  sv:"#1a8cff",dir:"#d91f26",dirB:"#16a02c",n:"#d32f2f",help:"#f57c00",hfill:"#ffe1bd",goal:"#c026d3",sp1:"#16a02c",sp2:"#0b7f8a",sp1p:"#a9dcb2",sp2p:"#a3d3d7",black:"#222",grey:"#8a8f99",axis:"#3c4352"};
 
 /* ---------- Text-Hilfen ---------- */
 const K=(t,c)=>`<b style="color:${c}">${t}</b>`;
@@ -279,14 +279,14 @@ const cv=(...a)=>`<span class="cv">${a.map(x=>`<span>${num(x)}</span>`).join("")
 /* Vielfache prüfen: A = k · B, Zeilen I–III nach k auflösen (Prüfliste 38) */
 const LQ=(p,q)=>{const g=(x,y)=>y?g(y,x%y):x;if(q<0){p=-p;q=-q;}const d=g(Math.abs(p),q)||1;p/=d;q/=d;return q===1?num(p):(p<0?"−":"")+FR(Math.abs(p),q);};
 const ML=(a,b,An,Bn,yes,no)=>{const R=["I","II","III"],ls=[];let ok=true,l0=null;
-  a.forEach((x,i)=>{const y=b[i];if(y===0){const t=x===0;ls.push(`${R[i]}: ${num(x)} = k · 0 ${t?"(wahr für jedes k)":"(falsch)"}`);if(!t)ok=false;return;}
-    const v=x/y;ls.push(`${R[i]}: ${num(x)} = k · ${y<0?"("+num(y)+")":num(y)} ⇒ k = ${LQ(x,y)}`);if(l0===null)l0=v;else if(Math.abs(v-l0)>1e-9)ok=false;});
-  return `${An} = k · ${Bn}: ${cv(...a)} = k · ${cv(...b)}<br>${ls.join("<br>")}<br>`+(ok?`Alle Zeilen liefern dasselbe k ⇒ Vielfache${yes?" ⇒ "+yes:""}.`:`Kein gemeinsames k (Widerspruch) ⇒ keine Vielfachen${no?" ⇒ "+no:""}.`);};
+  a.forEach((x,i)=>{const y=b[i];if(y===0){const t=x===0;ls.push(`${num(x)} = k · 0 ${t?"(wahr für jedes k)":"(falsch)"}`);if(!t)ok=false;return;}
+    const v=x/y;ls.push(`${num(x)} = k · ${y<0?"("+num(y)+")":num(y)} ⇒ k = ${LQ(x,y)}`);if(l0===null)l0=v;else if(Math.abs(v-l0)>1e-9)ok=false;});
+  return `${An} = k · ${Bn}: ${cv(...a)} = k · ${cv(...b)}<br>${ls.join("<br>")}<br>`+(ok?`Immer dasselbe k ⇒ Vielfache${yes?" ⇒ "+yes:""}.`:`Kein gemeinsames k ⇒ keine Vielfachen${no?" ⇒ "+no:""}.`);};
 const LG=(rows,cls)=>`<table class="lgs${cls?" "+cls:""}">${rows.map(r=>{const op=r[0]==="~";if(op)r=r.slice(1);const ei=r.indexOf("=");return `<tr${op?' class="op"':""}>${r.map((c,i)=>`<td class="${i==0?"l":i==ei?"e":i>ei&&ei>0?"r":""}">${c}</td>`).join("")}</tr>`}).join("")}</table>`;
 const SVB=t=>`<span class="svb">${t}</span>`, DVC=t=>`<span class="dvc">${t}</span>`;
 /* Benjamin 09.12.: erst die Zeile wie gerechnet (x₂ = 1 + t), dahinter bündig „= Stützanteil + (Richtungsanteil) · t“ */
 const linT=(p,u)=>{let s=p!==0?num(p):"";if(u!==0){const c=(Math.abs(u)===1?"":num(Math.abs(u)))+"t";s=s?s+(u<0?" − ":" + ")+c:(u<0?"−":"")+c;}return s||"0";};
-const PF=(nm,rows,a,b)=>LG([0,1,2].map(i=>[["x<sub>1</sub>","x<sub>2</sub>","x<sub>3</sub>"][i],"=",linT(a[i],b[i]),"=",SVB(num(a[i])),"+",DVC(b[i]<0?"("+num(b[i])+")":num(b[i]))+" · t"]),"pf")+`<br><b>${nm}: ${VV("x")} = </b>${SVB(cv(...a))} + t · ${DVC(cv(...b))}`;
+const PF=(nm,rows,a,b)=>LG([0,1,2].map(i=>[["x<sub>1</sub>","x<sub>2</sub>","x<sub>3</sub>"][i],"=",linT(a[i],b[i]),"=",SVB(num(a[i])),"+","t · "+DVC(b[i]<0?"("+num(b[i])+")":num(b[i]))]),"pf")+`<br><b>${nm}: ${VV("x")} = </b>${SVB(cv(...a))} + t · ${DVC(cv(...b))}`;
 const EQ=t=>`<span class="eqr">${t}</span>`;
 const PT=(n,a,b,c)=>`${n}(${num(a)} | ${num(b)} | ${num(c)})`;
 const x1="x<sub>1</sub>",x2="x<sub>2</sub>",x3="x<sub>3</sub>";
@@ -298,6 +298,13 @@ const NWP=h=>h.replace(/(?:[A-ZÄÖÜ][A-Za-z₀-₉′'ₐₛₜ]*(?:<sub>[^<]{
    [x⃗ − p⃗] · n⃗ = 0 → n⃗ · (x₁|x₂|x₃) = n⃗ · p⃗ → n₁x₁ + n₂x₂ + n₃x₃ = n₁·p₁ + n₂·p₂ + n₃·p₃ = b → KF */
 const KFL=n=>{let s="";n.forEach((c,i)=>{if(!c)return;const a=Math.abs(c),xv=[x1,x2,x3][i],t=(a===1?"":num(a))+xv;s+=s?(c<0?" − ":" + ")+t:(c<0?"−":"")+t;});return s||"0";};
 const PAR=v=>v<0?"("+num(v)+")":num(v);
+/* Sammelliste 16f: einmal vor dem ersten Gauß-Schritt */
+const ZIEL=`<span style="color:#5b6475">Ziel: Gleichungssystem auf Stufenform bringen.</span><br>`;
+const opx=t=>`<span style="color:#6b7280;font-weight:600;padding-left:.6em">${t}</span>`;
+/* Verbindungsvektor als EINE Spalte: (b₁ − a₁ | …) = Ergebnis (Sammelliste 8, Benjamin 11.12.) */
+const VB=(A,B,c)=>`${cv(...B.map((b,i)=>num(b)+" − "+PAR(A[i])))} = ${c?cv(...B.map((b,i)=>b-A[i])).replace('class="cv"',`class="cv" style="border-color:${c}"`):cv(...B.map((b,i)=>b-A[i]))}`;
+/* dieselbe Rechnung mit den benutzten Punkten davor (Sammelliste 11) */
+const VBP=(nA,A,nB,B,nm)=>`${PT(nA,...A)}, ${PT(nB,...B)}:<br>${nm} = ${VB(A,B)}`;
 const hNF=(nm,n,p,o={})=>{const b=n.reduce((s,c,i)=>s+c*p[i],0),lhs=KFL(n),xs=cv("x₁","x₂","x₃");
   const r=[];
   if(o.nf!==false)r.push(NW(`${nm}: [${VV("x")} − ${cv(...p)}] · ${cv(...n)} = 0`));
@@ -493,7 +500,7 @@ const P=o=>PROCS.push(o);
     ],
     ex:{task:`Gegeben sind die Punkte ${PT("A",1,-2,4)} und ${PT("B",3,4,1)}. Berechne den Abstand der Punkte A und B.`,
       steps:[
-        [`Verbindungsvektor ${VV("AB")}`,`${VV("AB")} = ${cv("3 − 1","4 − (−2)","1 − 4")} = ${cv(2,6,-3)}`],
+        [`Verbindungsvektor ${VV("AB")}`,`${VBP("A",[1,-2,4],"B",[3,4,1],VV("AB"))}`],
         ["Länge berechnen",`|${VV("AB")}| = ${ABS(cv(2,6,-3))} = √(2² + 6² + (−3)²) = √(4 + 36 + 9) = √49 = <b>7</b><br>Der Abstand beträgt 7 LE.`]
       ],
       v3d:{rows:["A(1|-2|4)","B(3|4|1)","AB"],sel:["A","B"],task:"both"}}
@@ -520,15 +527,15 @@ const P=o=>PROCS.push(o);
     steps:[
       {show:["AB0","O","A","B"],t:`Gegeben ist die Strecke von A nach B. Bestimme ihren Mittelpunkt M.<br><b>Was ist gesucht?</b>`},
       {show:["sought"],t:`Gesucht ist der <b>Mittelpunkt M</b> der Strecke.`},
-      {show:["OM","M"],hide:["sought"],h:"Ergebnis",t:`<b>Mit Vektoren: ${VV("OM",C.goal)} = ${VV("OA",C.sv)} + ½ · ${VV("AB",C.help)}</b><br><b>Alternativ mit Formel: M(${FR("a₁ + b₁",2)} | ${FR("a₂ + b₂",2)} | ${FR("a₃ + b₃",2)})</b>`},
+      {show:["OM","M"],hide:["sought"],h:"Ergebnis",t:`<b>Mit Vektoren: ${VV("OM",C.goal)} = ${VV("OA",C.sv)} + ${FR(1,2)} · ${VV("AB",C.help)}</b><br><b>Alternativ mit Formel: M(${FR("a₁ + b₁",2)} | ${FR("a₂ + b₂",2)} | ${FR("a₃ + b₃",2)})</b>`},
       {show:["OA","AB"],h:"Warum gilt das?",t:`Zum Punkt A kommt man mit ${VV("OA")}. Von A nach B führt ${VV("AB")}.`},
-      {show:["hAB"],h:"Warum gilt das?",t:`M liegt genau in der Mitte: Von A aus geht man nur den <b>halben</b> Verbindungsvektor ½ · ${VV("AB")}. Also ${VV("OM")} = ${VV("OA")} + ½ · ${VV("AB")}.`}
+      {show:["hAB"],h:"Warum gilt das?",t:`M liegt genau in der Mitte: Von A aus geht man nur den <b>halben</b> Verbindungsvektor ${FR(1,2)} · ${VV("AB")}. Also ${VV("OM")} = ${VV("OA")} + ${FR(1,2)} · ${VV("AB")}.`}
     ],
     ex:{task:`Bestimme den Mittelpunkt M der Strecke AB mit ${PT("A",2,-3,5)} und ${PT("B",6,1,-1)}.`,
       steps:[
-        [`${VV("AB")} berechnen`,`${VV("AB")} = ${cv("6 − 2","1 − (−3)","−1 − 5")} = ${cv(4,4,-6)}`],
-        [`${VV("OM")} = ${VV("OA")} + ½ · ${VV("AB")}`,`${VV("OM")} = ${cv(2,-3,5)} + ½ · ${cv(4,4,-6)} = ${cv(2,-3,5)} + ${cv(2,2,-3)} = ${cv(4,-1,2)}, also <b>${PT("M",4,-1,2)}</b>`],
-        ["Alternativ mit Formel",`M(${FR("2 + 6",2)} | ${FR("−3 + 1",2)} | ${FR("5 + (−1)",2)}) = <b>M(4 | −1 | 2)</b>`]
+        [`${VV("AB")} berechnen`,`${VBP("A",[2,-3,5],"B",[6,1,-1],VV("AB"))}`],
+        [`${VV("OM")} = ${VV("OA")} + ${FR(1,2)} · ${VV("AB")}`,`${VV("OM")} = ${cv(2,-3,5)} + ${FR(1,2)} · ${cv(4,4,-6)} = ${cv(2,-3,5)} + ${cv(2,2,-3)} = ${cv(4,-1,2)}, also <b>${PT("M",4,-1,2)}</b>`],
+        ["Alternativ mit Formel",`${PT("A",2,-3,5)}, ${PT("B",6,1,-1)}<br>M(${FR("2 + 6",2)} | ${FR("−3 + 1",2)} | ${FR("5 + (−1)",2)}) = <b>M(4 | −1 | 2)</b>`]
       ],
       probe:`Probe: ${VV("AM")} = ${cv(2,2,-3)} und ${VV("MB")} = ${cv(2,2,-3)} sind gleich ✓`,
       v3d:{rows:["A(2|-3|5)","B(6|1|-1)","AB"],sel:["A","B"],task:"both"}}
@@ -552,17 +559,17 @@ const P=o=>PROCS.push(o);
       pt("B",B,C.black,L("B",10,18))
     ],
     steps:[
-      {show:["O","A","B"],t:`Gegeben sind zwei Punkte A und B. Stelle eine Gleichung der Geraden g durch A und B auf.<br><b>Was ist gesucht?</b>`},
+      {show:["O","A","B"],t:`Gegeben sind zwei Punkte A und B. Bestimme eine Gleichung der Geraden g durch A und B.<br><b>Was ist gesucht?</b>`},
       {show:["sought"],t:`Gesucht ist eine Gleichung der Geraden g, die durch A und B geht.`},
-      {show:["OA"],t:`<b>Stützvektor:</b> der Ortsvektor ${VV("OA",C.sv)} – er führt vom Ursprung auf die Gerade.`},
+      {show:["OA"],t:`<b>Stützvektor</b>, z. B. der Ortsvektor ${VV("OA",C.sv)} – er führt vom Ursprung auf die Gerade.`},
       {show:["AB"],t:`<b>Richtungsvektor:</b> der Verbindungsvektor ${VV("AB",C.dir)} – er gibt die Richtung der Geraden an.`},
       {show:["Xt"],t:`Für jede Zahl t erhält man einen Punkt X<sub>t</sub> der Geraden: t = 0 ergibt A, t = 1 ergibt B, t = 2 einen Punkt hinter B, negative t Punkte vor A.`},
       {show:["g"],hide:["sought","Xt"],h:"Ergebnis",t:`<b>g: ${VV("x")} = ${VV("OA",C.sv)} + t · ${VV("AB",C.dir)}</b> &nbsp;(t ∈ ℝ)`}
     ],
-    ex:{task:`Gib eine Gleichung der Geraden g durch ${PT("A",1,2,-1)} und ${PT("B",3,-1,1)} an. Prüfe, ob ${PT("C",5,-4,3)} auf g liegt.`,
+    ex:{task:`Gib eine Gleichung der Geraden g durch ${PT("A",1,2,-1)} und ${PT("B",3,-1,1)} an. Untersuche, ob ${PT("C",5,-4,3)} auf g liegt.`,
       steps:[
-        ["Stützvektor",`${VV("OA")} = ${cv(1,2,-1)}`],
-        ["Richtungsvektor",`${VV("AB")} = ${cv("3 − 1","−1 − 2","1 − (−1)")} = ${cv(2,-3,2)}`],
+        ["Stützvektor",`z. B. ${VV("OA")} = ${cv(1,2,-1)}`],
+        ["Richtungsvektor",`${VBP("A",[1,2,-1],"B",[3,-1,1],VV("AB"))}`],
         ["Geradengleichung notieren",`g: ${VV("x")} = ${cv(1,2,-1)} + t · ${cv(2,-3,2)}`],
         ["Punktprobe mit C",`${cv(5,-4,3)} = ${cv(1,2,-1)} + t · ${cv(2,-3,2)}<br>${LG([["I","5","=","1 + 2t","⇒ t = 2"],["II","−4","=","2 − 3t","⇒ t = 2"],["III","3","=","−1 + 2t","⇒ t = 2"]])}<br>Immer dasselbe t, also liegt C auf g.`]
       ],
@@ -577,7 +584,7 @@ const P=o=>PROCS.push(o);
   const fam={fam:"ez",famTitle:"Ebene in Koordinatenform zeichnen",famShort:"Spurpunkte und Spurgeraden",varKind:"Fall"};
   const base={group:"Grundlagen",view:{az:-34,el:16},...fam};
   /* Fall 1: alle drei Variablen */
-  P({...base,id:"ez1",given:`E: 2${x1} + 3${x2} + 4${x3} = 12`,var:`${x1}, ${x2}, ${x3}`,title:"Ebene zeichnen: drei Spurpunkte",goal:"Bild der Ebene E",
+  P({...base,id:"ez1",given:`E: 2${x1} + 3${x2} + 4${x3} = 12`,var:"3 Spurpunkte",title:"Ebene zeichnen: 3 Spurpunkte",goal:"Bild der Ebene E",
     els:[
       axes("ax",[7,6,4.5]),
       solid("sought",[[S1,S2,S3]],C.goal,{op:.25,stroke:C.goal,sought:true,lab:L("E = ?",0,0)}),
@@ -607,7 +614,7 @@ const P=o=>PROCS.push(o);
   });
   /* Fall 2: zwei Variablen */
   const H=4, S1h=M(6,0,H), S2h=M(0,4,H);
-  P({...base,id:"ez2",given:`E: 2${x1} + 3${x2} = 12`,var:"zwei Variablen",title:"Ebene zeichnen: zwei Spurpunkte",goal:"Bild der Ebene E",
+  P({...base,id:"ez2",given:`E: 2${x1} + 3${x2} = 12`,var:"2 Spurpunkte",title:"Ebene zeichnen: 2 Spurpunkte",goal:"Bild der Ebene E",
     els:[
       axes("ax",[7,6,5]),
       solid("sought",[[S1,S2,S2h,S1h]],C.goal,{op:.22,stroke:C.goal,sought:true,lab:L("E = ?",0,0)}),
@@ -638,7 +645,7 @@ const P=o=>PROCS.push(o);
   });
   /* Fall 3: eine Variable */
   const R1=M(6,0,0),R2=M(6,5,0),R3=M(6,5,4),R4=M(6,0,4);
-  P({...base,id:"ez3",given:`E: 2${x1} = 12`,var:"eine Variable",title:"Ebene zeichnen: ein Spurpunkt",goal:"Bild der Ebene E",
+  P({...base,id:"ez3",given:`E: 2${x1} = 12`,var:"1 Spurpunkt",title:"Ebene zeichnen: 1 Spurpunkt",goal:"Bild der Ebene E",
     els:[
       axes("ax",[7,6,5]),
       solid("sought",[[R1,R2,R3,R4]],C.goal,{op:.22,stroke:C.goal,sought:true,lab:L("E = ?",0,0)}),
@@ -667,7 +674,7 @@ const P=o=>PROCS.push(o);
   });
   /* Fall 4: rechte Seite 0 */
   const B=M(2,-1,0), Cc=M(4,0,-1);
-  P({...base,id:"ez4",given:`E: ${x1} + 2${x2} + 4${x3} = 0`,var:"rechte Seite = 0",title:"Ebene zeichnen: rechte Seite 0",goal:"Bild der Ebene E",view:{az:-40,el:18},
+  P({...base,id:"ez4",given:`E: ${x1} + 2${x2} + 4${x3} = 0`,var:"durch den Ursprung",title:"Ebene zeichnen: durch den Ursprung",goal:"Bild der Ebene E",view:{az:-40,el:18},
     els:[
       axes("ax",[5,2,2],[1,2,2]),
       solid("sought",[[O,B,add(B,Cc),Cc]],C.goal,{op:.22,stroke:C.goal,sought:true,lab:L("E = ?",0,0)}),
@@ -729,7 +736,7 @@ const P=o=>PROCS.push(o);
   });
 })();
 
-/* G9 Schnittgerade zweier Ebenen (zwei Wege) */
+/* G9 Schnittgerade zweier Ebenen (drei Wege: x₃ = t, Vektorprodukt, Zwei Punkte; Sammelliste 51/53/54) */
 (()=>{
   const Q=[0,0,0], n1=nrm([1,0.2,0.5]), n2=nrm([-0.6,1,0.4]), ds=nrm(cross(n1,n2)), w1=nrm(cross(n1,ds)), w2=nrm(cross(n2,ds));
   const E1=quad(Q,ds,w1,3.0,2.6), E2=quad(Q,ds,w2,3.0,2.6), O=[3.4,-2.6,-2.2];
@@ -739,15 +746,19 @@ const P=o=>PROCS.push(o);
   const Pp=Q, Qq=add(Q,mul(ds,1.3/ds[2]));
   const fam={fam:"sg",famTitle:"Schnittgerade zweier Ebenen",famShort:"Beide Ebenen in Koordinatenform",varKind:"Weg"};
   const common=[
-    pln("E1",E1,C.plane,C.pfill,{fop:.5,lab:L("E_1",0,0,{at:E1[1],c:C.plane})}),
-    pln("E2",E2,C.plane2,C.pfill2,{fop:.5,lab:L("E_2",0,0,{at:E2[2],c:C.plane2})}),
+    pln("E1",E1,C.plane,C.pfill,{fop:.5,lab:L("E",0,0,{at:E1[1],c:C.plane})}),
+    pln("E2",E2,C.plane2,C.pfill2,{fop:.5,lab:L("F",0,0,{at:E2[2],c:C.plane2})}),
     seg("sought",sA,sB,C.goal,{sought:true,lab:L("s = ?",30,0,{at:"b"})}),
-    seg("s",sA,sB,C.goal,{w:4.5,lab:L("s",16,0,{at:"b"})}),
+    seg("s",sA,sB,C.goal,{lab:L("s",16,0,{at:"b"})}),
     pt("O",O,C.black,L("O",18,6))
   ];
-  const t0=`Gegeben sind zwei Ebenen ${K("E₁",C.plane)} und ${K("E₂",C.plane2)} in Koordinatenform, die sich schneiden. Bestimme eine Gleichung ihrer Schnittgeraden s.<br><b>Was ist gesucht?</b>`;
-  const t1=`Gesucht ist die <b>Schnittgerade s</b>: Sie enthält alle Punkte, die in beiden Ebenen liegen.`;
-  P({id:"sg1",given:`${K("E₁",C.plane)}, ${K("E₂",C.plane2)} in Koordinatenform`,group:"Grundlagen",title:"Schnittgerade: eine Variable gleich t setzen",goal:"Gleichung von s",var:"Variable gleich t",...fam,
+  const t0=`Gegeben sind zwei Ebenen ${K("E",C.plane)} und ${K("F",C.plane2)} in Koordinatenform, die sich schneiden. Bestimme eine Gleichung ihrer Schnittgeraden s.<br><b>Was ist gesucht?</b>`;
+  const t1=`Gesucht ist die <b>Schnittgerade s</b> (blass gestrichelt, noch nicht berechnet): Sie enthält alle Punkte, die in beiden Ebenen liegen.`;
+  const GV=`${K("E",C.plane)}, ${K("F",C.plane2)} in Koordinatenform`;
+  const exT=`Bestimme eine Gleichung der Schnittgeraden s der Ebenen E: ${x1} + ${x2} + 2${x3} = 8 und F: 3${x1} + ${x2} + ${x3} = 9.`;
+  const EF=LG([["E",`${x1}`,"+",`${x2}`,"+",`2${x3}`,"=","8"],["F",`3${x1}`,"+",`${x2}`,"+",`${x3}`,"=","9"]]);
+  const v3=["E: x1 + x2 + 2x3 = 8","F: 3x1 + x2 + x3 = 9"];
+  P({id:"sg1",given:GV,group:"Grundlagen",title:"Schnittgerade: x₃ = t",goal:"Gleichung von s",var:`${x3} = t`,...fam,
     view:{az:20,el:28},
     els:[...common,
       pln("lay",layer,C.help,C.hfill,{fop:.55,live:1,lab:L("Ebene x_3 = t",-30,-14)}),
@@ -762,40 +773,16 @@ const P=o=>PROCS.push(o);
       {t:`Das LGS nach ${x1} und ${x2} auflösen (beide hängen von t ab). Man erhält S<sub>t</sub>(${x1}(t) | ${x2}(t) | t) – für jedes t ein Punkt, der in beiden Ebenen liegt.`},
       {show:["s","svs","dirs"],hide:["sought","lay","St"],h:"Ergebnis",t:`Die Koordinaten von S<sub>t</sub> nach „ohne t“ und „mit t“ sortieren: Das ergibt Stützvektor und Richtungsvektor der Schnittgeraden<br><b>s: ${VV("x")} = ${VV("p",C.sv)} + t · ${VV("v",C.dir)}</b>`}
     ],
-    ex:{task:`Bestimme die Schnittgerade s der Ebenen E₁: ${x1} + ${x2} + ${x3} = 4 und E₂: ${x1} − ${x2} + 3${x3} = 2.`,
+    ex:{task:exT,
       steps:[
-        [`${x3} = t setzen`,`${LG([["E₁",`${x1}`,"+",`${x2}`,"+",`${x3}`,"=","4"],["E₂",`${x1}`,"−",`${x2}`,"+",`3${x3}`,"=","2"]])}<br>Mit ${x3} = t:<br>${LG([["I",`${x1}`,"+",`${x2}`,"=","4 − t"],["II",`${x1}`,"−",`${x2}`,"=","2 − 3t"]])}`],
-        ["LGS lösen",`${LG([["I + II",`2${x1}`,"=","6 − 4t",`⇒ ${x1} = 3 − 2t`],["In I",`${x2}`,"=","4 − t − (3 − 2t)",`⇒ ${x2} = 1 + t`]])}`],
-        ["Geradengleichung notieren",`${PF("s",[["3","−","2"],["1","+","1"],["0","+","1"]],[3,1,0],[-2,1,1])}<br><span class="svb">hellblau:</span> Stützvektor, <span class="dvc">rot:</span> Richtungsvektor`]
+        [`${x3} = t setzen`,`${EF}<br>Mit ${x3} = t:<br>${LG([["I",`${x1}`,"+",`${x2}`,"=","8 − 2t"],["II",`3${x1}`,"+",`${x2}`,"=","9 − t"]])}`],
+        ["LGS lösen",`${ZIEL}${LG([["I",`${x1}`,"+",`${x2}`,"=","8 − 2t"],["II′",`2${x1}`,"","","=","1 + t",opx("(−1) · I + II")]])}<br>II′: ${x1} = ${FR(1,2)} + ${FR(1,2)}t<br>In I: ${x2} = 8 − 2t − (${FR(1,2)} + ${FR(1,2)}t) ⇒ ${x2} = ${FR(15,2)} − ${FR(5,2)}t`],
+        ["Geradengleichung notieren",`${LG([[x1,"=",`${FR(1,2)} + ${FR(1,2)}t`,"=",SVB(FR(1,2)),"+","t · "+DVC(FR(1,2))],[x2,"=",`${FR(15,2)} − ${FR(5,2)}t`,"=",SVB(FR(15,2)),"+","t · "+DVC("(−"+FR(5,2)+")")],[x3,"=","t","=",SVB("0"),"+","t · "+DVC("1")]],"pf")}<br><b>s: ${VV("x")} = </b>${SVB(cv(FR(1,2),FR(15,2),0))} + t · ${DVC(cv(FR(1,2),"−"+FR(5,2),1))}<br>Richtungsvektor mit 2 multiplizieren (ohne Brüche):<br><b>s: ${VV("x")} = ${cv(FR(1,2),FR(15,2),0)} + t · ${cv(1,-5,2)}</b>`]
       ],
-      probe:`Probe mit t = 1, also (1 | 2 | 1): E₁: 1 + 2 + 1 = 4 ✓; E₂: 1 − 2 + 3 = 2 ✓`,
-      v3d:{rows:["E: x1 + x2 + x3 = 4","F: x1 - x2 + 3x3 = 2"],sel:["E","F"],task:"lage"}}
+      probe:`Probe mit t = 1, also (1 | 5 | 1): E: 1 + 5 + 2 · 1 = 8 ✓; F: 3 · 1 + 5 + 1 = 9 ✓`,
+      v3d:{rows:v3,sel:["E","F"],task:"lage"}}
   });
-  P({id:"sg2",given:`${K("E₁",C.plane)}, ${K("E₂",C.plane2)} in Koordinatenform`,group:"Grundlagen",title:"Schnittgerade: zwei gemeinsame Punkte (Methode Elias)",goal:"Gleichung von s",var:"Zwei Punkte (Methode Elias)",...fam,
-    view:{az:20,el:28},
-    els:[...common,
-      pt("P",Pp,C.help,L("P",-16,10)),
-      pt("Q",Qq,C.help,L("Q",-16,-8)),
-      arr("OP",O,Pp,C.sv,{w:2.4,lab:L("OP",0,18,{vec:1,at:"m"})}),
-      arr("PQ",Pp,Qq,C.dir,{w:6,lab:L("PQ",22,0,{vec:1,at:"m"})})
-    ],
-    steps:[
-      {show:["E1","E2","O"],t:t0},
-      {show:["sought"],t:t1},
-      {show:["P"],t:`Einen ersten gemeinsamen Punkt suchen: z. B. ${x3} = 0 setzen. Dann bleibt ein LGS mit zwei Gleichungen und zwei Unbekannten – lösen ergibt <b>P</b>.`},
-      {show:["Q"],t:`Einen zweiten gemeinsamen Punkt suchen: z. B. ${x3} = 1 setzen und wieder lösen. Das ergibt <b>Q</b>.`},
-      {show:["s","OP","PQ"],hide:["sought"],h:"Ergebnis",t:`Die Schnittgerade geht durch P und Q (wie bei „Gerade durch zwei Punkte“):<br><b>s: ${VV("x")} = ${VV("OP")} + t · ${VV("PQ",C.dir)}</b>`}
-    ],
-    ex:{task:`Bestimme die Schnittgerade s der Ebenen E₁: ${x1} + ${x2} + ${x3} = 4 und E₂: ${x1} − ${x2} + 3${x3} = 2.`,
-      steps:[
-        [`Punkt P (${x3} = 0)`,`${LG([["I",`${x1}`,"+",`${x2}`,"=","4"],["II",`${x1}`,"−",`${x2}`,"=","2"],["~","I + II",`2${x1}`,"","","=","6",`⇒ ${x1} = 3, ${x2} = 1`]])}<br>also <b>P(3 | 1 | 0)</b>`],
-        [`Punkt Q (${x3} = 1)`,`${LG([["I",`${x1}`,"+",`${x2}`,"=","3"],["II",`${x1}`,"−",`${x2}`,"=","−1"],["~","I + II",`2${x1}`,"","","=","2",`⇒ ${x1} = 1, ${x2} = 2`]])}<br>also <b>Q(1 | 2 | 1)</b>`],
-        ["Gerade durch P und Q",`${VV("PQ")} = ${cv(1,2,1)} − ${cv(3,1,0)} = ${cv(-2,1,1)}<br><b>s: ${VV("x")} = ${cv(3,1,0)} + t · ${cv(-2,1,1)}</b>`]
-      ],
-      probe:`Probe: Q in beide Ebenen einsetzen: 1 + 2 + 1 = 4 ✓; 1 − 2 + 3 = 2 ✓. Die anderen Wege liefern dieselbe Gerade (eventuell mit anderem Stützpunkt oder einem Vielfachen als Richtungsvektor).`,
-      v3d:{rows:["E: x1 + x2 + x3 = 4","F: x1 - x2 + 3x3 = 2"],sel:["E","F"],task:"lage"}}
-  });
-  P({id:"sgv",given:`${K("E₁",C.plane)}, ${K("E₂",C.plane2)} in Koordinatenform`,group:"Grundlagen",title:"Schnittgerade: Vektorprodukt",goal:"Gleichung von s",var:"Vektorprodukt",...fam,
+  P({id:"sgv",given:GV,group:"Grundlagen",title:"Schnittgerade: Vektorprodukt",goal:"Gleichung von s",var:"Vektorprodukt",...fam,
     view:{az:20,el:28},
     els:[...common,
       arr("n1",Pp,add(Pp,mul(n1,1.3)),C.n,{w:5,halo:1,lab:L("n_1",16,0,{vec:1,at:"b"})}),
@@ -807,19 +794,43 @@ const P=o=>PROCS.push(o);
     steps:[
       {show:["E1","E2","O"],t:t0},
       {show:["sought"],t:t1},
-      {show:["n1","n2"],t:`Die Schnittgerade liegt in beiden Ebenen. Ihr Richtungsvektor steht deshalb <b>senkrecht auf beiden Normalenvektoren</b> ${VV("n",C.n)}<sub>1</sub> und ${VV("n",C.n)}<sub>2</sub>.`},
-      {show:["vs"],t:`Darum ist der Richtungsvektor das <b>Vektorprodukt</b>: ${VV("v",C.dir)} = ${VV("n",C.n)}<sub>1</sub> × ${VV("n",C.n)}<sub>2</sub> (siehe „Vektorprodukt berechnen“ in Grundlagen).`},
-      {show:["P"],t:`Einen gemeinsamen Punkt P suchen: z. B. ${x3} = 0 setzen und das LGS mit zwei Gleichungen und zwei Unbekannten lösen.`},
-      {show:["s","OP"],hide:["sought","n1","n2"],h:"Ergebnis",t:`<b>s: ${VV("x")} = ${VV("OP")} + t · ${VV("v",C.dir)}</b>`}
+      {show:["n1","n2"],t:`s liegt in beiden Ebenen. Ihr Richtungsvektor steht deshalb <b>senkrecht auf beiden Normalenvektoren</b> ${VV("n",C.n)}<sub>1</sub> (von E) und ${VV("n",C.dirB)}<sub>2</sub> (von F).`},
+      {show:["vs"],t:`Richtungsvektor von s: ${VV("v",C.dir)} = ${VV("n",C.n)}<sub>1</sub> × ${VV("n",C.dirB)}<sub>2</sub> (steht auf beiden Normalenvektoren senkrecht).`},
+      {show:["P"],t:`Einen gemeinsamen Punkt P suchen: eine Koordinate wählen, z. B. ${x2} = 0, und das LGS mit zwei Gleichungen und zwei Unbekannten lösen.`},
+      {show:["s","OP"],hide:["sought","n1","n2"],h:"Ergebnis",t:`Stützvektor, z. B. ${VV("OP",C.sv)}:<br><b>s: ${VV("x")} = ${VV("OP",C.sv)} + t · ${VV("v",C.dir)}</b>`}
     ],
-    ex:{task:`Bestimme die Schnittgerade s der Ebenen E₁: ${x1} + ${x2} + ${x3} = 4 und E₂: ${x1} − ${x2} + 3${x3} = 2.`,
+    ex:{task:exT,
       steps:[
-        ["1. Richtungsvektor",`${VV("v")} = ${VV("n")}<sub>1</sub> × ${VV("n")}<sub>2</sub> = ${cv(1,1,1)} × ${cv(1,-1,3)} = ${cv("1 · 3 − 1 · (−1)","1 · 1 − 1 · 3","1 · (−1) − 1 · 1")} = ${cv(4,-2,-2)}`],
-        [`2. Punkt P (${x3} = 0)`,`${LG([["I",`${x1}`,"+",`${x2}`,"=","4"],["II",`${x1}`,"−",`${x2}`,"=","2"],["~","I + II",`2${x1}`,"","","=","6",`⇒ ${x1} = 3, ${x2} = 1`]])}<br>also <b>P(3 | 1 | 0)</b>`],
-        ["3. Geradengleichung",`<b>s: ${VV("x")} = ${cv(3,1,0)} + t · ${cv(4,-2,-2)}</b>`]
+        ["1. Richtungsvektor",`${VV("n")}<sub>1</sub> = ${cv(1,1,2)}, ${VV("n",C.dirB)}<sub>2</sub> = ${cv(3,1,1)}<br>${VV("v")} = ${VV("n")}<sub>1</sub> × ${VV("n",C.dirB)}<sub>2</sub> = ${cv(1,1,2)} × ${cv(3,1,1)} = ${cv("1 · 1 − 2 · 1","2 · 3 − 1 · 1","1 · 1 − 1 · 3")} = ${cv(-1,5,-2)}`],
+        [`2. Punkt P (z. B. ${x2} = 0)`,`${EF}<br>Mit ${x2} = 0:<br>${ZIEL}${LG([["I",`${x1}`,"+",`2${x3}`,"=","8"],["II",`3${x1}`,"+",`${x3}`,"=","9"],["II′","","",`−5${x3}`,"=","−15",opx("(−3) · I + II")]])}<br>II′: ${x3} = 3; in I: ${x1} + 2 · 3 = 8 ⇒ ${x1} = 2<br>also <b>${PT("P",2,0,3)}</b>`],
+        ["3. Geradengleichung",`Stützvektor, z. B. ${VV("OP")} = ${cv(2,0,3)}<br><b>s: ${VV("x")} = ${cv(2,0,3)} + t · ${cv(-1,5,-2)}</b>`]
       ],
-      probe:`Probe: ${VV("v")} steht senkrecht auf beiden Normalenvektoren: ${cv(4,-2,-2)} · ${cv(1,1,1)} = 4 − 2 − 2 = 0 ✓; ${cv(4,-2,-2)} · ${cv(1,-1,3)} = 4 + 2 − 6 = 0 ✓`,
-      v3d:{rows:["E: x1 + x2 + x3 = 4","F: x1 - x2 + 3x3 = 2"],sel:["E","F"],task:"lage"}}
+      probe:`Probe: ${VV("v")} steht senkrecht auf beiden Normalenvektoren: ${cv(-1,5,-2)} · ${cv(1,1,2)} = −1 + 5 − 4 = 0 ✓; ${cv(-1,5,-2)} · ${cv(3,1,1)} = −3 + 5 − 2 = 0 ✓`,
+      v3d:{rows:v3,sel:["E","F"],task:"lage"}}
+  });
+  P({id:"sg2",given:GV,group:"Grundlagen",title:"Schnittgerade: Zwei Punkte",goal:"Gleichung von s",var:"Zwei Punkte",...fam,
+    view:{az:20,el:28},
+    els:[...common,
+      pt("P",Pp,C.help,L("P",-16,10)),
+      pt("Q",Qq,C.help,L("Q",-16,-8)),
+      arr("OP",O,Pp,C.sv,{w:2.4,lab:L("OP",0,18,{vec:1,at:"m"})}),
+      arr("PQ",Pp,Qq,C.dir,{w:6,lab:L("PQ",22,0,{vec:1,at:"m"})})
+    ],
+    steps:[
+      {show:["E1","E2","O"],t:t0},
+      {show:["sought"],t:t1},
+      {show:["P"],t:`Ersten gemeinsamen Punkt P suchen: eine Koordinate wählen, z. B. ${x2} = 0 setzen. Es bleibt ein LGS mit zwei Gleichungen und zwei Unbekannten.`},
+      {show:["Q"],t:`Zweiten gemeinsamen Punkt Q suchen: dieselbe Koordinate anders wählen, z. B. ${x2} = 5.`},
+      {show:["s","OP","PQ"],hide:["sought"],h:"Ergebnis",t:`Die Schnittgerade geht durch P und Q (wie bei „Gerade durch zwei Punkte“):<br><b>s: ${VV("x")} = ${VV("OP")} + t · ${VV("PQ",C.dir)}</b>`}
+    ],
+    ex:{task:exT,
+      steps:[
+        [`Punkt P (z. B. ${x2} = 0)`,`${EF}<br>Mit ${x2} = 0:<br>${ZIEL}${LG([["I",`${x1}`,"+",`2${x3}`,"=","8"],["II",`3${x1}`,"+",`${x3}`,"=","9"],["II′","","",`−5${x3}`,"=","−15",opx("(−3) · I + II")]])}<br>II′: ${x3} = 3; in I: ${x1} + 2 · 3 = 8 ⇒ ${x1} = 2<br>also <b>${PT("P",2,0,3)}</b>`],
+        [`Punkt Q (z. B. ${x2} = 5)`,`${LG([["I",`${x1}`,"+",`2${x3}`,"=","3"],["II",`3${x1}`,"+",`${x3}`,"=","4"],["II′","","",`−5${x3}`,"=","−5",opx("(−3) · I + II")]])}<br>II′: ${x3} = 1; in I: ${x1} + 2 · 1 = 3 ⇒ ${x1} = 1<br>also <b>${PT("Q",1,5,1)}</b>`],
+        ["Gerade durch P und Q",`Stützvektor, z. B. ${VV("OP")} = ${cv(2,0,3)}<br>${VV("PQ")} = ${VB([2,0,3],[1,5,1])}<br><b>s: ${VV("x")} = ${cv(2,0,3)} + t · ${cv(-1,5,-2)}</b>`]
+      ],
+      probe:`Probe: Q in beide Ebenen einsetzen: E: 1 + 5 + 2 · 1 = 8 ✓; F: 3 · 1 + 5 + 1 = 9 ✓`,
+      v3d:{rows:v3,sel:["E","F"],task:"lage"}}
   });
 })();
 
@@ -867,7 +878,7 @@ const P=o=>PROCS.push(o);
         ["2. Normalenvektor ablesen",`${VV("n",C.n)} = ${cv(2,-1,2)}`],
         ["3. Lotgerade durch R",`l: ${VV("x")} = ${cv(5,-1,6)} + t · ${cv(2,-1,2)}`],
         ["4. Lotfußpunkt L (Schnitt Gerade – Ebene)",`Aus l ablesen: ${x1} = 5 + 2t, ${x2} = −1 − t, ${x3} = 6 + 2t. In E einsetzen:${EQ(`E: 2${x1} − ${x2} + 2${x3} = 5`)}2 · (5 + 2t) − (−1 − t) + 2 · (6 + 2t) = 5<br>23 + 9t = 5 ⇒ <b>t = −2</b><br>${VV("OL",C.help)} = ${cv(5,-1,6)} + (−2) · ${cv(2,-1,2)} = ${cv(1,1,2)}, also <b>${PT("L",1,1,2)}</b>`],
-        ["5. Abstand",`${VV("RL")} = ${cv(1,1,2)} − ${cv(5,-1,6)} = ${cv(-4,2,-4)}, |${VV("RL")}| = ${ABS(cv(-4,2,-4))} = √((−4)² + 2² + (−4)²) = √36 = <b>6</b><br>Der Abstand beträgt 6 LE.`]
+        ["5. Abstand",`${VV("RL")} = ${VB([5,-1,6],[1,1,2])}, |${VV("RL")}| = ${ABS(cv(-4,2,-4))} = √((−4)² + 2² + (−4)²) = √36 = <b>6</b><br>Der Abstand beträgt 6 LE.`]
       ],
       probe:`Probe: L liegt in E: 2 · 1 − 1 + 2 · 2 = 5 ✓ (Der Weg mit der HNF ergibt ebenfalls 6.)`,v3d}
   });
@@ -939,7 +950,7 @@ const P=o=>PROCS.push(o);
         ["1. Formel",`d(R; g) = |${VV("LR")}|, dabei ist L der Lotfußpunkt von R auf g (${VV("LR")} ⊥ ${VV("u",C.n)}).`],
         ["2. Hilfsebene H",`Stützpunkt R, Normalenvektor ist der Richtungsvektor von g:<br>${NW(`${VV("n",C.n)} = ${VV("u",C.n)} = ${cv(1,2,-2)}`)}<br>${hNF("H",[1,2,-2],[6,4,4])}`],
         ["3. Lotfußpunkt L (Schnitt g mit H)",`Aus g ablesen: ${NW(`${x1} = 1 + t`)}, ${NW(`${x2} = 2t`)}, ${NW(`${x3} = 2 − 2t`)}. In H einsetzen:${EQ(`H: ${x1} + 2${x2} − 2${x3} = 6`)}(1 + t) + 2 · (2t) − 2 · (2 − 2t) = 6<br>9t − 3 = 6 ⇒ <b>t = 1</b><br>${VV("OL",C.help)} = ${cv(1,0,2)} + 1 · ${cv(1,2,-2)} = ${cv(2,2,0)}, also <b>${PT("L",2,2,0)}</b>`],
-        ["4. Abstand",`${VV("LR")} = ${cv(6,4,4)} − ${cv(2,2,0)} = ${cv(4,2,4)}, |${VV("LR")}| = ${ABS(cv(4,2,4))} = √(4² + 2² + 4²) = √36 = <b>6</b><br>Der Abstand beträgt 6 LE.`],
+        ["4. Abstand",`${VV("LR")} = ${VB([2,2,0],[6,4,4])}, |${VV("LR")}| = ${ABS(cv(4,2,4))} = √(4² + 2² + 4²) = √36 = <b>6</b><br>Der Abstand beträgt 6 LE.`],
         ["Zweiter Weg: Skalarprodukt",`L liegt auf g: L(1 + t | 2t | 2 − 2t). ${VV("RL")} = ${cv("−5 + t","−4 + 2t","−2 − 2t")}<br>${VV("RL")} steht senkrecht auf ${VV("u",C.n)}: ${VV("RL")} · ${VV("u",C.n)} = 1 · (−5 + t) + 2 · (−4 + 2t) + (−2) · (−2 − 2t) = −9 + 9t = 0 ⇒ t = 1<br>Also wieder ${PT("L",2,2,0)} und d = 6.`]
       ],
       probe:`Probe: ${VV("LR")} steht senkrecht auf g: ${cv(4,2,4)} · ${cv(1,2,-2)} = 4 + 4 − 8 = 0 ✓`,
@@ -960,7 +971,7 @@ const P=o=>PROCS.push(o);
     rt("rtSH",Ht,[0,0,1],mul(hd,-1),C.goal),
     pt("O",O,C.black,L("O",20,4))
   ];
-  const t0=`Gegeben sind zwei <b>windschiefe</b> Geraden ${g} und ${h}: Sie schneiden sich nicht und sind auch nicht parallel. Berechne den Abstand der beiden Geraden.<br><b>Was ist gesucht?</b>`;
+  const t0=`Gegeben sind zwei <b>windschiefe</b> Geraden ${g} und ${h}: Sie haben verschiedene Richtungen und keinen gemeinsamen Punkt. Berechne den Abstand der beiden Geraden.<br><b>Was ist gesucht?</b>`;
   const t1=`Gesucht ist der <b>Abstand d(g; h)</b>: die kürzeste Verbindungsstrecke zwischen den beiden Geraden. Sie steht <b>senkrecht auf beiden</b> Geraden.`;
   const exTask=`Die Geraden g: ${VV("x")} = ${cv(3,-3,3)} + s · ${cv(1,2,0)} und h: ${VV("x")} = ${cv(-2,1,1)} + t · ${cv(1,0,-1)} sind windschief. Berechne ihren Abstand.`;
   const v3d={rows:["g: x = (3|-3|3) + s*(1|2|0)","h: x = (-2|1|1) + t*(1|0|-1)"],sel:["g","h"],task:"dist"};
@@ -995,10 +1006,10 @@ const P=o=>PROCS.push(o);
     ex:{task:exTask,
       steps:[
         ["1. Formel",`d(g; h) = |${GH}| mit ${GH} ⊥ ${VV("u",C.dir)} und ${GH} ⊥ ${VV("v",C.dirB)}`],
-        ["2. Allgemeine Punkte",`G<sub>s</sub>(3 + s | −3 + 2s | 3), H<sub>t</sub>(−2 + t | 1 | 1 − t)<br>${GH} = ${cv("−2 + t","1","1 − t")} − ${cv("3 + s","−3 + 2s","3")} = ${cv("t − s − 5","4 − 2s","−t − 2")}`],
+        ["2. Allgemeine Punkte",`G<sub>s</sub>(3 + s | −3 + 2s | 3), H<sub>t</sub>(−2 + t | 1 | 1 − t)<br>${GH} = ${cv("−2 + t − (3 + s)","1 − (−3 + 2s)","1 − t − 3")} = ${cv("t − s − 5","4 − 2s","−t − 2")}`],
         ["3. Senkrecht zu beiden Geraden",`${GH} · ${cv(1,2,0)} = 0: (t − s − 5) + 2 · (4 − 2s) = 0<br>${GH} · ${cv(1,0,-1)} = 0: (t − s − 5) − (−t − 2) = 0<br>${LG([["I","t","−","5s","=","−3"],["II","2t","−","s","=","3"]])}`],
-        ["4. LGS lösen",`${LG([["I","t","−","5s","=","−3"],["II","2t","−","s","=","3"],["~","(−2) · I + II","","","9s","=","9","⇒ <b>s = 1</b>"],["~","In I","t","","","=","−3 + 5","⇒ <b>t = 2</b>"]])}<br>G(4 | −1 | 3), H(0 | 1 | −1)`],
-        ["5. Abstand",`${VV("GH")} = ${cv(0,1,-1)} − ${cv(4,-1,3)} = ${cv(-4,2,-4)}<br>|${VV("GH")}| = ${ABS(cv(-4,2,-4))} = √((−4)² + 2² + (−4)²) = √36 = <b>6</b><br>Der Abstand beträgt 6 LE.`]
+        ["4. LGS lösen",`${ZIEL}${LG([["I","t","−","5s","=","−3"],["II","2t","−","s","=","3"],["~","(−2) · I + II","","","9s","=","9","⇒ <b>s = 1</b>"],["~","In I","t","","","=","−3 + 5","⇒ <b>t = 2</b>"]])}<br>G(4 | −1 | 3), H(0 | 1 | −1)`],
+        ["5. Abstand",`${VV("GH")} = ${VB([4,-1,3],[0,1,-1])}<br>|${VV("GH")}| = ${ABS(cv(-4,2,-4))} = √((−4)² + 2² + (−4)²) = √36 = <b>6</b><br>Der Abstand beträgt 6 LE.`]
       ],
       probe:`Probe: ${cv(-4,2,-4)} · ${cv(1,2,0)} = −4 + 4 + 0 = 0 ✓ und ${cv(-4,2,-4)} · ${cv(1,0,-1)} = −4 + 0 + 4 = 0 ✓`,v3d}
   });
@@ -1027,16 +1038,16 @@ const P=o=>PROCS.push(o);
     steps:[
       {show:["h","g","O","svg","svh","P","Hp"],t:t0},
       {show:["sought","rtSG","rtSH"],t:t1},
-      {show:["E"],t:`Es gibt immer eine Ebene ${E}, die ${h} enthält und zu der ${g} <b>parallel</b> ist. Diese Hilfsebene ist der Schlüssel.`},
+      {show:["E"],t:`Es gibt immer eine Ebene ${E}, die ${h} enthält und zu der ${g} <b>echt parallel</b> ist. Diese Hilfsebene ist der Schlüssel.`},
       {show:["u","v"],t:`Die Richtungsvektoren ablesen: ${u} gehört zu ${g}, ${v} gehört zu ${h}.`},
       {show:["u2"],vars:{m:1},t:`So stellt man ${E} auf: Stützpunkt von ${h}, Spannvektoren ${v} und ${u}. Weil ${u} in ${E} liegt, ist ${E} parallel zu ${g}.`},
       {show:["n","rtu","rtv"],t:`Normalenvektor von ${E}: ${n} = ${u} × ${v} (Vektorprodukt). Er steht senkrecht auf ${u} und auf ${v}.`},
-      {show:["lot","L"],hide:["sought","rtSG","rtSH"],t:`Weil ${g} parallel zu ${E} ist, hat <b>jeder Punkt</b> von ${g} denselben Abstand zu ${E}. Man nimmt z. B. den Stützpunkt ${Pt} von ${g}.`},
+      {show:["lot","L"],hide:["sought","rtSG","rtSH"],t:`Weil ${g} echt parallel zu ${E} ist, hat <b>jeder Punkt</b> von ${g} denselben Abstand zu ${E}. Man nimmt z. B. den Stützpunkt ${Pt} von ${g}.`},
       {show:["PL","rtL"],h:"Ergebnis",t:`Der gesuchte Abstand ist der Abstand eines Punktes von ${g} – hier ${Pt} – zur Ebene ${E}:<br><b>d(g; h) = d(P; E)</b><br>Weiter wie bei „Abstand Punkt – Ebene“ (z. B. mit der HNF).`}
     ],
     ex:{task:exTask,
       steps:[
-        ["1. Normalenvektor der Hilfsebene",`${VV("n",C.n)} = ${cv(1,2,0)} × ${cv(1,0,-1)} = ${cv("2 · (−1) − 0 · 0","0 · 1 − 1 · (−1)","1 · 0 − 2 · 1")} = ${cv(-2,1,-2)}, mit (−1) multipliziert: ${VV("n",C.n)} = ${cv(2,-1,2)}<br>|${VV("n",C.n)}| = ${ABS(cv(2,-1,2))} = √(2² + (−1)² + 2²) = √9 = 3`],
+        ["1. Normalenvektor der Hilfsebene",`${VV("n",C.n)} = ${cv(1,2,0)} × ${cv(1,0,-1)} = ${cv("2 · (−1) − 0 · 0","0 · 1 − 1 · (−1)","1 · 0 − 2 · 1")} = ${cv(-2,1,-2)} = (−1) · ${cv(2,-1,2)}, weiter mit ${VV("n",C.n)} = ${cv(2,-1,2)}<br>|${VV("n",C.n)}| = ${ABS(cv(2,-1,2))} = √(2² + (−1)² + 2²) = √9 = 3`],
         ["2. Hilfsebene E durch h",`Normalenform mit dem Stützpunkt Q(−2 | 1 | 1) von h, dann links ${VV("n",C.n)} · (${x1} | ${x2} | ${x3}), rechts ${VV("n",C.n)} mal Stützvektor:<br>${hNF("E",[2,-1,2],[-2,1,1])}`],
         ["3. Formel (HNF)",`d(P; E) = ${FR(`|a₁p₁ + a₂p₂ + a₃p₃ − b|`,"√(a₁² + a₂² + a₃²)")}`],
         ["4. Einsetzen",`P(3 | −3 | 3) ist Stützpunkt von g:<br>d = ${FR("|2 · 3 + (−1) · (−3) + 2 · 3 − (−3)|","√(2² + (−1)² + 2²)")} = ${FR("18","3")} = <b>6</b><br>Der Abstand beträgt 6 LE.`]
@@ -1070,7 +1081,7 @@ const P=o=>PROCS.push(o);
       pt("P2",P2,C.goal,L("P'",-20,8))
     ],
     steps:[
-      {show:["E","P","O"],t:`Gegeben sind eine Ebene ${E} und ein Punkt ${Pt}. Spiegle ${Pt} an ${E}.<br><b>Was ist gesucht?</b>`},
+      {show:["E","P","O"],t:`Gegeben sind eine Ebene ${E} und ein Punkt ${Pt}. Bestimme den Spiegelpunkt P′ von ${Pt} an ${E}.<br><b>Was ist gesucht?</b>`},
       {show:["sought"],t:`Gesucht ist der <b>Spiegelpunkt ${P2t}</b>: Er liegt auf der anderen Seite von ${E}, genauso weit entfernt wie ${Pt}.`},
       {show:["nE","rtE"],t:`<b>Normalenvektor ${n} ablesen.</b> Er steht senkrecht auf ${E}.`},
       {show:["O","sv","g","nP"],t:`<b>Lotgerade ${g} durch ${Pt}</b> aufstellen: Stützvektor ${OP}, Richtungsvektor ${n}.`},
@@ -1078,11 +1089,11 @@ const P=o=>PROCS.push(o);
       {show:["PL"],t:`Der Vektor ${PL} führt von ${Pt} genau bis zur Ebene.`},
       {show:["LP2","P2","OP2"],hide:["sought"],h:"Ergebnis",t:`Vom Ursprung zu ${Pt}, dann den Vektor ${PL} <b>zweimal</b> anhängen – so kommt man auf der anderen Seite gleich weit von ${E} weg:<br><b>${OP2} = ${OP} + 2 · ${PL}</b>`}
     ],
-    ex:{task:`Spiegle den Punkt ${PT("P",5,5,-3)} an der Ebene E: ${x1} + 2${x2} − 2${x3} = 3.`,
+    ex:{task:`Bestimme den Spiegelpunkt P′ des Punktes ${PT("P",5,5,-3)} an der Ebene E: ${x1} + 2${x2} − 2${x3} = 3.`,
       steps:[
         ["1. Lotgerade durch P",`${VV("n")} = ${cv(1,2,-2)}; l: ${VV("x")} = ${cv(5,5,-3)} + t · ${cv(1,2,-2)}`],
         ["2. Lotfußpunkt L",`Aus l ablesen: ${x1} = 5 + t, ${x2} = 5 + 2t, ${x3} = −3 − 2t. In E einsetzen:${EQ(`E: ${x1} + 2${x2} − 2${x3} = 3`)}(5 + t) + 2 · (5 + 2t) − 2 · (−3 − 2t) = 3<br>21 + 9t = 3 ⇒ <b>t = −2</b><br>${VV("OL",C.help)} = ${cv(5,5,-3)} + (−2) · ${cv(1,2,-2)} = ${cv(3,1,1)}, also <b>${PT("L",3,1,1)}</b>`],
-        ["3. Spiegelpunkt",`${VV("PL")} = ${cv(3,1,1)} − ${cv(5,5,-3)} = ${cv(-2,-4,4)}<br>${VV("OP'")} = ${VV("OP")} + 2 · ${VV("PL")} = ${cv(5,5,-3)} + 2 · ${cv(-2,-4,4)} = ${cv(1,-3,5)}, also <b>${PT("P'",1,-3,5)}</b>`]
+        ["3. Spiegelpunkt",`${VV("PL")} = ${VB([5,5,-3],[3,1,1])}<br>${VV("OP'")} = ${VV("OP")} + 2 · ${VV("PL")} = ${cv(5,5,-3)} + 2 · ${cv(-2,-4,4)} = ${cv(1,-3,5)}, also <b>${PT("P'",1,-3,5)}</b>`]
       ],
       probe:`Probe: Der Mittelpunkt von P und P' muss in E liegen: (3 | 1 | 1) einsetzen: 3 + 2 · 1 − 2 · 1 = 3 ✓`,
       v3d:{rows:["E: x1 + 2x2 - 2x3 = 3","P(5|5|-3)"],sel:["P","E"],task:"mirror"}}
@@ -1114,18 +1125,18 @@ const P=o=>PROCS.push(o);
       pt("P2",P2,C.goal,L("P'",-20,6))
     ],
     steps:[
-      {show:["g","O","sv","v","P"],t:`Gegeben sind eine Gerade ${g} (Stützvektor ${VV("p",C.sv)}, Richtungsvektor ${u}) und ein Punkt ${Pt}. Spiegle ${Pt} an ${g}.<br><b>Was ist gesucht?</b>`},
+      {show:["g","O","sv","v","P"],t:`Gegeben sind eine Gerade ${g} (Stützvektor ${VV("p",C.sv)}, Richtungsvektor ${u}) und ein Punkt ${Pt}. Bestimme den Spiegelpunkt P′ von ${Pt} an ${g}.<br><b>Was ist gesucht?</b>`},
       {show:["sought"],t:`Gesucht ist der <b>Spiegelpunkt ${P2t}</b>: Er liegt auf der anderen Seite von ${g}, genauso weit entfernt wie ${Pt}.`},
       {show:["H","vP"],vars:{m:1},vdelay:250,vdur:2000,t:`<b>Hilfsebene ${H} aufstellen:</b> Der Richtungsvektor ${u} von ${g} wird zum <b>Normalenvektor</b> ${VV("n",C.n)} = ${u}: Eine Kopie wandert zu ${Pt}, und ${Pt} liegt in ${H}. So steht ${H} senkrecht auf ${g}.<br>Zuerst die Normalenform aufstellen, dann die Koordinatenform: ${VV("n",C.n)} · ${VV("x")} = ${VV("n",C.n)} · ${OP}. Links Normalenvektor mal ${x1}, ${x2}, ${x3}, rechts Normalenvektor mal Ortsvektor von ${Pt}.`},
       {show:["L"],t:`<b>Lotfußpunkt ${Ll} berechnen</b> (Schnitt Gerade – Ebene): ${g} mit ${H} schneiden.`},
       {show:["PL","rtL"],t:`Der Vektor ${PL} führt von ${Pt} nach ${Ll}. Er steht senkrecht auf ${g}.`},
       {show:["OP","LP2","P2","OP2"],hide:["sought"],h:"Ergebnis",t:`Vom Ursprung zu ${Pt}, dann den Vektor ${PL} <b>zweimal</b> anhängen:<br><b>${OP2} = ${OP} + 2 · ${PL}</b>`}
     ],
-    ex:{task:`Spiegle den Punkt ${PT("P",5,2,2)} an der Geraden g: ${VV("x")} = ${cv(2,1,0)} + t · ${cv(2,-1,2)}.`,
+    ex:{task:`Bestimme den Spiegelpunkt P′ des Punktes ${PT("P",5,2,2)} an der Geraden g: ${VV("x")} = ${cv(2,1,0)} + t · ${cv(2,-1,2)}.`,
       steps:[
         ["1. Hilfsebene H",`Stützpunkt P, Normalenvektor ist der Richtungsvektor von g:<br>${NW(`${VV("n",C.n)} = ${VV("u",C.n)} = ${cv(2,-1,2)}`)}<br>${hNF("H",[2,-1,2],[5,2,2])}`],
         ["2. Lotfußpunkt L",`Aus g ablesen: ${NW(`${x1} = 2 + 2t`)}, ${NW(`${x2} = 1 − t`)}, ${NW(`${x3} = 2t`)}. In H einsetzen:${EQ(`H: 2${x1} − ${x2} + 2${x3} = 12`)}2 · (2 + 2t) − (1 − t) + 2 · (2t) = 12<br>3 + 9t = 12 ⇒ <b>t = 1</b><br>${VV("OL",C.help)} = ${cv(2,1,0)} + 1 · ${cv(2,-1,2)} = ${cv(4,0,2)}, also <b>${PT("L",4,0,2)}</b>`],
-        ["3. Spiegelpunkt",`${VV("PL")} = ${cv(4,0,2)} − ${cv(5,2,2)} = ${cv(-1,-2,0)}<br>${VV("OP'")} = ${VV("OP")} + 2 · ${VV("PL")} = ${cv(5,2,2)} + 2 · ${cv(-1,-2,0)} = ${cv(3,-2,2)}, also <b>${PT("P'",3,-2,2)}</b>`]
+        ["3. Spiegelpunkt",`${VV("PL")} = ${VB([5,2,2],[4,0,2])}<br>${VV("OP'")} = ${VV("OP")} + 2 · ${VV("PL")} = ${cv(5,2,2)} + 2 · ${cv(-1,-2,0)} = ${cv(3,-2,2)}, also <b>${PT("P'",3,-2,2)}</b>`]
       ],
       probe:`Probe: Der Mittelpunkt (4 | 0 | 2) von P und P' muss auf g liegen: t = 1 ergibt (2 + 2 | 1 − 1 | 0 + 2) = (4 | 0 | 2) ✓. Und ${VV("PP'")} = ${cv(-2,-4,0)} steht senkrecht auf ${cv(2,-1,2)}: −4 + 4 + 0 = 0 ✓`,
       v3d:{rows:["g: x = (2|1|0) + t*(2|-1|2)","P(5|2|2)"],sel:["P","g"],task:"mirror"}}
@@ -1160,18 +1171,18 @@ const P=o=>PROCS.push(o);
         pt("R2",R2,C.help,L("R'",22,4))
       ],
       steps:[
-        {show:["E","g","R","O","sv","dirR"],t:`Gegeben sind eine Ebene ${E} und eine Gerade ${g}, die ${E} schneidet. ${Rr} ist der Stützpunkt von ${g}. Spiegle ${g} an ${E}.<br><b>Was ist gesucht?</b>`},
+        {show:["E","g","R","O","sv","dirR"],t:`Gegeben sind eine Ebene ${E} und eine Gerade ${g}, die ${E} schneidet. ${Rr} ist der Stützpunkt von ${g}. Bestimme eine Gleichung der Spiegelgeraden g′ von ${g} an ${E}.<br><b>Was ist gesucht?</b>`},
         {show:["sought"],t:`Gesucht ist die <b>Spiegelgerade ${g2}</b>, also das Spiegelbild von ${g} an der Ebene ${E}. Der gepunktete Teil liegt unterhalb von ${E}.`},
         {show:["D"],t:`<b>Schnittpunkt ${Dd} von ${g} mit ${E} berechnen</b> (Schnitt Gerade – Ebene). ${Dd} liegt in ${E} und bleibt beim Spiegeln, wo er ist. Also liegt ${Dd} auch auf ${g2}.`},
         {show:["lot","rtL","L","R2"],t:`<b>Den Punkt ${Rr} an ${E} spiegeln</b> (wie bei „Punkt an Ebene spiegeln“): Lotgerade durch ${Rr}, Lotfußpunkt ${Ll}, Spiegelpunkt ${R2t}.`},
-        {show:["g2","svD","DR2"],hide:["sought"],h:"Ergebnis",t:`<b>Spiegelgerade ${g2} aufstellen</b> (Gerade durch zwei Punkte): Sie geht durch ${Dd} und ${R2t}.<br>Stützvektor ${OD}, Richtungsvektor ${DR2}.`},
+        {show:["g2","svD","DR2"],hide:["sought"],h:"Ergebnis",t:`<b>Spiegelgerade ${g2} aufstellen</b> (Gerade durch zwei Punkte): Sie geht durch ${Dd} und ${R2t}.<br>Stützvektor, z. B. ${OD}, Richtungsvektor ${DR2}.`},
         {view:{az:0,el:0},h:"Seitenansicht",t:`Blick von der Seite: Die Ebene ${E} erscheint als Linie. ${g} und ${g2} liegen spiegelbildlich zu ${E}.`}
       ],
-      ex:{task:`Spiegle die Gerade g: ${VV("x")} = ${cv(4,2,4)} + t · ${cv(1,0,1)} an der Ebene E: ${x1} + 2${x2} + 2${x3} = 7.`,
+      ex:{task:`Die Gerade g: ${VV("x")} = ${cv(4,2,4)} + t · ${cv(1,0,1)} wird an der Ebene E: ${x1} + 2${x2} + 2${x3} = 7 gespiegelt. Bestimme eine Gleichung der Spiegelgeraden g′.`,
         steps:[
           ["1. Schnittpunkt S (Schnitt Gerade – Ebene)",`Aus g ablesen: ${x1} = 4 + t, ${x2} = 2, ${x3} = 4 + t. In E einsetzen:${EQ(`E: ${x1} + 2${x2} + 2${x3} = 7`)}(4 + t) + 2 · 2 + 2 · (4 + t) = 7<br>16 + 3t = 7 ⇒ <b>t = −3</b><br>${VV("OS",C.help)} = ${cv(4,2,4)} + (−3) · ${cv(1,0,1)} = ${cv(1,2,1)} ⇒ <b>${PT("S",1,2,1)}</b>`],
-          ["2. Stützpunkt R(4 | 2 | 4) spiegeln",`Lotgerade l: ${VV("x")} = ${cv(4,2,4)} + s · ${cv(1,2,2)}<br>Aus l ablesen: ${x1} = 4 + s, ${x2} = 2 + 2s, ${x3} = 4 + 2s. In E einsetzen:${EQ(`E: ${x1} + 2${x2} + 2${x3} = 7`)}(4 + s) + 2 · (2 + 2s) + 2 · (4 + 2s) = 7<br>16 + 9s = 7 ⇒ s = −1<br>${VV("OL",C.help)} = ${cv(4,2,4)} + (−1) · ${cv(1,2,2)} = ${cv(3,0,2)} ⇒ L(3 | 0 | 2)<br>${VV("RL",C.help)} = ${cv(3,0,2)} − ${cv(4,2,4)} = ${cv(-1,-2,-2)}<br>${VV("OR'",C.help)} = ${VV("OR",C.sv)} + 2 · ${VV("RL",C.help)} = ${cv(4,2,4)} + 2 · ${cv(-1,-2,-2)} = ${cv(2,-2,0)} ⇒ <b>R'(2 | −2 | 0)</b>`],
-          ["3. Gerade durch S und R'",`${VV("SR'")} = ${cv(2,-2,0)} − ${cv(1,2,1)} = ${cv(1,-4,-1)}<br><b>g': ${VV("x")} = ${cv(1,2,1)} + t · ${cv(1,-4,-1)}</b>`]
+          ["2. Stützpunkt R(4 | 2 | 4) spiegeln",`Lotgerade l: ${VV("x")} = ${cv(4,2,4)} + s · ${cv(1,2,2)}<br>Aus l ablesen: ${x1} = 4 + s, ${x2} = 2 + 2s, ${x3} = 4 + 2s. In E einsetzen:${EQ(`E: ${x1} + 2${x2} + 2${x3} = 7`)}(4 + s) + 2 · (2 + 2s) + 2 · (4 + 2s) = 7<br>16 + 9s = 7 ⇒ s = −1<br>${VV("OL",C.help)} = ${cv(4,2,4)} + (−1) · ${cv(1,2,2)} = ${cv(3,0,2)} ⇒ L(3 | 0 | 2)<br>${VV("RL",C.help)} = ${VB([4,2,4],[3,0,2])}<br>${VV("OR'",C.help)} = ${VV("OR",C.sv)} + 2 · ${VV("RL",C.help)} = ${cv(4,2,4)} + 2 · ${cv(-1,-2,-2)} = ${cv(2,-2,0)} ⇒ <b>R'(2 | −2 | 0)</b>`],
+          ["3. Gerade durch S und R'",`${VV("SR'")} = ${VB([1,2,1],[2,-2,0])}<br><b>g': ${VV("x")} = ${cv(1,2,1)} + t · ${cv(1,-4,-1)}</b>`]
         ],
         probe:`Probe: Der Mittelpunkt (3 | 0 | 2) von R und R' muss in E liegen: 3 + 2 · 0 + 2 · 2 = 7 ✓`,
         v3d:{rows:["E: x1 + 2x2 + 2x3 = 7","g: x = (4|2|4) + t*(1|0|1)"],sel:["g","E"],task:"mirror"}}
@@ -1181,7 +1192,7 @@ const P=o=>PROCS.push(o);
   (()=>{
     const Pp=[0.3,0,2], Lf=[0.3,0,0], P2=[0.3,0,-2], O=[4.0,-1.6,-0.8], nb=[-1.5,-0.6,0];
     const g=K("g",C.line), E=K("E",C.plane), Pt=K("P",C.black), P2t=K("P'",C.help), n=VV("n",C.n), g2=K("g'",C.goal), Ll=K("L",C.help);
-    P({id:"gpe",given:`${K("E",C.plane)} in Koordinatenform, ${K("g",C.line)}: ${VV("x")} = ${VV("p",C.sv)} + t · ${VV("v",C.dirB)}`,group:"Spiegeln und Drehen",title:"Gerade an Ebene spiegeln: g parallel zu E",goal:"g'",var:"g parallel zu E",...fam,
+    P({id:"gpe",given:`${K("E",C.plane)} in Koordinatenform, ${K("g",C.line)}: ${VV("x")} = ${VV("p",C.sv)} + t · ${VV("v",C.dirB)}`,group:"Spiegeln und Drehen",title:"Gerade an Ebene spiegeln: g echt parallel zu E",goal:"g'",var:"g echt parallel zu E",...fam,
       view:{az:-22,el:18},
       els:[
         pln("E",rectXY(-3.2,3.2,-1.8,1.8,0),C.plane,C.pfill,{lab:L("E",16,14,{at:[3.2,-1.8,0]})}),
@@ -1203,18 +1214,18 @@ const P=o=>PROCS.push(o);
         pt("P2",P2,C.help,L("P'",16,20))
       ],
       steps:[
-        {show:["E","g","P","dirP","O","sv"],t:`Gegeben sind eine Ebene ${E} und eine Gerade ${g}, die <b>parallel</b> zu ${E} ist. ${Pt} ist der Stützpunkt von ${g}. Spiegle ${g} an ${E}.<br><b>Was ist gesucht?</b>`},
+        {show:["E","g","P","dirP","O","sv"],t:`Gegeben sind eine Ebene ${E} und eine Gerade ${g}, die <b>echt parallel</b> zu ${E} ist. ${Pt} ist der Stützpunkt von ${g}. Bestimme eine Gleichung der Spiegelgeraden g′ von ${g} an ${E}.<br><b>Was ist gesucht?</b>`},
         {show:["sought"],t:`Gesucht ist die <b>Spiegelgerade ${g2}</b>, also das Spiegelbild von ${g} an ${E}.`},
         {show:["nE","rtE","nP"],t:`Der Normalenvektor ${n} steht senkrecht auf ${E} – und damit auch senkrecht auf dem Richtungsvektor von ${g}.`},
         {show:["lot","L"],t:`<b>Lotgerade ${K("l",C.help)} durch ${Pt}</b> mit Richtungsvektor ${n} aufstellen und mit ${E} schneiden: <b>Lotfußpunkt ${Ll}</b>.`},
         {show:["P2","OP2h"],t:`<b>${Pt} an ${E} spiegeln</b> (wie bei „Punkt an Ebene spiegeln“): ${VV("OP'",C.help)} = ${VV("OP",C.sv)} + 2 · ${VV("PL",C.help)}. So erhält man ${P2t}.`},
-        {show:["g2","dirP2","svP2"],hide:["sought","OP2h"],h:"Ergebnis",t:`${g2} geht durch ${P2t} (Stützvektor ${VV("OP'",C.sv)}) und hat <b>denselben Richtungsvektor</b> wie ${g}. Weil ${g} parallel zu ${E} ist, ändert sich die Richtung beim Spiegeln nicht.`}
+        {show:["g2","dirP2","svP2"],hide:["sought","OP2h"],h:"Ergebnis",t:`${g2} geht durch ${P2t} (Stützvektor ${VV("OP'",C.sv)}) und hat <b>denselben Richtungsvektor</b> wie ${g}. Weil ${g} echt parallel zu ${E} ist, ändert sich die Richtung beim Spiegeln nicht.`}
       ],
-      ex:{task:`Spiegle die Gerade g: ${VV("x")} = ${cv(3,-1,3)} + t · ${cv(1,2,0)} an der Ebene E: 2${x1} − ${x2} + 2${x3} = 4.`,
+      ex:{task:`Die Gerade g: ${VV("x")} = ${cv(3,-1,3)} + t · ${cv(1,2,0)} wird an der Ebene E: 2${x1} − ${x2} + 2${x3} = 4 gespiegelt. Bestimme eine Gleichung der Spiegelgeraden g′.`,
         steps:[
-          ["1. Lage prüfen",`${VV("n")} · ${VV("v")} = ${cv(2,-1,2)} · ${cv(1,2,0)} = 2 − 2 + 0 = 0, und P(3 | −1 | 3) liegt nicht in E (6 + 1 + 6 = 13 ≠ 4). Also ist g parallel zu E.`],
+          ["1. Lage prüfen",`${VV("n")} · ${VV("v")} = ${cv(2,-1,2)} · ${cv(1,2,0)} = 2 − 2 + 0 = 0, und P(3 | −1 | 3) liegt nicht in E (6 + 1 + 6 = 13 ≠ 4) ⇒ g ist echt parallel zu E.`],
           ["2. Lotfußpunkt L",`Lotgerade l: ${VV("x")} = ${cv(3,-1,3)} + s · ${cv(2,-1,2)}<br>Aus l ablesen: ${x1} = 3 + 2s, ${x2} = −1 − s, ${x3} = 3 + 2s. In E einsetzen:${EQ(`E: 2${x1} − ${x2} + 2${x3} = 4`)}2 · (3 + 2s) − (−1 − s) + 2 · (3 + 2s) = 4<br>13 + 9s = 4 ⇒ <b>s = −1</b><br>${VV("OL",C.help)} = ${cv(3,-1,3)} + (−1) · ${cv(2,-1,2)} = ${cv(1,0,1)}, also <b>${PT("L",1,0,1)}</b>`],
-          ["3. Spiegelpunkt P'",`${VV("PL")} = ${cv(1,0,1)} − ${cv(3,-1,3)} = ${cv(-2,1,-2)}<br>${VV("OP'",C.help)} = ${VV("OP",C.sv)} + 2 · ${VV("PL",C.help)} = ${cv(3,-1,3)} + 2 · ${cv(-2,1,-2)} = ${cv(-1,1,-1)}, also P'(−1 | 1 | −1)`],
+          ["3. Spiegelpunkt P'",`${VV("PL")} = ${VB([3,-1,3],[1,0,1])}<br>${VV("OP'",C.help)} = ${VV("OP",C.sv)} + 2 · ${VV("PL",C.help)} = ${cv(3,-1,3)} + 2 · ${cv(-2,1,-2)} = ${cv(-1,1,-1)}, also P'(−1 | 1 | −1)`],
           ["4. Spiegelgerade",`<b>g': ${VV("x")} = ${cv(-1,1,-1)} + t · ${cv(1,2,0)}</b>`]
         ],
         probe:`Probe: Der Mittelpunkt (1 | 0 | 1) von P und P' muss in E liegen: 2 · 1 − 0 + 2 · 1 = 4 ✓`,
@@ -1250,7 +1261,7 @@ const P=o=>PROCS.push(o);
     ],
     ex:{task:`Gegeben sind ${PT("A",1,0,2)}, ${PT("B",3,2,3)} und ${PT("C",1,3,6)}. Berechne den Winkel α zwischen den Vektoren ${VV("AB")} und ${VV("AC")}.`,
       steps:[
-        ["Vektoren bilden",`${VV("AB")} = ${cv(2,2,1)}, ${VV("AC")} = ${cv(0,3,4)}`],
+        ["Vektoren bilden",`${PT("A",1,0,2)}, ${PT("B",3,2,3)}, ${PT("C",1,3,6)}:<br>${VV("AB")} = ${VB([1,0,2],[3,2,3])}<br>${VV("AC")} = ${VB([1,0,2],[1,3,6])}`],
         ["Skalarprodukt und Längen",`${VV("AB")} · ${VV("AC")} = 0 + 6 + 4 = 10<br>|${VV("AB")}| = ${ABS(cv(2,2,1))} = √(2² + 2² + 1²) = √9 = 3<br>|${VV("AC")}| = ${ABS(cv(0,3,4))} = √(0² + 3² + 4²) = √25 = 5`],
         ["Winkel",`cos α = ${FR("10","3 · 5")} = ${FR("2","3")} ⇒ <b>α ≈ 48,2°</b>`]
       ],
@@ -1375,7 +1386,7 @@ const P=o=>PROCS.push(o);
 
 /* ===================== VOLUMEN ===================== */
 (()=>{
-  const fam={fam:"pyr",famTitle:"Volumen einer Pyramide",famShort:"⅓ · G · h oder Spatprodukt",varKind:"Grundfläche"};
+  const fam={fam:"pyr",famTitle:"Volumen einer Pyramide",famShort:"V = ⅓ · G · h oder Spatprodukt",varKind:"Grundfläche"};
   const A=[-2.2,-1.6,0], AB=[3.6,0,0], AD=[1.2,3.0,0], O=[3.2,-3.2,-1.2];
   const B=add(A,AB), D=add(A,AD), Cc=add(B,AD);
   const G=K("G",C.help), hh=K("h",C.help), Ss=K("S",C.black);
@@ -1409,17 +1420,17 @@ const P=o=>PROCS.push(o);
       steps:[
         {show:["pyr","pyrO","A","B","C","D","S","O","OA"],t:`Gegeben ist eine Pyramide mit der Grundfläche ABCD (ein <b>Parallelogramm</b>) und der Spitze ${Ss}. Berechne das Volumen der Pyramide.<br><b>Was ist gesucht?</b>`},
         {show:["sought"],t:`Gesucht ist das <b>Volumen V</b> der Pyramide.`},
-        {show:["res"],hide:["sought"],h:"Ergebnis",t:`<b>V = ⅓ · G · h</b> &nbsp;(gilt für jede Pyramide)<br>G: Grundfläche, h: Höhe.`},
+        {show:["res"],hide:["sought"],h:"Ergebnis",t:`<b>V = ${FR(1,3)} · G · h</b> &nbsp;(gilt für jede Pyramide)<br>G: Grundfläche, h: Höhe.`},
         {show:["G"],hide:["res"],h:"So rechnet man",t:`<b>Grundfläche ${G} berechnen.</b> Für ein Parallelogramm gilt ${G} = |${VV("AB")} × ${VV("AD")}|.`},
         {show:["h","rtM"],h:"So rechnet man",t:`<b>Höhe ${hh} berechnen:</b> der Abstand der Spitze ${Ss} von der Ebene der Grundfläche (Verfahren „Abstand Punkt – Ebene“). ${hh} steht senkrecht auf der Grundfläche.`},
-        {show:["spat","spatO","spatF","AB","AD","AS"],hide:["G","res"],h:"Gleichwertig",t:`Gleichwertig mit dem Spatprodukt: ${VV("AB")}, ${VV("AD")} und ${VV("AS")} spannen einen Spat mit derselben Grundfläche und Höhe auf. Der Spat ist dreimal so groß wie die Pyramide. Deshalb gilt:<br><b>Grundfläche Parallelogramm: V = ⅓ · |(${VV("AB")} × ${VV("AD")}) · ${VV("AS")}|</b><br>Achtung: Bei einem Dreieck als Grundfläche steht dort ⅙ (siehe „Dreieck“).`}
+        {show:["spat","spatO","spatF","AB","AD","AS"],hide:["G","res"],h:"Gleichwertig",t:`Gleichwertig mit dem Spatprodukt: ${VV("AB")}, ${VV("AD")} und ${VV("AS")} spannen einen Spat mit derselben Grundfläche und Höhe auf. Der Spat ist dreimal so groß wie die Pyramide. Deshalb gilt:<br><b>Grundfläche Parallelogramm: V = ${FR(1,3)} · |(${VV("AB")} × ${VV("AD")}) · ${VV("AS")}|</b><br>Achtung: Bei einem Dreieck als Grundfläche steht dort ${FR(1,6)} (siehe „Dreieck“).`}
       ],
       ex:{task:`Gegeben ist die Pyramide ABCDS mit ${PT("A",1,0,1)}, ${PT("B",4,2,3)}, ${PT("C",7,2,4)}, ${PT("D",4,0,2)} und ${PT("S",4,3,0)}. Die Grundfläche ABCD ist ein Parallelogramm. Berechne das Volumen.`,
         steps:[
-          ["1. Grundfläche",`${VV("AB")} = ${cv(3,2,2)}, ${VV("AD")} = ${cv(3,0,1)}<br>${VV("AB")} × ${VV("AD")} = ${cv(3,2,2)} × ${cv(3,0,1)} = ${cv("2 · 1 − 2 · 0","2 · 3 − 3 · 1","3 · 0 − 2 · 3")} = ${cv(2,3,-6)}<br>G = |${VV("AB")} × ${VV("AD")}| = ${ABS(cv(2,3,-6))} = √(2² + 3² + (−6)²) = √49 = <b>7</b>`],
+          ["1. Grundfläche",`${VV("AB")} = ${VB([1,0,1],[4,2,3])}<br>${VV("AD")} = ${VB([1,0,1],[4,0,2])}<br>${VV("AB")} × ${VV("AD")} = ${cv(3,2,2)} × ${cv(3,0,1)} = ${cv("2 · 1 − 2 · 0","2 · 3 − 3 · 1","3 · 0 − 2 · 3")} = ${cv(2,3,-6)}<br>G = |${VV("AB")} × ${VV("AD")}| = ${ABS(cv(2,3,-6))} = √(2² + 3² + (−6)²) = √49 = <b>7</b>`],
           ["2. Höhe",`Grundebene E durch A mit ${VV("n")} = ${cv(2,3,-6)}:<br>${hNF("E",[2,3,-6],[1,0,1])}<br>h = d(S; E) = ${FR("|2 · 4 + 3 · 3 − 6 · 0 + 4|","√(2² + 3² + (−6)²)")} = ${FR("21","7")} = <b>3</b>`],
-          ["3. Volumen",`V = ⅓ · 7 · 3 = <b>7</b> VE`],
-          ["Gleichwertig: Spatprodukt",`${VV("AS")} = ${cv(3,3,-1)}; (${VV("AB")} × ${VV("AD")}) · ${VV("AS")} = 6 + 9 + 6 = 21<br>V = ⅓ · |21| = 7 VE`]
+          ["3. Volumen",`V = ${FR(1,3)} · 7 · 3 = <b>7</b> VE`],
+          ["Gleichwertig: Spatprodukt",`${VV("AS")} = ${VB([1,0,1],[4,3,0])}; (${VV("AB")} × ${VV("AD")}) · ${VV("AS")} = 6 + 9 + 6 = 21<br>V = ${FR(1,3)} · |21| = 7 VE`]
         ],
         probe:`Probe: Beide Wege liefern V = 7 VE ✓ (ABCD ist ein Parallelogramm: ${VV("BC")} = ${cv(3,0,1)} = ${VV("AD")})`,
         v3d:{rows:["A(1|0|1)","B(4|2|3)","C(7|2|4)","D(4|0|2)","S(4|3|0)","Vieleck(A,B,C,D)","Strecke(A,S)","Strecke(B,S)","Strecke(C,S)","Strecke(D,S)","E = Ebene(A,B,D)"],sel:["S","E"],task:"dist"}}
@@ -1455,17 +1466,17 @@ const P=o=>PROCS.push(o);
       steps:[
         {show:["pyr","pyrO","A","B","C","S","O","OA"],t:`Gegeben ist eine dreiseitige Pyramide mit der Grundfläche ABC (ein <b>Dreieck</b>) und der Spitze ${Ss}. Berechne das Volumen der Pyramide.<br><b>Was ist gesucht?</b>`},
         {show:["sought"],t:`Gesucht ist das <b>Volumen V</b> der Pyramide.`},
-        {show:["res"],hide:["sought"],h:"Ergebnis",t:`<b>V = ⅓ · G · h</b> &nbsp;(gilt für jede Pyramide)<br>G: Grundfläche, h: Höhe.`},
-        {show:["G","half"],hide:["res"],h:"So rechnet man",t:`<b>Grundfläche ${G} berechnen.</b> Das Dreieck ABC ist ein halbes Parallelogramm. Also ${G} = ½ · |${VV("AB")} × ${VV("AC")}|.`},
+        {show:["res"],hide:["sought"],h:"Ergebnis",t:`<b>V = ${FR(1,3)} · G · h</b> &nbsp;(gilt für jede Pyramide)<br>G: Grundfläche, h: Höhe.`},
+        {show:["G","half"],hide:["res"],h:"So rechnet man",t:`<b>Grundfläche ${G} berechnen.</b> Das Dreieck ABC ist ein halbes Parallelogramm. Also ${G} = ${FR(1,2)} · |${VV("AB")} × ${VV("AC")}|.`},
         {show:["h","rtM"],hide:["half"],h:"So rechnet man",t:`<b>Höhe ${hh} berechnen:</b> der Abstand der Spitze ${Ss} von der Ebene der Grundfläche (Verfahren „Abstand Punkt – Ebene“).`},
-        {show:["spat","spatO","spatF","AB","AC","AS"],hide:["G","res"],h:"Gleichwertig",t:`Gleichwertig mit dem Spatprodukt: Mit ${G} = ½ · |${VV("AB")} × ${VV("AC")}| wird aus ⅓ · ${G} · ${hh}<br><b>Grundfläche Dreieck: V = ⅙ · |(${VV("AB")} × ${VV("AC")}) · ${VV("AS")}|</b><br>Das Dreieck ist ein halbes Parallelogramm, deshalb ⅙ = ½ · ⅓ statt ⅓.`}
+        {show:["spat","spatO","spatF","AB","AC","AS"],hide:["G","res"],h:"Gleichwertig",t:`Gleichwertig mit dem Spatprodukt: Mit ${G} = ${FR(1,2)} · |${VV("AB")} × ${VV("AC")}| wird aus ${FR(1,3)} · ${G} · ${hh}<br><b>Grundfläche Dreieck: V = ${FR(1,6)} · |(${VV("AB")} × ${VV("AC")}) · ${VV("AS")}|</b><br>Das Dreieck ist ein halbes Parallelogramm, deshalb ${FR(1,6)} = ${FR(1,2)} · ${FR(1,3)} statt ${FR(1,3)}.`}
       ],
       ex:{task:`Gegeben ist die dreiseitige Pyramide ABCS mit ${PT("A",1,0,1)}, ${PT("B",4,2,3)}, ${PT("C",4,0,2)} und ${PT("S",1,2,0)}. Berechne das Volumen.`,
         steps:[
-          ["1. Grundfläche",`${VV("AB")} = ${cv(3,2,2)}, ${VV("AC")} = ${cv(3,0,1)}<br>${VV("AB")} × ${VV("AC")} = ${cv(3,2,2)} × ${cv(3,0,1)} = ${cv("2 · 1 − 2 · 0","2 · 3 − 3 · 1","3 · 0 − 2 · 3")} = ${cv(2,3,-6)}<br>|${VV("AB")} × ${VV("AC")}| = ${ABS(cv(2,3,-6))} = √(2² + 3² + (−6)²) = √49 = 7, G = ½ · 7 = <b>3,5</b>`],
+          ["1. Grundfläche",`${VV("AB")} = ${VB([1,0,1],[4,2,3])}<br>${VV("AC")} = ${VB([1,0,1],[4,0,2])}<br>${VV("AB")} × ${VV("AC")} = ${cv(3,2,2)} × ${cv(3,0,1)} = ${cv("2 · 1 − 2 · 0","2 · 3 − 3 · 1","3 · 0 − 2 · 3")} = ${cv(2,3,-6)}<br>|${VV("AB")} × ${VV("AC")}| = ${ABS(cv(2,3,-6))} = √(2² + 3² + (−6)²) = √49 = 7, G = ${FR(1,2)} · 7 = <b>3,5</b>`],
           ["2. Höhe",`Grundebene E durch A mit ${VV("n")} = ${cv(2,3,-6)}:<br>${hNF("E",[2,3,-6],[1,0,1])}<br>h = d(S; E) = ${FR("|2 · 1 + 3 · 2 − 6 · 0 + 4|","√(2² + 3² + (−6)²)")} = <b>${FR("12","7")}</b>`],
-          ["3. Volumen",`V = ⅓ · 3,5 · ${FR("12","7")} = <b>2</b> VE`],
-          ["Gleichwertig: Spatprodukt",`${VV("AS")} = ${cv(0,2,-1)}; (${VV("AB")} × ${VV("AC")}) · ${VV("AS")} = 0 + 6 + 6 = 12<br>V = ⅙ · |12| = 2 VE`]
+          ["3. Volumen",`V = ${FR(1,3)} · 3,5 · ${FR("12","7")} = <b>2</b> VE`],
+          ["Gleichwertig: Spatprodukt",`${VV("AS")} = ${VB([1,0,1],[1,2,0])}; (${VV("AB")} × ${VV("AC")}) · ${VV("AS")} = 0 + 6 + 6 = 12<br>V = ${FR(1,6)} · |12| = 2 VE`]
         ],
         probe:`Probe: Beide Wege liefern V = 2 VE ✓`,
         v3d:{rows:["A(1|0|1)","B(4|2|3)","C(4|0|2)","S(1|2|0)","Vieleck(A,B,C)","Strecke(A,S)","Strecke(B,S)","Strecke(C,S)","E = Ebene(A,B,C)"],sel:["S","E"],task:"dist"}}
@@ -1691,7 +1702,7 @@ function render(now){
         if(el.grow==="c"){const m=lerp(a,b,.5);a=lerp(m,a,p);b=lerp(m,b,p);} else b=lerp(a,b,p);
         let sa_=proj(a), sb=proj(b);
         if(el.sh){const dx=sb[0]-sa_[0],dy=sb[1]-sa_[1],Ls=Math.hypot(dx,dy)||1,ox=-dy/Ls*el.sh,oy=dx/Ls*el.sh;sa_=[sa_[0]+ox,sa_[1]+oy,sa_[2]];sb=[sb[0]+ox,sb[1]+oy,sb[2]];}
-        const w=el.w||3;
+        const w=el.type==="arrow"?(el.w||3):(el.w&&el.w<2.4?el.w:2.8); /* Sammelliste 55: Strecken/Geraden einheitlich */
         if(el.sought){
           for(const r of runs(sa_,sb,occs,filt)){
             if(r.h){lines+=`<path d="${pathD(r.a,r.b)}" stroke="${C.goal}" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round" opacity=".75"/>`;continue;}
@@ -1844,13 +1855,13 @@ const TREE=(rows,hi)=>`<div class="tree">${rows.map((r,i)=>`<div class="tr${r.d?
       pt("S",S,C.black,null)
     ],
     steps:[
-      {show:["a","b","S"],t:`Gegeben sind zwei Vektoren ${VV("a",C.line)} und ${VV("b",C.line2)}. Prüfe, ob sie senkrecht (orthogonal) zueinander sind.<br><b>Was ist gesucht?</b>`},
+      {show:["a","b","S"],t:`Gegeben sind zwei Vektoren ${VV("a",C.line)} und ${VV("b",C.line2)}. Untersuche, ob sie senkrecht (orthogonal) zueinander sind.<br><b>Was ist gesucht?</b>`},
       {show:["sought"],t:`Gesucht ist, ob zwischen ${VV("a",C.line)} und ${VV("b",C.line2)} ein <b>rechter Winkel</b> liegt.`},
       {show:["rt"],hide:["sought"],h:"Ergebnis",t:`<b>${VV("a")} ⊥ ${VV("b")} ⇔ ${VV("a")} · ${VV("b")} = 0</b><br>Ist das Skalarprodukt nicht 0, stehen die Vektoren nicht senkrecht.`},
       {h:"So rechnet man",t:`Beide Vektoren als Spalten nebeneinander schreiben: ${VV("a")} = ${cv(PK(1,"a₁"),PK(2,"a₂"),PK(3,"a₃"))} &nbsp; ${VV("b")} = ${cv(PK(1,"b₁"),PK(2,"b₂"),PK(3,"b₃"))}<br>Zeile für Zeile multiplizieren, dann addieren:<br><b>${VV("a")} · ${VV("b")} = ${PK(1,"a₁b₁")} + ${PK(2,"a₂b₂")} + ${PK(3,"a₃b₃")}</b>`},
       {show:["ga","gb"],h:"Geraden",t:`Für Geraden genauso: Zwei Geraden sind senkrecht zueinander, wenn das Skalarprodukt ihrer <b>Richtungsvektoren</b> 0 ist (und sie sich schneiden).`}
     ],
-    ex:{task:`Gegeben sind ${VV("a")} = ${cv(2,-1,3)}, ${VV("b")} = ${cv(4,5,-1)} und ${VV("c")} = ${cv(1,2,2)}. Prüfe, ob ${VV("a")} senkrecht zu ${VV("b")} bzw. zu ${VV("c")} ist.`,
+    ex:{task:`Gegeben sind ${VV("a")} = ${cv(2,-1,3)}, ${VV("b")} = ${cv(4,5,-1)} und ${VV("c")} = ${cv(1,2,2)}. Untersuche, ob ${VV("a")} senkrecht zu ${VV("b")} bzw. zu ${VV("c")} ist.`,
       steps:[
         [`${VV("a")} · ${VV("b")}`,`${cv(PK(1,2),PK(2,-1),PK(3,3))} · ${cv(PK(1,4),PK(2,5),PK(3,-1))} = ${PK(1,"2 · 4")} + ${PK(2,"(−1) · 5")} + ${PK(3,"3 · (−1)")} = 8 − 5 − 3 = <b>0</b>, ${NW(`also ${VV("a")} ⊥ ${VV("b")}`)}`],
         [`${VV("a")} · ${VV("c")}`,`${cv(PK(1,2),PK(2,-1),PK(3,3))} · ${cv(PK(1,1),PK(2,2),PK(3,2))} = ${PK(1,"2 · 1")} + ${PK(2,"(−1) · 2")} + ${PK(3,"3 · 2")} = 2 − 2 + 6 = <b>6 ≠ 0</b>, also nicht senkrecht`]
@@ -1922,15 +1933,17 @@ const EBG=(()=>{
 })();
 (()=>{
   const {Pp,u,v,O,E,n,X,at}=EBG;
-  const uu=VV("u",C.dir), vv=VV("v",C.dirB), nn=VV("n",C.n), pp=VV("p",C.sv);
+  const uu=VV("u",C.sp1), vv=VV("v",C.sp2), nn=VV("n",C.n), pp=VV("p",C.sv);
   P({id:"ebg",given:`Punkt P, Spannvektoren ${uu}, ${vv}`,group:"Geraden und Ebenen",title:"Ebenengleichungen: drei Darstellungen",short:"Parameter-, Normalen-, Koordinatenform",goal:"Gleichungen der Ebene E",
     view:{az:-30,el:20},
     els:[
       pln("E",E,C.plane,C.pfill,{lab:L("E",16,-6,{at:E[2]})}),
       solid("sought",[E],C.goal,{op:.22,stroke:C.goal,sought:true,lab:L("E = ?",0,0)}),
       arr("sv",O,Pp,C.sv,{w:2.6,lab:L("p",16,10,{vec:1,at:"m"})}),
-      arr("u",Pp,add(Pp,u),C.dir,{w:6,lab:L("u",0,18,{vec:1,at:"m"})}),
-      arr("v",Pp,add(Pp,v),C.dirB,{w:6,lab:L("v",-18,-4,{vec:1,at:"m"})}),
+      arr("u",Pp,add(Pp,u),C.sp1,{w:6,lab:L("u",0,18,{vec:1,at:"m"})}),
+      arr("v",Pp,add(Pp,v),C.sp2,{w:6,lab:L("v",-18,-4,{vec:1,at:"m"})}),
+      arr("uP",Pp,add(Pp,u),C.sp1p,{w:4,lab:L("u",0,18,{vec:1,at:"m"})}),
+      arr("vP",Pp,add(Pp,v),C.sp2p,{w:4,lab:L("v",-18,-4,{vec:1,at:"m"})}),
       seg("pu",Pp,at(1.1,0),C.help,{w:2.6,dash:"7 6"}),
       seg("pv",at(1.1,0),X,C.help,{w:2.6,dash:"7 6"}),
       arr("PX",Pp,X,C.help,{w:3.4,lab:L("PX",14,-12,{vec:1,at:"m"})}),
@@ -1944,13 +1957,13 @@ const EBG=(()=>{
       {show:["E","O","P","u","v"],t:`Gegeben sind ein Punkt P der Ebene E und zwei Spannvektoren ${uu} und ${vv}. Gib eine Gleichung von E in Parameterform an. Bestimme anschließend eine Normalenform und eine Koordinatenform.<br><b>Was ist gesucht?</b>`},
       {show:["sought"],t:`Gesucht ist eine Gleichung von E in <b>Parameterform</b>, danach in <b>Normalenform</b> und <b>Koordinatenform</b>.`},
       {show:["sv","pu","pv","X"],hide:["sought"],t:`<b>Parameterform:</b> Vom Ursprung zu P (Stützvektor ${pp}), dann r-mal ${uu} und s-mal ${vv} (Spannvektoren). So erreicht man jeden Punkt X von E:<br><b>E: ${VV("x")} = ${pp} + r · ${uu} + s · ${vv}</b>`},
-      {show:["n","PX","rn"],hide:["pu","pv"],t:`<b>Normalenform:</b> Der Normalenvektor ${nn} steht senkrecht auf E (z. B. ${nn} = ${uu} × ${vv}). Für jeden Punkt X von E steht ${VV("PX",C.help)} = ${VV("x")} − ${pp} senkrecht auf ${nn}:<br><b>E: [${VV("x")} − ${pp}] · ${nn} = 0</b>`},
+      {show:["n","PX","rn","uP","vP"],hide:["pu","pv","u","v"],t:`<b>Normalenform:</b> Der Normalenvektor ${nn} steht senkrecht auf E (z. B. ${nn} = ${uu} × ${vv}). Für jeden Punkt X von E steht ${VV("PX",C.help)} = ${VV("x")} − ${pp} senkrecht auf ${nn}:<br><b>E: [${VV("x")} − ${pp}] · ${nn} = 0</b>`},
       {h:"Ergebnis",t:`<b>Koordinatenform:</b> Links ${nn} mal (${x1} | ${x2} | ${x3}), rechts ${nn} mal ${pp}:<br>${hNFs("E",pp)}<br>Die Zahlen vor ${x1}, ${x2}, ${x3} sind die Koordinaten von ${nn}.`}
     ],
     ex:{task:`Die Ebene E geht durch ${PT("P",1,2,0)} und hat die Spannvektoren ${VV("u")} = ${cv(1,0,1)} und ${VV("v")} = ${cv(0,1,2)}. Gib E in Parameter-, Normalen- und Koordinatenform an.`,
       steps:[
         ["Parameterform",`E: ${VV("x")} = ${cv(1,2,0)} + r · ${cv(1,0,1)} + s · ${cv(0,1,2)}`],
-        ["Normalenvektor",`${VV("n")} = ${cv(1,0,1)} × ${cv(0,1,2)} = ${cv("0 · 2 − 1 · 1","1 · 0 − 1 · 2","1 · 1 − 0 · 0")} = ${cv(-1,-2,1)}, mit (−1) multipliziert: ${VV("n")} = ${cv(1,2,-1)}`],
+        ["Normalenvektor",`${VV("n")} = ${cv(1,0,1)} × ${cv(0,1,2)} = ${cv("0 · 2 − 1 · 1","1 · 0 − 1 · 2","1 · 1 − 0 · 0")} = ${cv(-1,-2,1)} = (−1) · ${cv(1,2,-1)}, weiter mit ${VV("n")} = ${cv(1,2,-1)}`],
         ["Normalenform",NW(`E: [${VV("x")} − ${cv(1,2,0)}] · ${cv(1,2,-1)} = 0`)],
         ["Koordinatenform",hNF("E",[1,2,-1],[1,2,0],{nf:false})]
       ],
@@ -1963,12 +1976,14 @@ const EBG=(()=>{
 (()=>{
   const {Pp,u,v,O,E,n,X,at}=EBG;
   const fam={fam:"pk",famTitle:"Parameterform → Koordinatenform",famShort:"Vektorprodukt oder Gleichungssystem",varKind:"Weg"};
-  const uu=VV("u",C.dir), vv=VV("v",C.dirB), nn=VV("n",C.n), pp=VV("p",C.sv);
+  const uu=VV("u",C.sp1), vv=VV("v",C.sp2), nn=VV("n",C.n), pp=VV("p",C.sv);
   const common=[
     pln("E",E,C.plane,C.pfill,{lab:L("E",16,-6,{at:E[2]})}),
     arr("sv",O,Pp,C.sv,{w:2.6,lab:L("p",16,10,{vec:1,at:"m"})}),
-    arr("u",Pp,add(Pp,u),C.dir,{w:6,lab:L("u",0,18,{vec:1,at:"m"})}),
-    arr("v",Pp,add(Pp,v),C.dirB,{w:6,lab:L("v",-18,-4,{vec:1,at:"m"})}),
+    arr("u",Pp,add(Pp,u),C.sp1,{w:6,lab:L("u",0,18,{vec:1,at:"m"})}),
+    arr("v",Pp,add(Pp,v),C.sp2,{w:6,lab:L("v",-18,-4,{vec:1,at:"m"})}),
+    arr("uP",Pp,add(Pp,u),C.sp1p,{w:4,lab:L("u",0,18,{vec:1,at:"m"})}),
+    arr("vP",Pp,add(Pp,v),C.sp2p,{w:4,lab:L("v",-18,-4,{vec:1,at:"m"})}),
     arr("n",Pp,add(Pp,n),C.n,{w:6,lab:L("n",-16,0,{vec:1,at:"b"})}),
     rt("ru",Pp,n,u,C.n,{s:.28}),rt("rv",Pp,n,v,C.n,{s:.28}),
     arr("PX",Pp,X,C.help,{w:3.4,lab:L("PX",14,-12,{vec:1,at:"m"})}),
@@ -1985,7 +2000,7 @@ const EBG=(()=>{
     steps:[
       {show:["E","O","sv","u","v","P"],t:t0},
       {t:t1},
-      {show:["n","ru","rv"],t:`<b>Normalenvektor</b> mit dem Vektorprodukt: ${nn} = ${uu} × ${vv}. Er steht senkrecht auf beiden Spannvektoren, also senkrecht auf E. (Wie man es berechnet: siehe „Vektorprodukt berechnen“ in Grundlagen.)`},
+      {show:["n","ru","rv","uP","vP"],hide:["u","v"],t:`<b>Normalenvektor</b> mit dem Vektorprodukt: ${nn} = ${uu} × ${vv}. Er steht senkrecht auf beiden Spannvektoren, also senkrecht auf E. (Wie man es berechnet: siehe „Vektorprodukt berechnen“ in Grundlagen.)`},
       {show:["PX","X"],t:`<b>Normalenform</b> aufstellen: E: [${VV("x")} − ${pp}] · ${nn} = 0`},
       {h:"Ergebnis",t:`<b>Koordinatenform:</b> Links ${nn} mal (${x1} | ${x2} | ${x3}), rechts ${nn} mal ${pp}:<br>${hNFs("E",pp)}`}
     ],
@@ -2019,35 +2034,84 @@ const EBG=(()=>{
   });
 })();
 
-/* KF -> PF ueber drei Punkte */
+/* KF -> PF über Spurpunkte (Sammelliste 35, Benjamin 11.12.): Fall-Leiste 3 / 2 / 1 Spurpunkt(e); Ursprung nur als Hinweiszeile */
 (()=>{
-  const {Pp,u,v,O,E}=EBG;
-  const A=Pp, B=add(Pp,u), Cc=add(Pp,v);
-  P({id:"kpf",given:`E: n₁${x1} + n₂${x2} + n₃${x3} = b`,group:"Geraden und Ebenen",title:"Koordinatenform → Parameterform",short:"Drei Punkte der Ebene bestimmen, dann Spannvektoren",goal:"Parameterform von E",
-    view:{az:-30,el:20},
-    els:[
-      pln("E",E,C.plane,C.pfill,{lab:L("E",16,-6,{at:E[2]})}),
-      pt("A",A,C.black,L("A",-16,10)),pt("B",B,C.black,L("B",14,-8)),pt("Cp",Cc,C.black,L("C",14,-8)),
-      arr("sv",O,A,C.sv,{w:2.6,lab:L("OA",16,10,{vec:1,at:"m"})}),
-      arr("AB",A,B,C.dir,{w:6,lab:L("AB",0,18,{vec:1,at:"m"})}),
-      arr("AC",A,Cc,C.dirB,{w:6,lab:L("AC",-18,-4,{vec:1,at:"m"})}),
-      pt("O",O,C.black,L("O",18,6))
-    ],
+  const fam={fam:"kpf",famTitle:"Koordinatenform → Parameterform",famShort:"Über die Spurpunkte",varKind:"Fall"};
+  const O=M(0,0,0), uu=VV("u",C.sp1), vv=VV("v",C.sp2);
+  const base={group:"Geraden und Ebenen",goal:"Parameterform von E",view:{az:-34,el:16},...fam};
+  const t1=st=>`Gesucht ist eine Gleichung <b>E: ${VV("x")} = ${VV(st,C.sv)} + r · ${uu} + s · ${vv}</b>: ein Stützvektor und zwei Spannvektoren.`;
+  /* Fall 1: drei Spurpunkte */
+  {const S1=M(6,0,0),S2=M(0,4,0),S3=M(0,0,3);
+  P({...base,id:"kpf",given:`E: n₁${x1} + n₂${x2} + n₃${x3} = b (alle nᵢ ≠ 0, b ≠ 0)`,title:"Koordinatenform → Parameterform: 3 Spurpunkte",var:"3 Spurpunkte",
+    els:[axes("ax",[7,6,4.5]),
+      solid("fill",[[S1,S2,S3]],C.pfill,{op:.5,stroke:C.plane}),
+      pt("S1",S1,C.help,L("S_1",16,16)),pt("S2",S2,C.help,L("S_2",8,18)),pt("S3",S3,C.help,L("S_3",18,-4)),
+      arr("sv",O,S1,C.sv,{w:2.6,lab:L("OS_1",-18,8,{vec:1,at:"m"})}),
+      arr("u",S1,S2,C.sp1,{w:5,lab:L("u",0,18,{vec:1,at:"m"})}),
+      arr("v",S1,S3,C.sp2,{w:5,lab:L("v",-16,-6,{vec:1,at:"m"})})],
     steps:[
-      {show:["E","O"],t:`Gegeben ist eine Ebene E in Koordinatenform. Bestimme eine Parameterform von E.<br><b>Was ist gesucht?</b>`},
-      {t:`Gesucht ist eine Gleichung <b>E: ${VV("x")} = ${VV("OA")} + r · ${VV("u",C.dir)} + s · ${VV("v",C.dirB)}</b> mit einem Stützpunkt und zwei Spannvektoren.`},
-      {show:["A","B","Cp"],t:`<b>Drei Punkte</b> A, B, C der Ebene bestimmen, die nicht auf einer Geraden liegen: jeweils zwei Koordinaten frei wählen (z. B. 0) und die dritte aus der Koordinatengleichung ausrechnen.`},
-      {show:["sv","AB","AC"],h:"Ergebnis",t:`Stützvektor ${VV("OA")}, Spannvektoren ${VV("AB",C.dir)} und ${VV("AC",C.dirB)} (Koordinaten vom Endpunkt minus Koordinaten vom Anfangspunkt):<br><b>E: ${VV("x")} = ${VV("OA")} + r · ${VV("AB",C.dir)} + s · ${VV("AC",C.dirB)}</b>`}
+      {show:["ax","fill"],t:`Gegeben ist eine Ebene E in Koordinatenform, in der ${x1}, ${x2} und ${x3} vorkommen. Bestimme eine Parameterform von E.<br><b>Was ist gesucht?</b>`},
+      {t:t1("OS₁")},
+      {show:["S1","S2","S3"],t:`<b>Spurpunkte berechnen:</b> je zwei Koordinaten 0 setzen. Hier gibt es <b>3 Spurpunkte</b> S₁, S₂, S₃.`},
+      {show:["sv","u","v"],h:"Ergebnis",t:`Stützvektor, z. B. ${VV("OS₁",C.sv)}; Spannvektoren ${uu} = ${VV("S₁S₂",C.sp1)} und ${vv} = ${VV("S₁S₃",C.sp2)}:<br><b>E: ${VV("x")} = ${VV("OS₁",C.sv)} + r · ${VV("S₁S₂",C.sp1)} + s · ${VV("S₁S₃",C.sp2)}</b><br><span style="color:#5b6475">Hinweis: Geht E durch den Ursprung (b = 0), sind alle Spurpunkte O. Dann drei beliebige Punkte von E wählen.</span>`}
     ],
-    ex:{task:`Bestimme eine Parameterform der Ebene E: ${x1} − ${x2} + 2${x3} = 4.`,
+    ex:{task:`Bestimme eine Parameterform der Ebene E: 2${x1} + 3${x2} + 4${x3} = 12.`,
       steps:[
-        ["1. Drei Punkte",`${x2} = 0, ${x3} = 0: ${x1} = 4, also <b>${PT("A",4,0,0)}</b><br>${x1} = 0, ${x3} = 0: −${x2} = 4 ⇒ ${x2} = −4, also <b>${PT("B",0,-4,0)}</b><br>${x1} = 0, ${x2} = 0: 2${x3} = 4 ⇒ ${x3} = 2, also <b>${PT("C",0,0,2)}</b>`],
-        ["2. Spannvektoren",`${VV("AB")} = ${cv(0,-4,0)} − ${cv(4,0,0)} = ${cv(-4,-4,0)}<br>${VV("AC")} = ${cv(0,0,2)} − ${cv(4,0,0)} = ${cv(-4,0,2)}`],
-        ["3. Parameterform",`<b>E: ${VV("x")} = ${cv(4,0,0)} + r · ${cv(-4,-4,0)} + s · ${cv(-4,0,2)}</b>`]
+        ["1. Spurpunkte (je zwei Koordinaten 0)",`${x2} = ${x3} = 0: 2${x1} = 12 ⇒ ${x1} = 6, also <b>${PT("S₁",6,0,0)}</b><br>${x1} = ${x3} = 0: 3${x2} = 12 ⇒ ${x2} = 4, also <b>${PT("S₂",0,4,0)}</b><br>${x1} = ${x2} = 0: 4${x3} = 12 ⇒ ${x3} = 3, also <b>${PT("S₃",0,0,3)}</b><br>Hier: 3 Spurpunkte.`],
+        ["2. Spannvektoren",`${VV("S₁S₂",C.sp1)} = ${VB([6,0,0],[0,4,0],C.sp1)}<br>${VV("S₁S₃",C.sp2)} = ${VB([6,0,0],[0,0,3],C.sp2)}`],
+        ["3. Parameterform",`Stützvektor, z. B. ${VV("OS₁",C.sv)}:<br><b>E: ${VV("x")} = ${cv(6,0,0)} + r · ${cv(-6,4,0)} + s · ${cv(-6,0,3)}</b>`]
       ],
-      probe:`Probe: Beide Spannvektoren stehen senkrecht auf ${VV("n")} = ${cv(1,-1,2)}: −4 + 4 + 0 = 0 ✓; −4 + 0 + 4 = 0 ✓`,
-      v3d:{rows:["E: x1 - x2 + 2x3 = 4"],sel:["E",""],task:"toparam"}}
-  });
+      probe:`Probe: Beide Spannvektoren stehen senkrecht auf ${VV("n")} = ${cv(2,3,4)}: −12 + 12 + 0 = 0 ✓; −12 + 0 + 12 = 0 ✓`,
+      v3d:{rows:["E: 2x1 + 3x2 + 4x3 = 12"],sel:["E",""],task:"toparam"}}
+  });}
+  /* Fall 2: zwei Spurpunkte (E parallel zur x3-Achse) */
+  {const S1=M(6,0,0),S2=M(0,4,0),H=4,S1h=M(6,0,H),S2h=M(0,4,H);
+  P({...base,id:"kpf2",given:`E: n₁${x1} + n₂${x2} = b (${x3} fehlt)`,title:"Koordinatenform → Parameterform: 2 Spurpunkte",var:"2 Spurpunkte",
+    els:[axes("ax",[7,6,5]),
+      solid("fill",[[S1,S2,S2h,S1h]],C.pfill,{op:.5,stroke:C.plane}),
+      pt("S1",S1,C.help,L("S_1",16,16)),pt("S2",S2,C.help,L("S_2",8,18)),
+      arr("sv",O,S1,C.sv,{w:2.6,lab:L("OS_1",-18,8,{vec:1,at:"m"})}),
+      arr("u",S1,S2,C.sp1,{w:5,lab:L("u",0,18,{vec:1,at:"m"})}),
+      arr("v",S1,M(6,0,1.8),C.sp2,{w:5,lab:L("v",-16,0,{vec:1,at:"m"})})],
+    steps:[
+      {show:["ax","fill"],t:`Gegeben ist eine Ebene E in Koordinatenform, in der ${x3} nicht vorkommt. Bestimme eine Parameterform von E.<br><b>Was ist gesucht?</b>`},
+      {t:t1("OS₁")},
+      {show:["S1","S2"],t:`<b>Spurpunkte berechnen:</b> je zwei Koordinaten 0 setzen. Für S₃ ergibt sich 0 = b, also gibt es nur <b>2 Spurpunkte</b> S₁, S₂. E ist parallel zur ${x3}-Achse.`},
+      {show:["sv","u","v"],h:"Ergebnis",t:`Stützvektor, z. B. ${VV("OS₁",C.sv)}; Spannvektoren ${uu} = ${VV("S₁S₂",C.sp1)} und ${vv} = ${cv(0,0,1)} (Richtung der ${x3}-Achse):<br><b>E: ${VV("x")} = ${VV("OS₁",C.sv)} + r · ${VV("S₁S₂",C.sp1)} + s · ${cv(0,0,1)}</b>`}
+    ],
+    ex:{task:`Bestimme eine Parameterform der Ebene E: 3${x1} + 2${x2} = 6.`,
+      steps:[
+        ["1. Spurpunkte (je zwei Koordinaten 0)",`${x2} = ${x3} = 0: 3${x1} = 6 ⇒ ${x1} = 2, also <b>${PT("S₁",2,0,0)}</b><br>${x1} = ${x3} = 0: 2${x2} = 6 ⇒ ${x2} = 3, also <b>${PT("S₂",0,3,0)}</b><br>${x1} = ${x2} = 0: 0 = 6, falsch ⇒ kein S₃<br>Hier: 2 Spurpunkte, E ist parallel zur ${x3}-Achse.`],
+        ["2. Spannvektoren",`${VV("S₁S₂",C.sp1)} = ${VB([2,0,0],[0,3,0],C.sp1)}<br>Richtung der ${x3}-Achse: ${cv(0,0,1)}`],
+        ["3. Parameterform",`Stützvektor, z. B. ${VV("OS₁",C.sv)}:<br><b>E: ${VV("x")} = ${cv(2,0,0)} + r · ${cv(-2,3,0)} + s · ${cv(0,0,1)}</b>`]
+      ],
+      probe:`Probe: Beide Spannvektoren stehen senkrecht auf ${VV("n")} = ${cv(3,2,0)}: −6 + 6 + 0 = 0 ✓; 0 + 0 + 0 = 0 ✓`,
+      v3d:{rows:["E: 3x1 + 2x2 = 6"],sel:["E",""],task:"toparam"}}
+  });}
+  /* Fall 3: ein Spurpunkt (E parallel zur x1x2-Ebene); Benjamin 11.12.: eigener Fall, z. B. x3 = 5 */
+  {const S3=M(0,0,3),R=[M(0,0,3),M(5,0,3),M(5,5,3),M(0,5,3)];
+  P({...base,id:"kpf3",given:`E: n₃${x3} = b (nur ${x3})`,title:"Koordinatenform → Parameterform: 1 Spurpunkt",var:"1 Spurpunkt",
+    els:[axes("ax",[6,6,4.5]),
+      solid("fill",[R],C.pfill,{op:.5,stroke:C.plane}),
+      pt("S3",S3,C.help,L("S_3",-18,-6)),
+      arr("sv",O,S3,C.sv,{w:2.6,lab:L("OS_3",-22,0,{vec:1,at:"m"})}),
+      arr("u",S3,M(2,0,3),C.sp1,{w:5,lab:L("u",-14,10,{vec:1,at:"m"})}),
+      arr("v",S3,M(0,2,3),C.sp2,{w:5,lab:L("v",0,-16,{vec:1,at:"m"})})],
+    steps:[
+      {show:["ax","fill"],t:`Gegeben ist eine Ebene E in Koordinatenform, in der nur ${x3} vorkommt. Bestimme eine Parameterform von E.<br><b>Was ist gesucht?</b>`},
+      {t:t1("OS₃")},
+      {show:["S3"],t:`<b>Spurpunkte berechnen:</b> je zwei Koordinaten 0 setzen. Nur S₃ existiert, also gibt es <b>1 Spurpunkt</b>. E ist parallel zur ${x1}${x2}-Ebene.`},
+      {show:["sv","u","v"],h:"Ergebnis",t:`Stützvektor, z. B. ${VV("OS₃",C.sv)}; Spannvektoren sind die Richtungen der ${x1}- und der ${x2}-Achse:<br><b>E: ${VV("x")} = ${VV("OS₃",C.sv)} + r · ${cv(1,0,0)} + s · ${cv(0,1,0)}</b>`}
+    ],
+    ex:{task:`Bestimme eine Parameterform der Ebene E: ${x3} = 5.`,
+      steps:[
+        ["1. Spurpunkte (je zwei Koordinaten 0)",`${x1} = ${x2} = 0: ${x3} = 5, also <b>${PT("S₃",0,0,5)}</b><br>${x2} = ${x3} = 0 bzw. ${x1} = ${x3} = 0: 0 = 5, falsch ⇒ kein S₁, kein S₂<br>Hier: 1 Spurpunkt, E ist parallel zur ${x1}${x2}-Ebene.`],
+        ["2. Spannvektoren",`Richtungen der ${x1}- und der ${x2}-Achse: ${cv(1,0,0)} und ${cv(0,1,0)}`],
+        ["3. Parameterform",`Stützvektor, z. B. ${VV("OS₃",C.sv)}:<br><b>E: ${VV("x")} = ${cv(0,0,5)} + r · ${cv(1,0,0)} + s · ${cv(0,1,0)}</b>`]
+      ],
+      probe:`Probe: Jeder Punkt (r | s | 5) erfüllt ${x3} = 5 ✓`,
+      v3d:{rows:["E: x3 = 5"],sel:["E",""],task:"toparam"}}
+  });}
 })();
 
 /* N4 Punktprobe (Gerade / Ebene) */
@@ -2068,12 +2132,12 @@ const EBG=(()=>{
       pt("P",Pq,C.black,L("P",8,-14))
     ],
     steps:[
-      {show:["g","sv","v","O","R","P"],t:`Gegeben sind eine Gerade g und ein Punkt P. Prüfe, ob P auf g liegt.<br><b>Was ist gesucht?</b>`},
+      {show:["g","sv","v","O","R","P"],t:`Gegeben sind eine Gerade g und ein Punkt P. Untersuche, ob P auf g liegt.<br><b>Was ist gesucht?</b>`},
       {show:["sought"],t:`Gesucht ist, ob man P mit der Geradengleichung erreicht, also ob es ein passendes t gibt.`},
       {show:["tv"],t:`Den Ortsvektor von P für ${VV("x")} einsetzen: ${VV("OP",C.sv)} = ${VV("p",C.sv)} + t · ${VV("u",C.dir)}. Das sind <b>drei Gleichungen</b> (eine pro Zeile), jede nach t auflösen.`},
       {hide:["sought"],h:"Ergebnis",t:`<b>Immer dasselbe t:</b> P liegt auf g.<br><b>Verschiedene t:</b> P liegt nicht auf g.`}
     ],
-    ex:{task:`Prüfe, ob ${PT("P",5,0,6)} und ${PT("Q",3,1,4)} auf g: ${VV("x")} = ${cv(1,2,0)} + t · ${cv(2,-1,3)} liegen.`,
+    ex:{task:`Untersuche, ob ${PT("P",5,0,6)} und ${PT("Q",3,1,4)} auf g: ${VV("x")} = ${cv(1,2,0)} + t · ${cv(2,-1,3)} liegen.`,
       steps:[
         ["Punkt P",`${cv(5,0,6)} = ${cv(1,2,0)} + t · ${cv(2,-1,3)}<br>${LG([["I","5","=","1 + 2t","⇒ t = 2"],["II","0","=","2 − t","⇒ t = 2"],["III","6","=","3t","⇒ t = 2"]])}<br>Immer t = 2: <b>P liegt auf g.</b>`],
         ["Punkt Q",`${cv(3,1,4)} = ${cv(1,2,0)} + t · ${cv(2,-1,3)}<br>${LG([["I","3","=","1 + 2t","⇒ t = 1"],["II","1","=","2 − t","⇒ t = 1"],["III","4","=","3t",`⇒ t = ${FR(4,3)}`]])}<br>Verschiedene t: <b>Q liegt nicht auf g.</b>`]
@@ -2091,15 +2155,15 @@ const EBG=(()=>{
       pt("P",Pe,C.goal,L("P",8,-14))
     ],
     steps:[
-      {show:["E","O","P"],t:`Gegeben sind eine Ebene E in Koordinatenform und ein Punkt P. Prüfe, ob P in E liegt.<br><b>Was ist gesucht?</b>`},
+      {show:["E","O","P"],t:`Gegeben sind eine Ebene E in Koordinatenform und ein Punkt P. Untersuche, ob P in E liegt.<br><b>Was ist gesucht?</b>`},
       {show:["sought"],t:`Gesucht ist, ob die Koordinaten von P die Gleichung von E erfüllen.`},
       {t:`Die Koordinaten von P für ${x1}, ${x2}, ${x3} in die Koordinatenform <b>einsetzen</b> und ausrechnen.`},
       {hide:["sought"],h:"Ergebnis",t:`<b>Wahre Aussage</b> (z. B. 7 = 7): P liegt in E.<br><b>Falsche Aussage</b> (z. B. 8 = 7): P liegt nicht in E.`}
     ],
-    ex:{task:`Prüfe, ob ${PT("P",1,1,2)} und ${PT("Q",3,1,1)} in der Ebene E: 2${x1} − ${x2} + 3${x3} = 7 liegen.`,
+    ex:{task:`Untersuche, ob ${PT("P",1,1,2)} und ${PT("Q",3,1,1)} in der Ebene E: 2${x1} − ${x2} + 3${x3} = 7 liegen.`,
       steps:[
-        ["Punkt P",`${EQ(`E: 2${x1} − ${x2} + 3${x3} = 7`)}2 · 1 − 1 + 3 · 2 = 7 ⇒ 7 = 7, wahr: <b>P liegt in E.</b>`],
-        ["Punkt Q",`${EQ(`E: 2${x1} − ${x2} + 3${x3} = 7`)}2 · 3 − 1 + 3 · 1 = 8 ⇒ 8 = 7, falsch: <b>Q liegt nicht in E.</b>`]
+        ["Punkt P",`${EQ(`E: 2${x1} − ${x2} + 3${x3} = 7`)}${PT("P",1,1,2)} einsetzen: 2 · 1 − 1 + 3 · 2 = 7 ⇒ 7 = 7, wahr: <b>P liegt in E.</b>`],
+        ["Punkt Q",`${EQ(`E: 2${x1} − ${x2} + 3${x3} = 7`)}${PT("Q",3,1,1)} einsetzen: 2 · 3 − 1 + 3 · 1 = 8 ⇒ 8 = 7, falsch: <b>Q liegt nicht in E.</b>`]
       ],
       v3d:{rows:["E: 2x1 - x2 + 3x3 = 7","P(1|1|2)","Q(3|1|1)"],sel:["P","E"]}}
   });
@@ -2113,7 +2177,7 @@ const EBG=(()=>{
   const tree=hi=>TREE([
     {t:`Sind ${u} und ${v} Vielfache voneinander?`},
     {d:1,t:`ja → Liegt Q (Stützpunkt von ${h}) auf ${g}? (Punktprobe)`},
-    {d:2,t:`ja: <b>identisch</b>`},{d:2,t:`nein: <b>parallel</b>`},
+    {d:2,t:`ja: <b>identisch</b>`},{d:2,t:`nein: <b>echt parallel</b>`},
     {d:1,t:`nein → Gleichsetzen: Hat das LGS eine Lösung?`},
     {d:2,t:`ja: <b>schneidend</b> (Schnittpunkt S)`},{d:2,t:`nein: <b>windschief</b>`}],hi);
   const mk=(id,var_,Ph,dh,hi,extra,steps3,ex)=>{
@@ -2132,7 +2196,7 @@ const EBG=(()=>{
       ],
       steps:[
         {show:["g","h","O","svg","svh","P","Q"],t:`Gegeben sind zwei Geraden ${g} und ${h}. Untersuche ihre gegenseitige Lage.<br><b>Was ist gesucht?</b>`},
-        {show:["u","v"],t:`Gesucht ist die Lage: <b>identisch, parallel, schneidend oder windschief</b>. Man entscheidet mit zwei Fragen:${tree([])}`},
+        {show:["u","v"],t:`Gesucht ist die Lage: <b>identisch, echt parallel, schneidend oder windschief</b>. Man entscheidet mit zwei Fragen:${tree([])}`},
         {t:`<b>1. Frage:</b> Sind die Richtungsvektoren ${u} und ${v} Vielfache voneinander (${u} = k · ${v})?<br>${extra.q1}`},
         {show:extra.show3||[],t:steps3},
         {h:"Ergebnis",t:`${extra.res}${tree(hi)}`}
@@ -2140,47 +2204,47 @@ const EBG=(()=>{
       ex});
   };
   /* identisch */
-  mk("lgg1","identisch",add(Pg,mul(dg,3.0)),mul(dg,-1),[0,1,2],{dash:"8 6",q1:"Ja – die Geraden haben dieselbe Richtung.",res:`Die Geraden sind <b>identisch</b>: Es ist dieselbe Gerade, nur anders beschrieben.`},
+  mk("lgg1","identisch",add(Pg,mul(dg,3.0)),mul(dg,-1),[0,1,2],{dash:"8 6",q1:"Vielfache ⇒ g und h sind echt parallel oder identisch.",res:`Die Geraden sind <b>identisch</b>: Es ist dieselbe Gerade, nur anders beschrieben.`},
     `<b>2. Frage:</b> Liegt Q (Stützpunkt von ${h}) auf ${g}? Punktprobe: Ja.`,
     {task:`Untersuche die Lage von g: ${VV("x")} = ${cv(1,0,2)} + s · ${cv(2,1,-1)} und h: ${VV("x")} = ${cv(5,2,0)} + t · ${cv(-4,-2,2)}.`,
       steps:[
-        ["1. Richtungsvektoren",ML([-4,-2,2],[2,1,-1],`${VV("v")}`,`${VV("u")}`,"parallel oder identisch")],
-        ["2. Punktprobe (5 | 2 | 0) auf g",LG([["I","5","=","1 + 2s","⇒ s = 2"],["II","2","=","s","⇒ s = 2"],["III","0","=","2 − s","⇒ s = 2"]])+`<br>Immer s = 2: Der Punkt liegt auf g. <b>g und h sind identisch.</b>`]
+        ["1. Richtungsvektoren",ML([-4,-2,2],[2,1,-1],`${VV("v")}`,`${VV("u")}`,"g und h sind echt parallel oder identisch")],
+        ["2. Punktprobe Q(5 | 2 | 0) auf g",LG([["I","5","=","1 + 2s","⇒ s = 2"],["II","2","=","s","⇒ s = 2"],["III","0","=","2 − s","⇒ s = 2"]])+`<br>Immer s = 2 ⇒ Q liegt auf g ⇒ <b>g und h sind identisch.</b>`]
       ],
       probe:`Probe: Für t = 1 liefert h den Punkt (1 | 0 | 2), den Stützpunkt von g ✓`,
       v3d:{rows:["g: x = (1|0|2) + s*(2|1|-1)","h: x = (5|2|0) + t*(-4|-2|2)"],sel:["g","h"],task:"lage"}});
   /* parallel */
   const off=[0.2,0.5,1.5];
-  mk("lgg2","parallel",add(Pg,add(off,mul(dg,0.8))),dg,[0,1,3],{q1:"Ja – die Geraden haben dieselbe Richtung.",res:`Die Geraden sind <b>parallel</b> (echt parallel): gleiche Richtung, aber kein gemeinsamer Punkt.`},
+  mk("lgg2","echt parallel",add(Pg,add(off,mul(dg,0.8))),dg,[0,1,3],{q1:"Vielfache ⇒ g und h sind echt parallel oder identisch.",res:`Die Geraden sind <b>echt parallel</b>: gleiche Richtung, kein gemeinsamer Punkt.`},
     `<b>2. Frage:</b> Liegt Q (Stützpunkt von ${h}) auf ${g}? Punktprobe: Nein.`,
     {task:`Untersuche die Lage von g: ${VV("x")} = ${cv(1,0,2)} + s · ${cv(2,1,-1)} und h: ${VV("x")} = ${cv(2,1,1)} + t · ${cv(4,2,-2)}.`,
       steps:[
-        ["1. Richtungsvektoren",ML([4,2,-2],[2,1,-1],`${VV("v")}`,`${VV("u")}`,"parallel oder identisch")],
-        ["2. Punktprobe (2 | 1 | 1) auf g",LG([["I","2","=","1 + 2s",`⇒ s = ${FR(1,2)}`],["II","1","=","s","⇒ s = 1"]])+`<br>Schon verschiedene s: Der Punkt liegt nicht auf g. <b>g und h sind parallel.</b>`]
+        ["1. Richtungsvektoren",ML([4,2,-2],[2,1,-1],`${VV("v")}`,`${VV("u")}`,"g und h sind echt parallel oder identisch")],
+        ["2. Punktprobe Q(2 | 1 | 1) auf g",LG([["I","2","=","1 + 2s",`⇒ s = ${FR(1,2)}`],["II","1","=","s","⇒ s = 1"]])+`<br>Verschiedene s ⇒ Q liegt nicht auf g ⇒ <b>g und h sind echt parallel.</b>`]
       ],
       v3d:{rows:["g: x = (1|0|2) + s*(2|1|-1)","h: x = (2|1|1) + t*(4|2|-2)"],sel:["g","h"],task:"lage"}});
   /* schneidend */
   const S=add(Pg,mul(dg,3.2)), dh=nrm([0.15,0.55,1]);
-  mk("lgg3","schneidend",add(S,mul(dh,2.0)),dh,[0,4,5],{S,ha:-3.4,hb:2.0,show3:["S"],q1:"Nein – verschiedene Richtungen.",res:`Die Geraden <b>schneiden sich</b> im Punkt S.`},
+  mk("lgg3","schneidend",add(S,mul(dh,2.0)),dh,[0,4,5],{S,ha:-3.4,hb:2.0,show3:["S"],q1:"Keine Vielfachen ⇒ g und h schneiden sich oder sind windschief.",res:`Die Geraden <b>schneiden sich</b> im Punkt S.`},
     `<b>2. Frage:</b> Gleichsetzen ${VV("p",C.sv)} + s · ${u} = ${VV("q",C.sv)} + t · ${v} und sortieren: Am Ende stehen die drei Gleichungen I, II, III untereinander. Das LGS (drei Zeilen, zwei Unbekannte) hat eine Lösung. s oder t in die Gerade einsetzen ergibt <b>S</b>.`,
     {task:`Untersuche die Lage von g: ${VV("x")} = ${cv(1,0,2)} + s · ${cv(2,1,-1)} und h: ${VV("x")} = ${cv(2,2,0)} + t · ${cv(1,-1,1)}.`,
       steps:[
-        ["1. Richtungsvektoren",ML([1,-1,1],[2,1,-1],`${VV("v")}`,`${VV("u")}`,"","nicht parallel")],
+        ["1. Richtungsvektoren",ML([1,-1,1],[2,1,-1],`${VV("v")}`,`${VV("u")}`,"","g und h schneiden sich oder sind windschief")],
         ["2. Gleichsetzen",`${cv(1,0,2)} + s · ${cv(2,1,-1)} = ${cv(2,2,0)} + t · ${cv(1,-1,1)}<br>`+LG([["I","1 + 2s","=","2 + t"],["II","s","=","2 − t"],["III","2 − s","=","t"]])+`<br>Sortiert (s und t links, Zahlen rechts):<br>`+LG([["I","2s","−","t","=","1"],["II","s","+","t","=","2"],["III","−s","−","t","=","−2"]])],
-        ["3. LGS lösen",LG([["I","2s","−","t","=","1"],["II","s","+","t","=","2"],["~","I + II","3s","","","=","3","⇒ <b>s = 1</b>"],["~","In II","1","+","t","=","2","⇒ <b>t = 1</b>"]])+`<br>Probe in III: −1 − 1 = −2 ✓ Lösung gefunden: <b>schneidend</b>`],
+        ["3. LGS lösen",ZIEL+LG([["I","2s","−","t","=","1"],["II","s","+","t","=","2"],["~","I + II","3s","","","=","3","⇒ <b>s = 1</b>"],["~","In II","1","+","t","=","2","⇒ <b>t = 1</b>"]])+`<br>Probe in III: −1 − 1 = −2 ✓ ⇒ <b>g und h schneiden sich</b>`],
         ["4. Schnittpunkt",`s = 1 in g: ${VV("OS",C.goal)} = ${cv(1,0,2)} + 1 · ${cv(2,1,-1)} = ${cv(3,1,1)}, also <b>${PT("S",3,1,1)}</b>`]
       ],
       probe:`Probe: t = 1 in h: ${cv(2,2,0)} + ${cv(1,-1,1)} = ${cv(3,1,1)} ✓`,
       v3d:{rows:["g: x = (1|0|2) + s*(2|1|-1)","h: x = (2|2|0) + t*(1|-1|1)"],sel:["g","h"],task:"lage"}});
   /* windschief */
   const offw=mul(nrm(cross(dg,dh)),-1.3);
-  mk("lgg4","windschief",add(add(S,mul(dh,2.0)),offw),dh,[0,4,6],{ha:-3.4,hb:2.0,q1:"Nein – verschiedene Richtungen.",res:`Die Geraden sind <b>windschief</b>: Sie schneiden sich nicht und sind nicht parallel.`},
+  mk("lgg4","windschief",add(add(S,mul(dh,2.0)),offw),dh,[0,4,6],{ha:-3.4,hb:2.0,q1:"Keine Vielfachen ⇒ g und h schneiden sich oder sind windschief.",res:`Die Geraden sind <b>windschief</b>: verschiedene Richtungen, kein gemeinsamer Punkt.`},
     `<b>2. Frage:</b> Gleichsetzen ${VV("p",C.sv)} + s · ${u} = ${VV("q",C.sv)} + t · ${v} und sortieren: Am Ende stehen die drei Gleichungen I, II, III untereinander. Das LGS hat <b>keine</b> Lösung (Widerspruch in einer Zeile).`,
     {task:`Untersuche die Lage von g: ${VV("x")} = ${cv(1,0,2)} + s · ${cv(2,1,-1)} und h: ${VV("x")} = ${cv(2,2,1)} + t · ${cv(1,-1,1)}.`,
       steps:[
-        ["1. Richtungsvektoren",ML([1,-1,1],[2,1,-1],`${VV("v")}`,`${VV("u")}`,"","nicht parallel")],
+        ["1. Richtungsvektoren",ML([1,-1,1],[2,1,-1],`${VV("v")}`,`${VV("u")}`,"","g und h schneiden sich oder sind windschief")],
         ["2. Gleichsetzen",`${cv(1,0,2)} + s · ${cv(2,1,-1)} = ${cv(2,2,1)} + t · ${cv(1,-1,1)}<br>`+LG([["I","1 + 2s","=","2 + t"],["II","s","=","2 − t"],["III","2 − s","=","1 + t"]])+`<br>Sortiert (s und t links, Zahlen rechts):<br>`+LG([["I","2s","−","t","=","1"],["II","s","+","t","=","2"],["III","−s","−","t","=","−1"]])],
-        ["3. LGS lösen",LG([["I","2s","−","t","=","1"],["II","s","+","t","=","2"],["~","I + II","3s","","","=","3","⇒ <b>s = 1</b>"],["~","In II","1","+","t","=","2","⇒ <b>t = 1</b>"]])+`<br>Probe in III: −1 − 1 = −2 ≠ −1, <b>Widerspruch</b>: windschief`]
+        ["3. LGS lösen",ZIEL+LG([["I","2s","−","t","=","1"],["II","s","+","t","=","2"],["~","I + II","3s","","","=","3","⇒ <b>s = 1</b>"],["~","In II","1","+","t","=","2","⇒ <b>t = 1</b>"]])+`<br>Probe in III: −1 − 1 = −2 ≠ −1, Widerspruch ⇒ <b>g und h sind windschief</b>`]
       ],
       v3d:{rows:["g: x = (1|0|2) + s*(2|1|-1)","h: x = (2|2|1) + t*(1|-1|1)"],sel:["g","h"],task:"lage"}});
 })();
@@ -2191,8 +2255,8 @@ const EBG=(()=>{
   const O=[3.6,-2.9,-1.5], g=K("g",C.line), E=K("E",C.plane);
   const tree=hi=>TREE([{t:`Zuerst ${VV("n",C.n)} und ${VV("v",C.dirB)} betrachten: ${VV("n",C.n)} · ${VV("v",C.dirB)} berechnen.`},
     {d:1,t:`${VV("n",C.n)} · ${VV("v",C.dirB)} ≠ 0: <b>schneidend</b> (Schnittpunkt S: ${x1}, ${x2}, ${x3} aus ${g} in ${E} einsetzen)`},
-    {d:1,t:`${VV("n",C.n)} · ${VV("v",C.dirB)} = 0: ${g} ist parallel zu ${E} oder liegt in ${E}. Punktprobe mit dem Stützpunkt P:`},
-    {d:2,t:`P liegt nicht in ${E}: <b>parallel</b>`},{d:2,t:`P liegt in ${E}: <b>${g} liegt in ${E}</b>`}],hi);
+    {d:1,t:`${VV("n",C.n)} · ${VV("v",C.dirB)} = 0: ${g} ist echt parallel zu ${E} oder liegt in ${E}. Punktprobe mit dem Stützpunkt P:`},
+    {d:2,t:`P liegt nicht in ${E}: <b>echt parallel</b>`},{d:2,t:`P liegt in ${E}: <b>${g} liegt in ${E}</b>`}],hi);
   const ET=`E: 2${x1} + ${x2} − 2${x3} = 3`;
   const mk=(id,var_,R,dg,hi,res,extra,ex)=>{
     P({id,given:`${E} in Koordinatenform, ${g}: ${VV("x")} = ${VV("p",C.sv)} + t · ${VV("v",C.dirB)}`,group:"Lagebeziehungen",title:"Lage Gerade – Ebene: "+var_,goal:"Lage von g und E",var:var_,...fam,
@@ -2208,8 +2272,8 @@ const EBG=(()=>{
       ],
       steps:[
         {show:["E","g","O","sv","v","P"],t:`Gegeben sind eine Ebene ${E} in Koordinatenform und eine Gerade ${g}. Untersuche die gegenseitige Lage.<br><b>Was ist gesucht?</b>`},
-        {t:`Gesucht ist, ob ${g} die Ebene <b>schneidet</b>, <b>parallel</b> zu ihr ist oder <b>in ihr liegt</b>.`},
-        {show:["nP"],t:`<b>Zuerst ${VV("n",C.n)} und ${VV("v",C.dirB)} betrachten:</b> Ist ${VV("n",C.n)} · ${VV("v",C.dirB)} = 0, steht ${VV("v",C.dirB)} senkrecht auf ${VV("n",C.n)}. Dann läuft ${g} parallel zu ${E} oder liegt in ${E}, und eine Punktprobe mit P entscheidet. Ist ${VV("n",C.n)} · ${VV("v",C.dirB)} ≠ 0, schneidet ${g} die Ebene in genau einem Punkt S.`},
+        {t:`Gesucht ist, ob ${g} die Ebene <b>schneidet</b>, <b>echt parallel</b> zu ihr ist oder <b>in ihr liegt</b>.`},
+        {show:["nP"],t:`<b>Zuerst ${VV("n",C.n)} · ${VV("v",C.dirB)} berechnen:</b><br>${VV("n",C.n)} · ${VV("v",C.dirB)} ≠ 0 ⇒ ${g} schneidet ${E} (genau ein Punkt S).<br>${VV("n",C.n)} · ${VV("v",C.dirB)} = 0 ⇒ ${g} ist echt parallel zu ${E} oder liegt in ${E}. Dann entscheidet die Punktprobe mit P.`},
         {show:extra.D?["D"]:[],h:"Ergebnis",t:`${res}${tree(hi)}`}
       ],
       ex});
@@ -2217,22 +2281,22 @@ const EBG=(()=>{
   const D=[0.4,0.3,0], dgS=nrm([0.9,0.55,1.3]);
   mk("lge1","schneidend",add(D,mul(dgS,2.3)),dgS,[0,1],`${VV("n",C.n)} · ${VV("v",C.dirB)} ≠ 0: ${g} <b>schneidet</b> ${E} im Punkt S.`,{D,a:-4.9,b:1.3},
     {task:`Untersuche die Lage von g: ${VV("x")} = ${cv(1,3,4)} + t · ${cv(1,-1,2)} und ${ET}.`,
-      steps:[["1. n · v",`${VV("n")} · ${VV("v")} = ${cv(2,1,-2)} · ${cv(1,-1,2)} = 2 − 1 − 4 = −3 ≠ 0: <b>schneidend</b>`],
+      steps:[["1. n · v",`${VV("n")} · ${VV("v")} = ${cv(2,1,-2)} · ${cv(1,-1,2)} = 2 − 1 − 4 = −3 ≠ 0 ⇒ <b>g schneidet E</b>`],
         ["2. Schnittpunkt",`Aus g ablesen: ${x1} = 1 + t, ${x2} = 3 − t, ${x3} = 4 + 2t. In E einsetzen:${EQ(ET)}2 · (1 + t) + (3 − t) − 2 · (4 + 2t) = 3<br>−3 − 3t = 3 ⇒ <b>t = −2</b>`],
         ["3. t in g einsetzen",`${VV("OS",C.goal)} = ${cv(1,3,4)} + (−2) · ${cv(1,-1,2)} = ${cv(-1,5,0)}, also <b>${PT("S",-1,5,0)}</b>`]],
       probe:`Probe: S in E: 2 · (−1) + 5 − 0 = 3 ✓`,
       v3d:{rows:["E: 2x1 + x2 - 2x3 = 3","g: x = (1|3|4) + t*(1|-1|2)"],sel:["g","E"],task:"lage"}});
   const dgP=nrm([1,0.3,0]);
-  mk("lge2","parallel",[-1.6,-0.6,1.4],dgP,[0,2,3],`${VV("n",C.n)} · ${VV("v",C.dirB)} = 0 und P liegt nicht in ${E}: ${g} ist <b>parallel</b> zu ${E} und hat keinen Punkt mit ${E} gemeinsam.`,{a:-1.2,b:4.2},
+  mk("lge2","echt parallel",[-1.6,-0.6,1.4],dgP,[0,2,3],`${VV("n",C.n)} · ${VV("v",C.dirB)} = 0 und P liegt nicht in ${E}: ${g} ist <b>echt parallel</b> zu ${E} (kein gemeinsamer Punkt).`,{a:-1.2,b:4.2},
     {task:`Untersuche die Lage von g: ${VV("x")} = ${cv(1,1,1)} + t · ${cv(1,0,1)} und ${ET}.`,
-      steps:[["1. n · v",`${VV("n")} · ${VV("v")} = ${cv(2,1,-2)} · ${cv(1,0,1)} = 2 + 0 − 2 = 0: parallel oder in E`],
-        ["2. Punktprobe mit P(1 | 1 | 1)",`${EQ(ET)}2 · 1 + 1 − 2 · 1 = 1 ≠ 3: P liegt nicht in E, also <b>parallel</b>`]],
+      steps:[["1. n · v",`${VV("n")} · ${VV("v")} = ${cv(2,1,-2)} · ${cv(1,0,1)} = 2 + 0 − 2 = 0 ⇒ g ist echt parallel zu E oder liegt in E`],
+        ["2. Punktprobe mit P(1 | 1 | 1)",`${EQ(ET)}2 · 1 + 1 − 2 · 1 = 1 ≠ 3 ⇒ P liegt nicht in E ⇒ <b>g ist echt parallel zu E</b>`]],
       probe:`Zusatz: Einsetzen von ${x1} = 1 + t, ${x2} = 1, ${x3} = 1 + t in E ergibt 2 · (1 + t) + 1 − 2 · (1 + t) = 3 ⇒ 1 = 3, falsch: kein gemeinsamer Punkt ✓`,
       v3d:{rows:["E: 2x1 + x2 - 2x3 = 3","g: x = (1|1|1) + t*(1|0|1)"],sel:["g","E"],task:"lage"}});
   mk("lge3","in der Ebene",[-1.6,0.6,0],dgP,[0,2,4],`${VV("n",C.n)} · ${VV("v",C.dirB)} = 0 und P liegt in ${E}: Jeder Punkt von ${g} liegt in ${E}, also <b>liegt ${g} in ${E}</b>.`,{a:-1.2,b:4.2},
     {task:`Untersuche die Lage von g: ${VV("x")} = ${cv(1,1,0)} + t · ${cv(1,0,1)} und ${ET}.`,
-      steps:[["1. n · v",`${VV("n")} · ${VV("v")} = ${cv(2,1,-2)} · ${cv(1,0,1)} = 2 + 0 − 2 = 0: parallel oder in E`],
-        ["2. Punktprobe mit P(1 | 1 | 0)",`${EQ(ET)}2 · 1 + 1 − 2 · 0 = 3 = 3: P liegt in E, also <b>g liegt in E</b>`]],
+      steps:[["1. n · v",`${VV("n")} · ${VV("v")} = ${cv(2,1,-2)} · ${cv(1,0,1)} = 2 + 0 − 2 = 0 ⇒ g ist echt parallel zu E oder liegt in E`],
+        ["2. Punktprobe mit P(1 | 1 | 0)",`${EQ(ET)}2 · 1 + 1 − 2 · 0 = 3 ✓ ⇒ P liegt in E ⇒ <b>g liegt in E</b>`]],
       probe:`Zusatz: Einsetzen von ${x1} = 1 + t, ${x2} = 1, ${x3} = t in E ergibt 2 · (1 + t) + 1 − 2t = 3 ⇒ 3 = 3, immer wahr ✓`,
       v3d:{rows:["E: 2x1 + x2 - 2x3 = 3","g: x = (1|1|0) + t*(1|0|1)"],sel:["g","E"],task:"lage"}});
 })();
@@ -2244,7 +2308,7 @@ const EBG=(()=>{
   const E1t=K("E₁",C.plane), E2t=K("E₂",C.plane2), n1=VV("n₁",C.n), n2=VV("n₂",C.dirB);
   const tree=hi=>TREE([{t:`Gibt es ein k mit ${n2} = k · ${n1} (Vielfache)?`},
     {d:1,t:`ja → Punktprobe: Liegt ein Punkt von ${E1t} auch in ${E2t}?`},
-    {d:2,t:`ja: <b>identisch</b>`},{d:2,t:`nein: <b>parallel</b>`},
+    {d:2,t:`ja: <b>identisch</b>`},{d:2,t:`nein: <b>echt parallel</b>`},
     {d:1,t:`nein: <b>schneidend</b> (Schnittgerade, siehe „Schnittgerade zweier Ebenen“)`}],hi);
   const E1=rectXY(-3,3,-2.2,2.2,0);
   const al=38*Math.PI/180, ca=Math.cos(al), sa=Math.sin(al), nE2=[-sa,0,ca];
@@ -2262,27 +2326,27 @@ const EBG=(()=>{
       ],
       steps:[
         {show:["E1","E2","O"],t:`Gegeben sind zwei Ebenen ${E1t} und ${E2t} in Koordinatenform. Untersuche ihre gegenseitige Lage.<br><b>Was ist gesucht?</b>`},
-        {show:["n1","n2"],t:`Gesucht ist, ob die Ebenen <b>identisch</b>, <b>parallel</b> sind oder sich <b>schneiden</b>.`},
+        {show:["n1","n2"],t:`Gesucht ist, ob die Ebenen <b>identisch</b> oder <b>echt parallel</b> sind oder sich <b>schneiden</b>.`},
         {t:`<b>1. Frage:</b> Normalenvektoren ablesen (die Zahlen vor ${x1}, ${x2}, ${x3}). Gibt es ein k mit ${n2} = k · ${n1}?`},
         {t:q2},
         {h:"Ergebnis",t:`${res}${tree(hi)}`}
       ],
       ex});
   };
-  mk("lee1","identisch",E1,[[1.3,0.8,0],[1.3,0.8,1.3]],[0,1,2],`Ja, Vielfache. <b>2. Frage:</b> Einen Punkt von ${E1t} bestimmen (zwei Koordinaten wählen, die dritte ausrechnen) und in ${E2t} einsetzen. Die Gleichung stimmt.`,`Die Ebenen sind <b>identisch</b>: Beide Gleichungen beschreiben dieselbe Ebene.`,
+  mk("lee1","identisch",E1,[[1.3,0.8,0],[1.3,0.8,1.3]],[0,1,2],`Vielfache ⇒ ${E1t} und ${E2t} sind echt parallel oder identisch.<br><b>2. Frage:</b> Punkt von ${E1t} (z. B. zwei Koordinaten 0 setzen) in ${E2t} einsetzen. Die Gleichung stimmt.`,`Die Ebenen sind <b>identisch</b>: Beide Gleichungen beschreiben dieselbe Ebene.`,
     {task:`Untersuche die Lage von ${ET1} und E₂: 2${x1} + 4${x2} − 2${x3} = 8.`,
-      steps:[["1. Normalenvektoren",ML([2,4,-2],[1,2,-1],`${VV("n")}₂`,`${VV("n")}₁`,"parallel oder identisch")],["2. Punktprobe",`Punkt von E₁: ${x2} = 0, ${x3} = 0 ⇒ ${x1} = 4, also P(4 | 0 | 0).<br>In E₂: 2 · 4 + 4 · 0 − 2 · 0 = 8 = 8 ✓: P liegt auch in E₂. <b>Identisch.</b>`]],
+      steps:[["1. Normalenvektoren",ML([2,4,-2],[1,2,-1],`${VV("n")}₂`,`${VV("n")}₁`,"E₁ und E₂ sind echt parallel oder identisch")],["2. Punktprobe",`Punkt von E₁: ${x2} = 0, ${x3} = 0 ⇒ ${x1} = 4, also P(4 | 0 | 0).<br>In E₂: 2 · 4 + 4 · 0 − 2 · 0 = 8 ✓ ⇒ P liegt in E₂ ⇒ <b>E₁ und E₂ sind identisch.</b>`]],
       probe:`Zusatz: Die ganze Gleichung von E₂ ist das 2-Fache von E₁ (auch 8 = 2 · 4) ✓`,
       v3d:{rows:["E: x1 + 2x2 - x3 = 4","F: 2x1 + 4x2 - 2x3 = 8"],sel:["E","F"],task:"lage"}});
-  mk("lee2","parallel",rectXY(-3,3,-2.2,2.2,1.7),[[1.3,0.8,1.7],[1.3,0.8,3.0]],[0,1,3],`Ja, Vielfache. <b>2. Frage:</b> Einen Punkt von ${E1t} bestimmen und in ${E2t} einsetzen. Die Gleichung stimmt nicht.`,`Die Ebenen sind <b>parallel</b>: gleiche Stellung, aber kein gemeinsamer Punkt.`,
+  mk("lee2","echt parallel",rectXY(-3,3,-2.2,2.2,1.7),[[1.3,0.8,1.7],[1.3,0.8,3.0]],[0,1,3],`Vielfache ⇒ ${E1t} und ${E2t} sind echt parallel oder identisch.<br><b>2. Frage:</b> Punkt von ${E1t} in ${E2t} einsetzen. Die Gleichung stimmt nicht.`,`Die Ebenen sind <b>echt parallel</b>: gleiche Stellung, kein gemeinsamer Punkt.`,
     {task:`Untersuche die Lage von ${ET1} und E₂: 2${x1} + 4${x2} − 2${x3} = 5.`,
-      steps:[["1. Normalenvektoren",ML([2,4,-2],[1,2,-1],`${VV("n")}₂`,`${VV("n")}₁`,"parallel oder identisch")],["2. Punktprobe",`Punkt von E₁: ${x2} = 0, ${x3} = 0 ⇒ ${x1} = 4, also P(4 | 0 | 0).<br>In E₂: 2 · 4 + 4 · 0 − 2 · 0 = 8 ≠ 5: P liegt nicht in E₂. <b>Parallel.</b>`]],
+      steps:[["1. Normalenvektoren",ML([2,4,-2],[1,2,-1],`${VV("n")}₂`,`${VV("n")}₁`,"E₁ und E₂ sind echt parallel oder identisch")],["2. Punktprobe",`Punkt von E₁: ${x2} = 0, ${x3} = 0 ⇒ ${x1} = 4, also P(4 | 0 | 0).<br>In E₂: 2 · 4 + 4 · 0 − 2 · 0 = 8 ≠ 5 ⇒ P liegt nicht in E₂ ⇒ <b>E₁ und E₂ sind echt parallel.</b>`]],
       probe:`Zusatz: Die rechte Seite ist kein 2-Faches (2 · 4 = 8 ≠ 5), die Gleichungen sind also keine Vielfachen ✓`,
       v3d:{rows:["E: x1 + 2x2 - x3 = 4","F: 2x1 + 4x2 - 2x3 = 5"],sel:["E","F"],task:"lage"}});
   const q=[1.3*ca,0.3,1.3*sa];
-  mk("lee3","schneidend",E2s,[q,add(q,mul(nE2,1.3))],[0,4],`Nein, keine Vielfachen. Dann können die Ebenen nicht parallel sein.`,`Die Ebenen <b>schneiden sich</b> in einer Geraden (Schnittgerade).`,
+  mk("lee3","schneidend",E2s,[q,add(q,mul(nE2,1.3))],[0,4],`Keine Vielfachen ⇒ ${E1t} und ${E2t} schneiden sich.`,`Die Ebenen <b>schneiden sich</b> in einer Geraden (Schnittgerade).`,
     {task:`Untersuche die Lage von ${ET1} und E₂: ${x1} − ${x2} + ${x3} = 2.`,
-      steps:[["1. Normalenvektoren",ML([1,-1,1],[1,2,-1],`${VV("n")}₂`,`${VV("n")}₁`,"","<b>schneidend</b>")],["2. Schnittgerade",`Wie in „Schnittgerade zweier Ebenen“: eine Variable gleich t setzen und das LGS lösen.`]],
+      steps:[["1. Normalenvektoren",ML([1,-1,1],[1,2,-1],`${VV("n")}₂`,`${VV("n")}₁`,"","<b>E₁ und E₂ schneiden sich</b>")],["2. Schnittgerade",`Wie in „Schnittgerade zweier Ebenen“: eine Variable gleich t setzen und das LGS lösen.`]],
       v3d:{rows:["E: x1 + 2x2 - x3 = 4","F: x1 - x2 + x3 = 2"],sel:["E","F"],task:"lage"}});
 })();
 
@@ -2313,8 +2377,8 @@ const EBG=(()=>{
     ],
     ex:{task:`Berechne den Flächeninhalt des Parallelogramms ABCD mit ${PT("A",1,0,1)}, ${PT("B",3,2,1)} und ${PT("D",1,1,3)}.`,
       steps:[
-        ["Seitenvektoren",`${VV("AB")} = ${cv(2,2,0)}, ${VV("AD")} = ${cv(0,1,2)}`],
-        ["Vektorprodukt",`${VV("AB")} × ${VV("AD")} = ${cv("2 · 2 − 0 · 1","0 · 0 − 2 · 2","2 · 1 − 2 · 0")} = ${cv(4,-4,2)}`],
+        ["Seitenvektoren",`${PT("A",1,0,1)}, ${PT("B",3,2,1)}, ${PT("D",1,1,3)}:<br>${VV("AB")} = ${VB([1,0,1],[3,2,1])}<br>${VV("AD")} = ${VB([1,0,1],[1,1,3])}`],
+        ["Vektorprodukt",`${VV("AB")} × ${VV("AD")} = ${cv(2,2,0)} × ${cv(0,1,2)} = ${cv("2 · 2 − 0 · 1","0 · 0 − 2 · 2","2 · 1 − 2 · 0")} = ${cv(4,-4,2)}<br>Hier nicht kürzen: Die Länge von ${VV("AB")} × ${VV("AD")} ist der Flächeninhalt.`],
         ["Flächeninhalt",`A = |${VV("AB")} × ${VV("AD")}| = ${ABS(cv(4,-4,2))} = √(4² + (−4)² + 2²) = √36 = <b>6</b> FE`]
       ],
       probe:`Probe: ${cv(4,-4,2)} · ${VV("AB")} = 8 − 8 + 0 = 0 und ${cv(4,-4,2)} · ${VV("AD")} = 0 − 4 + 4 = 0 ✓ (senkrecht auf beiden)`}
@@ -2338,15 +2402,15 @@ const EBG=(()=>{
     steps:[
       {show:["tri","O","A","B","C"],t:`Gegeben ist ein Dreieck ABC im Raum. Berechne seinen Flächeninhalt.<br><b>Was ist gesucht?</b>`},
       {show:["sought"],t:`Gesucht ist der <b>Flächeninhalt A</b> des Dreiecks.`},
-      {show:["fill","AB","AC"],hide:["sought"],h:"Ergebnis",t:`<b>A = ½ · |${AB} × ${AC}|</b><br>${AB} und ${AC} sind die Seitenvektoren, beide beginnen in A.`},
+      {show:["fill","AB","AC"],hide:["sought"],h:"Ergebnis",t:`<b>A = ${FR(1,2)} · |${AB} × ${AC}|</b><br>${AB} und ${AC} sind die Seitenvektoren, beide beginnen in A.`},
       {show:["half","pgf"],h:"Warum gilt das?",t:`${AB} und ${AC} spannen ein <b>Parallelogramm</b> auf. Das Dreieck ist genau die <b>Hälfte</b> davon.`},
       {show:["n","r1","r2"],h:"Warum gilt das?",t:`Die Länge von ${AB} × ${AC} ist der Flächeninhalt des Parallelogramms. (Berechnen: siehe „Vektorprodukt berechnen“ in Grundlagen.)`}
     ],
     ex:{task:`Berechne den Flächeninhalt des Dreiecks ABC mit ${PT("A",1,0,1)}, ${PT("B",3,2,1)} und ${PT("C",1,1,3)}.`,
       steps:[
-        ["Seitenvektoren",`${VV("AB")} = ${cv(2,2,0)}, ${VV("AC")} = ${cv(0,1,2)}`],
-        ["Vektorprodukt",`${VV("AB")} × ${VV("AC")} = ${cv(2,2,0)} × ${cv(0,1,2)} = ${cv("2 · 2 − 0 · 1","0 · 0 − 2 · 2","2 · 1 − 2 · 0")} = ${cv(4,-4,2)}<br>${NW(`${ABS(cv(4,-4,2))} = √(4² + (−4)² + 2²) = √36 = 6`)}`],
-        ["Flächeninhalt",`A = ½ · 6 = <b>3</b> FE`]
+        ["Seitenvektoren",`${PT("A",1,0,1)}, ${PT("B",3,2,1)}, ${PT("C",1,1,3)}:<br>${VV("AB")} = ${VB([1,0,1],[3,2,1])}<br>${VV("AC")} = ${VB([1,0,1],[1,1,3])}`],
+        ["Vektorprodukt",`${VV("AB")} × ${VV("AC")} = ${cv(2,2,0)} × ${cv(0,1,2)} = ${cv("2 · 2 − 0 · 1","0 · 0 − 2 · 2","2 · 1 − 2 · 0")} = ${cv(4,-4,2)}<br>Hier nicht kürzen: Die Länge wird gebraucht.<br>${NW(`${ABS(cv(4,-4,2))} = √(4² + (−4)² + 2²) = √36 = 6`)}`],
+        ["Flächeninhalt",`A = ${FR(1,2)} · 6 = <b>3</b> FE`]
       ],
       probe:`Probe: ${VV("AB")} × ${VV("AC")} = ${cv(4,-4,2)} muss senkrecht auf beiden stehen: ${cv(4,-4,2)} · ${cv(2,2,0)} = 8 − 8 + 0 = 0 ✓ und ${cv(4,-4,2)} · ${cv(0,1,2)} = 0 − 4 + 4 = 0 ✓`}
   });
@@ -2361,7 +2425,6 @@ const DEG=Math.PI/180;
 const vAt=ph=>[Math.cos(ph*DEG),0,Math.sin(ph*DEG)];          /* Richtung senkrecht zur y-Achse */
 const nAt=ph=>[-Math.sin(ph*DEG),0,Math.cos(ph*DEG)];         /* Normale dieser Ebenen */
 const axPlane=(c,ph,a,b)=>quad(c,[0,1,0],vAt(ph),a,b);         /* Ebene, die die y-Richtung enthält */
-const opx=t=>`<span style="color:#6b7280;font-weight:600;padding-left:.6em">${t}</span>`;
 /* Zeile eines LGS: LR("I",[1,1,1],6) */
 const LGB=r=>`<div>${LG(r)}</div>`;
 const LR=(lab,c,rhs,extra)=>{const vs=[x1,x2,x3],out=[lab];let first=true;
@@ -2391,7 +2454,7 @@ const LR=(lab,c,rhs,extra)=>{const vs=[x1,x2,x3],out=[lab];let first=true;
         pt("O",O,C.black,L("O",18,6))
       ],
       steps:[
-        {show:["E1","E2","E3","O"],t:`Gegeben ist ein lineares Gleichungssystem (LGS) aus drei Gleichungen I, II, III mit den Unbekannten ${x1}, ${x2}, ${x3}. Löse das LGS.<br><b>Was ist gesucht?</b>`},
+        {show:["E1","E2","E3","O"],t:`Gegeben ist ein lineares Gleichungssystem (LGS) aus drei Gleichungen I, II, III mit den Unbekannten ${x1}, ${x2}, ${x3}. Bestimme die Lösungsmenge.<br><b>Was ist gesucht?</b>`},
         {show:G.sought,t:`Gesucht sind alle Zahlentripel (${x1} | ${x2} | ${x3}), die <b>alle drei Gleichungen zugleich</b> erfüllen.<br>Anschaulich ist jede Gleichung eine Ebene (${E1t}, ${E2t}, ${E3t}). Gesucht sind ihre <b>gemeinsamen Punkte</b>.`},
         {show:G.res,hide:G.sought,h:"Ergebnis",t:res},
         {h:"So rechnet man",t:gauss(back)},
@@ -2410,10 +2473,10 @@ const LR=(lab,c,rhs,extra)=>{const vs=[x1,x2,x3],out=[lab];let first=true;
     `Mit dem Gauß-Verfahren auf <b>Stufenform</b> bringen (∗ steht für irgendeine Zahl):${st(["∗"+x3,"∗"])}Steht in III eine Zahl ≠ 0 vor ${x3}, gibt es <b>genau eine Lösung</b>: ${x3} ausrechnen, dann rückwärts in II und I einsetzen. Die Lösung ist der <b>Schnittpunkt S</b> der drei Ebenen.`,
     `<b>2. Rückwärts einsetzen:</b> ${x3} aus III, dann ${x2} aus II, dann ${x1} aus I.`,
     `Die Umformungen ändern die Gleichungen, aber nicht ihre gemeinsamen Lösungen.<br>Anschaulich: ${E1t} und ${E2t} schneiden sich in einer Geraden (orange). Diese Gerade durchstößt ${E3t} in <b>genau einem Punkt S</b>.`,
-    {task:`Löse das LGS:${LGB([LR("I",[1,1,1],6),LR("II",[2,1,-1],1),LR("III",[1,-1,2],5)])}`,
+    {task:`Bestimme die Lösungsmenge des LGS:${LGB([LR("I",[1,1,1],6),LR("II",[2,1,-1],1),LR("III",[1,-1,2],5)])}`,
       steps:[
-        [`1. ${x1} entfernen`,`${LG([LR("I",[1,1,1],6),LR("II′",[0,-1,-3],-11,opx("(−2) · I + II")),LR("III′",[0,-2,1],-1,opx("(−1) · I + III"))])}`],
-        [`2. ${x2} entfernen`,`${LG([LR("I",[1,1,1],6),LR("II′",[0,-1,-3],-11),LR("III″",[0,0,7],21,opx("(−2) · II′ + III′"))])}<br>Stufenform, vor ${x3} steht 7 ≠ 0: genau eine Lösung.`],
+        [`1. ${x1} in II und III entfernen`,`${ZIEL}${LG([LR("I",[1,1,1],6),LR("II′",[0,-1,-3],-11,opx("(−2) · I + II")),LR("III′",[0,-2,1],-1,opx("(−1) · I + III"))])}`],
+        [`2. ${x2} in III entfernen`,`${LG([LR("I",[1,1,1],6),LR("II′",[0,-1,-3],-11),LR("III″",[0,0,7],21,opx("(−2) · II′ + III′"))])}<br>Stufenform, vor ${x3} steht 7 ≠ 0: genau eine Lösung.`],
         [`3. Rückwärts einsetzen`,`III″: 7${x3} = 21 ⇒ <b>${x3} = 3</b><br>II′: −${x2} − 9 = −11 ⇒ <b>${x2} = 2</b><br>I: ${x1} + 2 + 3 = 6 ⇒ <b>${x1} = 1</b><br>L = {(1 | 2 | 3)}: Die drei Ebenen schneiden sich im Punkt <b>S(1 | 2 | 3)</b>.`]
       ],
       probe:`Probe in den ursprünglichen Gleichungen: I: 1 + 2 + 3 = 6 ✓ II: 2 + 2 − 3 = 1 ✓ III: 1 − 2 + 6 = 5 ✓`,
@@ -2428,11 +2491,11 @@ const LR=(lab,c,rhs,extra)=>{const vs=[x1,x2,x3],out=[lab];let first=true;
   mk("lgs2","keine Lösung",g2,
     `Mit dem Gauß-Verfahren auf <b>Stufenform</b> bringen. In der letzten Zeile fallen alle Unbekannten weg:${st(["0","∗"])}Steht rechts eine Zahl ≠ 0 (z. B. 0 = 2), ist das ein <b>Widerspruch</b>. Das LGS hat <b>keine Lösung</b>: L = { }.`,
     `<b>2. Letzte Zeile ansehen:</b> Ein Widerspruch wie 0 = 2 ist immer falsch, egal welche Werte ${x1}, ${x2}, ${x3} haben. Dann ist man fertig.`,
-    `Die drei Ebenen haben <b>keinen gemeinsamen Punkt</b>. Hier schneiden sich je zwei Ebenen in einer Geraden (orange), aber die drei Geraden sind parallel – wie die Kanten eines Prismas.<br>Ein Widerspruch entsteht auch, wenn zwei der Ebenen parallel sind.`,
-    {task:`Löse das LGS:${LGB([LR("I",[1,1,1],2),LR("II",[1,2,-1],1),LR("III",[2,3,0],5)])}`,
+    `Die drei Ebenen haben <b>keinen gemeinsamen Punkt</b>. Hier schneiden sich je zwei Ebenen in einer Geraden (orange), aber die drei Geraden sind echt parallel – wie die Kanten eines Prismas.<br>Ein Widerspruch entsteht auch, wenn zwei der Ebenen echt parallel sind.`,
+    {task:`Bestimme die Lösungsmenge des LGS:${LGB([LR("I",[1,1,1],2),LR("II",[1,2,-1],1),LR("III",[2,3,0],5)])}`,
       steps:[
-        [`1. ${x1} entfernen`,`${LG([LR("I",[1,1,1],2),LR("II′",[0,1,-2],-1,opx("(−1) · I + II")),LR("III′",[0,1,-2],1,opx("(−2) · I + III"))])}`],
-        [`2. ${x2} entfernen`,`${LG([LR("I",[1,1,1],2),LR("II′",[0,1,-2],-1),LR("III″",[0,0,0],2,opx("(−1) · II′ + III′"))])}<br>III″ lautet <b>0 = 2</b>: Widerspruch.`],
+        [`1. ${x1} in II und III entfernen`,`${ZIEL}${LG([LR("I",[1,1,1],2),LR("II′",[0,1,-2],-1,opx("(−1) · I + II")),LR("III′",[0,1,-2],1,opx("(−2) · I + III"))])}`],
+        [`2. ${x2} in III entfernen`,`${LG([LR("I",[1,1,1],2),LR("II′",[0,1,-2],-1),LR("III″",[0,0,0],2,opx("(−1) · II′ + III′"))])}<br>III″ lautet <b>0 = 2</b>: Widerspruch.`],
         [`3. Ergebnis`,`Das LGS hat <b>keine Lösung</b>: L = { }. Die drei Ebenen haben keinen gemeinsamen Punkt.`]
       ],
       v3d:{rows:["E: x1 + x2 + x3 = 2","F: x1 + 2x2 - x3 = 1","G: 2x1 + 3x2 = 5"],sel:["E","F"],task:null}});
@@ -2447,10 +2510,10 @@ const LR=(lab,c,rhs,extra)=>{const vs=[x1,x2,x3],out=[lab];let first=true;
     `Mit dem Gauß-Verfahren auf <b>Stufenform</b> bringen. In der letzten Zeile fällt alles weg:${st(["0","0"])}<b>0 = 0</b> ist immer wahr. Eine Unbekannte ist frei wählbar: ${x3} = t setzen und rückwärts einsetzen. Es gibt <b>unendlich viele Lösungen</b>, sie bilden die <b>Gerade s</b>.`,
     `<b>2. Rückwärts einsetzen:</b> ${x3} = t, dann ${x2} aus II und ${x1} aus I, beide hängen von t ab. Die Lösung als Gerade schreiben.`,
     `Alle drei Ebenen enthalten <b>dieselbe Gerade s</b> – wie die Seiten eines aufgeschlagenen Buchs. Jeder Punkt von s erfüllt alle drei Gleichungen, deshalb gibt es unendlich viele Lösungen.`,
-    {task:`Löse das LGS:${LGB([LR("I",[1,1,1],2),LR("II",[1,2,-1],1),LR("III",[2,3,0],3)])}`,
+    {task:`Bestimme die Lösungsmenge des LGS:${LGB([LR("I",[1,1,1],2),LR("II",[1,2,-1],1),LR("III",[2,3,0],3)])}`,
       steps:[
-        [`1. ${x1} entfernen`,`${LG([LR("I",[1,1,1],2),LR("II′",[0,1,-2],-1,opx("(−1) · I + II")),LR("III′",[0,1,-2],-1,opx("(−2) · I + III"))])}`],
-        [`2. ${x2} entfernen`,`${LG([LR("I",[1,1,1],2),LR("II′",[0,1,-2],-1),LR("III″",[0,0,0],0,opx("(−1) · II′ + III′"))])}<br>III″ lautet <b>0 = 0</b>: immer wahr, unendlich viele Lösungen.`],
+        [`1. ${x1} in II und III entfernen`,`${ZIEL}${LG([LR("I",[1,1,1],2),LR("II′",[0,1,-2],-1,opx("(−1) · I + II")),LR("III′",[0,1,-2],-1,opx("(−2) · I + III"))])}`],
+        [`2. ${x2} in III entfernen`,`${LG([LR("I",[1,1,1],2),LR("II′",[0,1,-2],-1),LR("III″",[0,0,0],0,opx("(−1) · II′ + III′"))])}<br>III″ lautet <b>0 = 0</b>: immer wahr, unendlich viele Lösungen.`],
         [`3. Rückwärts einsetzen`,`${x3} = t<br>II′: ${x2} − 2t = −1 ⇒ <b>${x2} = −1 + 2t</b><br>I: ${x1} + (−1 + 2t) + t = 2 ⇒ <b>${x1} = 3 − 3t</b><br>${PF("s",[["3","−","3"],["−1","+","2"],["0","+","1"]],[3,-1,0],[-3,2,1])}`]
       ],
       probe:`Probe mit t = 1, also (0 | 1 | 1): I: 0 + 1 + 1 = 2 ✓ II: 0 + 2 − 1 = 1 ✓ III: 0 + 3 = 3 ✓`,
@@ -2478,13 +2541,13 @@ const LR=(lab,c,rhs,extra)=>{const vs=[x1,x2,x3],out=[lab];let first=true;
       {show:["E1","E2","E3","O"],t:`Gegeben ist ein LGS, in dem ein Parameter a vorkommt. Untersuche, für welche Werte von a das LGS genau eine Lösung, keine Lösung oder unendlich viele Lösungen hat.<br><b>Was ist gesucht?</b>`},
       {t:`Gesucht ist eine <b>Fallunterscheidung</b> nach a. Anschaulich: Mit a ändert sich eine der Ebenen (hier ${E3t}), sie dreht sich. Je nach Lage von ${E3t} gibt es einen, keinen oder unendlich viele gemeinsame Punkte.`},
       {show:["S"],vars:{wob:0},h:"Ergebnis",t:`Gauß-Verfahren wie immer, a einfach mitschreiben. Am Ende steht in der letzten Zeile:<br><b>(Term mit a) · ${x3} = Zahl</b><br>• Term ≠ 0: <b>genau eine Lösung</b><br>• Term = 0 und rechts ≠ 0: <b>keine Lösung</b> (Widerspruch)<br>• Term = 0 und rechts = 0: <b>unendlich viele Lösungen</b>`},
-      {hide:["S"],vars:{ps:0},h:"So rechnet man",t:`Zuerst die Werte von a bestimmen, für die der Term vor ${x3} null wird (Term = 0 lösen). Nur für diese Werte kann es keine oder unendlich viele Lösungen geben. Für alle anderen a gibt es genau eine Lösung.<br>In der Skizze: Für diesen Wert von a ist ${E3t} parallel zur orangen Geraden – kein gemeinsamer Punkt.`},
-      {show:["s"],vars:{ps:52},h:"Warum gilt das?",t:`${E1t} und ${E2t} schneiden sich in der Geraden s (orange). Meist durchstößt ${E3t} diese Gerade in genau einem Punkt S. Nur für besondere Werte von a ist ${E3t} parallel zu s (keine Lösung) oder enthält s (unendlich viele Lösungen).`}
+      {hide:["S"],vars:{ps:0},h:"So rechnet man",t:`Zuerst die Werte von a bestimmen, für die der Term vor ${x3} null wird (Term = 0 lösen). Nur für diese Werte kann es keine oder unendlich viele Lösungen geben. Für alle anderen a gibt es genau eine Lösung.<br>In der Skizze: Für diesen Wert von a ist ${E3t} echt parallel zur orangen Geraden – kein gemeinsamer Punkt.`},
+      {show:["s"],vars:{ps:52},h:"Warum gilt das?",t:`${E1t} und ${E2t} schneiden sich in der Geraden s (orange). Meist durchstößt ${E3t} diese Gerade in genau einem Punkt S. Nur für besondere Werte von a ist ${E3t} echt parallel zu s (keine Lösung) oder enthält s (unendlich viele Lösungen).`}
     ],
-    ex:{task:`Für welche Werte von a hat das LGS genau eine Lösung, keine Lösung oder unendlich viele Lösungen?${LGB([LR("I",[1,1,1],2),LR("II",[1,2,-1],1),["III",`2${x1}`,"+",`3${x2}`,"+",`a${x3}`,"=","5"]])}`,
+    ex:{task:`Untersuche, für welche Werte von a das LGS genau eine Lösung, keine Lösung oder unendlich viele Lösungen hat:${LGB([LR("I",[1,1,1],2),LR("II",[1,2,-1],1),["III",`2${x1}`,"+",`3${x2}`,"+",`a${x3}`,"=","5"]])}`,
       steps:[
-        [`1. ${x1} entfernen`,`${LG([LR("I",[1,1,1],2),LR("II′",[0,1,-2],-1,opx("(−1) · I + II")),["III′","","",`${x2}`,"+",`(a − 2)${x3}`,"=","1",opx("(−2) · I + III")]])}`],
-        [`2. ${x2} entfernen`,`${LG([LR("I",[1,1,1],2),LR("II′",[0,1,-2],-1),["III″","","","","",`a · ${x3}`,"=","2",opx("(−1) · II′ + III′")]])}<br>Vor ${x3} steht (a − 2) + 2 = a.`],
+        [`1. ${x1} in II und III entfernen`,`${ZIEL}${LG([LR("I",[1,1,1],2),LR("II′",[0,1,-2],-1,opx("(−1) · I + II")),["III′","","",`${x2}`,"+",`(a − 2)${x3}`,"=","1",opx("(−2) · I + III")]])}`],
+        [`2. ${x2} in III entfernen`,`${LG([LR("I",[1,1,1],2),LR("II′",[0,1,-2],-1),["III″","","","","",`a · ${x3}`,"=","2",opx("(−1) · II′ + III′")]])}<br>Vor ${x3} steht (a − 2) + 2 = a.`],
         [`3. Fallunterscheidung`,`<b>a ≠ 0:</b> ${x3} = ${FR(2,"a")}, genau eine Lösung.<br><b>a = 0:</b> III″ lautet 0 = 2, Widerspruch: keine Lösung.<br>Unendlich viele Lösungen gibt es für kein a, weil rechts 2 ≠ 0 steht.`]
       ],
       probe:`Probe mit a = 1: ${x3} = 2, II′: ${x2} − 4 = −1 ⇒ ${x2} = 3, I: ${x1} = 2 − 3 − 2 = −3.<br>In III: 2 · (−3) + 3 · 3 + 1 · 2 = 5 ✓`,
@@ -2550,21 +2613,21 @@ const FAMPH=[-40,45,100,150];
         ["Skalarprodukt = 0",`${cv(1,"a",1)} · ${cv(2,-1,1)} = 2 − a + 1 = 3 − a<br>3 − a = 0 ⇒ <b>a = 3</b><br>E<sub>3</sub>: ${x1} + 3${x2} + ${x3} = 5 steht senkrecht auf F.`]
       ],
       v3d:{rows:["a = 1","E_a: x1 + a*x2 + x3 = 2 + a","F: 2x1 - x2 + x3 = 4"],sel:["E_a","F"],task:"sorth"}});
-  /* Fall 3: E_k parallel zu F */
+  /* Fall 3: E_k echt parallel zu F */
   const phF=140, cF=mul(nAt(phF),-1.7), Qk=add(mul(vAt(phF),0.9),[0,-1.2,0]), QF=add(cF,add(mul(vAt(phF),0.9),[0,-1.2,0]));
-  mk("sch3","Eₐ parallel zu F",`Ebenenschar ${K("E<sub>a</sub>",C.plane)}, Ebene ${K("F",C.plane2)}`,{
+  mk("sch3","Eₐ echt parallel zu F",`Ebenenschar ${K("E<sub>a</sub>",C.plane)}, Ebene ${K("F",C.plane2)}`,{
     els:[pln("F",axPlane(cF,phF,2.0,1.9),C.plane2,C.pfill2,{fop:.4,lab:L("F",0,0,{at:add(cF,add(mul(vAt(phF),-1.9),[0,-2.0,0]))})}),
       arr("nk",Qk,add(Qk,mul(nAt(phF),1.1)),C.n,{w:5,halo:1,lab:L("n_a",20,0,{vec:1,at:"b"})}),
       arr("nF",QF,add(QF,mul(nAt(phF),1.1)),C.dirB,{w:5,halo:1,lab:L("n_F",20,0,{vec:1,at:"b"})})],given:["F"],
-    task:`Bestimme a so, dass ${Ek} parallel zur Ebene ${F} ist.`,
-    goal:`Gesucht ist der Wert von a, für den ${Ek} <b>parallel zu ${F}</b> ist (und nicht mit ${F} zusammenfällt).`,
+    task:`Bestimme a so, dass ${Ek} echt parallel zur Ebene ${F} ist.`,
+    goal:`Gesucht ist der Wert von a, für den ${Ek} <b>echt parallel zu ${F}</b> ist.`,
     ph:phF,res:["nk","nF"],
-    result:`${Ek} ∥ ${F} genau dann, wenn die <b>Normalenvektoren Vielfache</b> voneinander sind:<br><b>${nk} = k · ${nF}</b><br>Zeilenweise vergleichen: aus einer Zeile k, aus einer anderen a. Danach eine <b>Punktprobe</b> mit einem Punkt von ${F}: Liegt er nicht in ${Ek}, sind die Ebenen parallel (nicht identisch).`,
-    whyT:`Parallele Ebenen haben dieselbe Stellung, also zeigen ihre Normalenvektoren in dieselbe (oder die genau entgegengesetzte) Richtung. Liegt außerdem ein Punkt von ${F} in ${Ek}, wären die Ebenen sogar identisch.`},
-    {task:`Gegeben ist die Ebenenschar ${SCH_T} und die Ebene F: 2${x1} + 4${x2} + 2${x3} = 1. Bestimme a so, dass E<sub>a</sub> parallel zu F ist.`,
+    result:`${Ek} ∥ ${F} genau dann, wenn die <b>Normalenvektoren Vielfache</b> voneinander sind:<br><b>${nk} = k · ${nF}</b><br>Zeilenweise vergleichen: aus einer Zeile k, aus einer anderen a. Danach eine <b>Punktprobe</b> mit einem Punkt von ${F}: Liegt er nicht in ${Ek}, sind die Ebenen echt parallel.`,
+    whyT:`Echt parallele Ebenen haben dieselbe Stellung, also zeigen ihre Normalenvektoren in dieselbe (oder die genau entgegengesetzte) Richtung. Liegt außerdem ein Punkt von ${F} in ${Ek}, wären die Ebenen sogar identisch.`},
+    {task:`Gegeben ist die Ebenenschar ${SCH_T} und die Ebene F: 2${x1} + 4${x2} + 2${x3} = 1. Bestimme a so, dass E<sub>a</sub> echt parallel zu F ist.`,
       steps:[
-        ["Normalenvektoren vergleichen",`${cv(1,"a",1)} = k · ${cv(2,4,2)}<br>I: 1 = k · 2 ⇒ k = ${FR(1,2)}<br>II: a = k · 4 = 4 · ${FR(1,2)} ⇒ <b>a = 2</b><br>III: 1 = k · 2 ⇒ k = ${FR(1,2)} ✓`],
-        ["Punktprobe",`E<sub>2</sub>: ${x1} + 2${x2} + ${x3} = 4.<br>Punkt von F: ${x2} = 0, ${x3} = 0 ⇒ 2${x1} = 1 ⇒ ${x1} = ${FR(1,2)}, also R(${FR(1,2)} | 0 | 0).<br>In E<sub>2</sub>: ${FR(1,2)} + 0 + 0 = ${FR(1,2)} ≠ 4: R liegt nicht in E<sub>2</sub>. Die Ebenen sind <b>parallel</b>, nicht identisch.`]
+        ["Normalenvektoren vergleichen",`${cv(1,"a",1)} = k · ${cv(2,4,2)}<br>1 = k · 2 ⇒ k = ${FR(1,2)}<br>a = k · 4 = 4 · ${FR(1,2)} ⇒ <b>a = 2</b><br>1 = k · 2 ⇒ k = ${FR(1,2)} ✓`],
+        ["Punktprobe",`E<sub>2</sub>: ${x1} + 2${x2} + ${x3} = 4.<br>Punkt von F: ${x2} = 0, ${x3} = 0 ⇒ 2${x1} = 1 ⇒ ${x1} = ${FR(1,2)}, also R(${FR(1,2)} | 0 | 0).<br>In E<sub>2</sub>: ${FR(1,2)} + 0 + 0 = ${FR(1,2)} ≠ 4 ⇒ R liegt nicht in E<sub>2</sub> ⇒ die Ebenen sind <b>echt parallel</b>.`]
       ],
       v3d:{rows:["a = 1","E_a: x1 + a*x2 + x3 = 2 + a","F: 2x1 + 4x2 + 2x3 = 1"],sel:["E_a","F"],task:"spar"}});
 })();
@@ -2581,15 +2644,15 @@ const FAMPH=[-40,45,100,150];
     steps:[
       {show:["f0","f1","f2","F","Ek","O"],t:`Gegeben sind eine Ebenenschar ${Ek} und eine Ebene ${F}. Untersuche, ob ${F} zur Schar gehört.<br><b>Was ist gesucht?</b>`},
       {t:`Gesucht ist, ob es ein a gibt, für das ${Ek} <b>genau die Ebene ${F}</b> ist.`},
-      {vars:{ph:phF,wob:0},h:"Ergebnis",t:`<b>1.</b> Normalenvektoren vergleichen: ${VV("n<sub>a</sub>",C.n)} = k · ${VV("n<sub>F</sub>",C.dirB)}. Zeilenweise k und a bestimmen. Gibt es kein passendes a, gehört ${F} nicht zur Schar.<br><b>2.</b> Punktprobe: Einen Punkt von ${F} in ${Ek} mit diesem a einsetzen. Stimmt die Gleichung, sind die Ebenen identisch: ${F} gehört zur Schar. Sonst ist ${F} nur parallel und gehört nicht dazu.`},
-      {h:"Warum gilt das?",t:`Wie bei der Lage zweier Ebenen: Vielfache Normalenvektoren bedeuten parallel oder identisch. Haben die Ebenen zusätzlich einen gemeinsamen Punkt, sind sie identisch.`}
+      {vars:{ph:phF,wob:0},h:"Ergebnis",t:`<b>1.</b> Normalenvektoren vergleichen: ${VV("n<sub>a</sub>",C.n)} = k · ${VV("n<sub>F</sub>",C.dirB)}. Zeilenweise k und a bestimmen. Gibt es kein passendes a, gehört ${F} nicht zur Schar.<br><b>2.</b> Punktprobe: Einen Punkt von ${F} in ${Ek} mit diesem a einsetzen. Stimmt die Gleichung, sind die Ebenen identisch: ${F} gehört zur Schar. Sonst ist ${F} nur echt parallel und gehört nicht dazu.`},
+      {h:"Warum gilt das?",t:`Wie bei der Lage zweier Ebenen: Vielfache Normalenvektoren ⇒ echt parallel oder identisch. Haben die Ebenen zusätzlich einen gemeinsamen Punkt, sind sie identisch.`}
     ],
     ex:{task:`Gegeben ist die Ebenenschar ${SCH_T}. Untersuche, ob die Ebenen F: 2${x1} + 6${x2} + 2${x3} = 10 und G: ${x1} + 3${x2} + ${x3} = 4 zur Schar gehören.`,
       probe:`Zusatz: F mit ${FR(1,2)} multipliziert ergibt ${x1} + 3${x2} + ${x3} = 5, genau die Gleichung von E<sub>3</sub> ✓`,
       steps:[
-        ["F: Normalenvektoren",`${cv(1,"a",1)} = k · ${cv(2,6,2)}<br>I: 1 = k · 2 ⇒ k = ${FR(1,2)}<br>II: a = k · 6 = 6 · ${FR(1,2)} ⇒ <b>a = 3</b><br>III: 1 = k · 2 ⇒ k = ${FR(1,2)} ✓`],
-        ["F: Punktprobe",`E<sub>3</sub>: ${x1} + 3${x2} + ${x3} = 5.<br>Punkt von F: ${x2} = 0, ${x3} = 0 ⇒ 2${x1} = 10 ⇒ ${x1} = 5, also R(5 | 0 | 0).<br>In E<sub>3</sub>: 5 + 0 + 0 = 5 ✓. F = E<sub>3</sub>, also <b>gehört F zur Schar</b>.`],
-        ["G prüfen",`${cv(1,"a",1)} = k · ${cv(1,3,1)}<br>I: 1 = k · 1 ⇒ k = 1<br>II: a = k · 3 ⇒ <b>a = 3</b><br>III: 1 = k · 1 ⇒ k = 1 ✓<br>Punkt von G: (4 | 0 | 0). In E<sub>3</sub>: 4 + 0 + 0 = 4 ≠ 5.<br><b>G gehört nicht zur Schar</b> (G ist parallel zu E<sub>3</sub>).`]
+        ["F: Normalenvektoren",`${cv(1,"a",1)} = k · ${cv(2,6,2)}<br>1 = k · 2 ⇒ k = ${FR(1,2)}<br>a = k · 6 = 6 · ${FR(1,2)} ⇒ <b>a = 3</b><br>1 = k · 2 ⇒ k = ${FR(1,2)} ✓`],
+        ["F: Punktprobe",`E<sub>3</sub>: ${x1} + 3${x2} + ${x3} = 5.<br>Punkt von F: ${x2} = 0, ${x3} = 0 ⇒ 2${x1} = 10 ⇒ ${x1} = 5, also R(5 | 0 | 0).<br>In E<sub>3</sub>: 5 + 0 + 0 = 5 ✓ ⇒ F = E<sub>3</sub> ⇒ <b>F gehört zur Schar</b>.`],
+        ["G prüfen",`${cv(1,"a",1)} = k · ${cv(1,3,1)}<br>1 = k · 1 ⇒ k = 1<br>a = k · 3 ⇒ <b>a = 3</b><br>1 = k · 1 ⇒ k = 1 ✓<br>Punkt von G: R(4 | 0 | 0). In E<sub>3</sub>: 4 + 0 + 0 = 4 ≠ 5 ⇒ <b>G gehört nicht zur Schar</b> (G ist echt parallel zu E<sub>3</sub>).`]
       ],
       v3d:{rows:["a = 1","E_a: x1 + a*x2 + x3 = 2 + a","F: 2x1 + 6x2 + 2x3 = 10"],sel:["E_a","F"],task:"sgeh"}}
   });
@@ -2618,7 +2681,7 @@ const FAMPH=[-40,45,100,150];
     ex:{task:`Gegeben ist die Ebenenschar ${SCH_T}. Zeige, dass alle Ebenen E<sub>a</sub> eine gemeinsame Gerade s enthalten, und bestimme eine Gleichung von s.`,
       steps:[
         ["Zwei Scharebenen",`a = 0: E<sub>0</sub>: ${x1} + ${x3} = 2<br>a = 1: E<sub>1</sub>: ${x1} + ${x2} + ${x3} = 3`],
-        ["Schnittgerade",`${LG([LR("I",[1,0,1],2),LR("II",[1,1,1],3),LR("II′",[0,1,0],1,opx("(−1) · I + II"))])}<br>${x3} = t, ${x2} = 1, ${x1} = 2 − t<br>${PF("s",[["2","−","1"],["1","+","0"],["0","+","1"]],[2,1,0],[-1,0,1])}`],
+        ["Schnittgerade",`${ZIEL}${LG([LR("I",[1,0,1],2),LR("II",[1,1,1],3),LR("II′",[0,1,0],1,opx("(−1) · I + II"))])}<br>${x3} = t, ${x2} = 1, ${x1} = 2 − t<br>${PF("s",[["2","−","1"],["1","+","0"],["0","+","1"]],[2,1,0],[-1,0,1])}`],
         ["Nachweis für alle a",`Allgemeiner Punkt von s: (2 − t | 1 | t) in E<sub>a</sub> einsetzen:<br>(2 − t) + a · 1 + t = 2 + a ⇒ <b>2 + a = 2 + a</b>, wahr für jedes a und jedes t.<br>Also liegt s in allen Ebenen der Schar.`],
         ["Zweiter Weg: a ausklammern",`${x1} + a${x2} + ${x3} = 2 + a ⇔ (${x1} + ${x3} − 2) + a · (${x2} − 1) = 0<br>Für jedes a: ${x1} + ${x3} = 2 und ${x2} = 1. Mit ${x3} = t: ${x1} = 2 − t, ${x2} = 1, also dieselbe Gerade s.`]
       ],
@@ -2632,9 +2695,9 @@ const FAMPH=[-40,45,100,150];
   const dirA=a=>nrm(add(u,mul(w,a)));
   const lineA=(id,a,o)=>seg(id,add(Pp,mul(dirA(a),-2.4)),add(Pp,mul(dirA(a),2.4)),C.line,o);
   const av=V=>V.av+V.wob*1.4*Math.sin(V.T*1.1);
-  const ga=K("g<sub>a</sub>",C.line), E=K("E",C.goal), uu=VV("u",C.dir), ww=VV("w",C.dirB);
+  const ga=K("g<sub>a</sub>",C.line), E=K("E",C.goal), uu=VV("u",C.sp1), ww=VV("w",C.sp2);
   const PE=quad(Pp,e1,e2,2.7,2.2);
-  P({id:"gsch",given:`Geradenschar ${K("g<sub>a</sub>",C.line)}: ${VV("x")} = ${VV("p",C.sv)} + t · (${VV("u",C.dir)} + a · ${VV("w",C.dirB)})`,group:"Scharen",title:"Geradenschar: Ebene, die alle Geraden enthält",short:"Richtungsvektor zerlegen",goal:"Ebene E mit allen gₐ",
+  P({id:"gsch",given:`Geradenschar ${K("g<sub>a</sub>",C.line)}: ${VV("x")} = ${VV("p",C.sv)} + t · (${VV("u",C.sp1)} + a · ${VV("w",C.sp2)})`,group:"Scharen",title:"Geradenschar: Ebene, die alle Geraden enthält",short:"Richtungsvektor zerlegen",goal:"Ebene E mit allen gₐ",
     view:{az:-30,el:32},vars:{av:0.4,wob:1},
     els:[
       lineA("l1",-1.6,{w:1.8,dash:"6 6"}),lineA("l2",-0.5,{w:1.8,dash:"6 6"}),lineA("l3",1.2,{w:1.8,dash:"6 6"}),lineA("l4",2.6,{w:1.8,dash:"6 6"}),
@@ -2642,8 +2705,8 @@ const FAMPH=[-40,45,100,150];
       pln("sought",PE,C.goal,"#f3d0f7",{fop:.25,dash:"8 6",lab:L("E = ?",0,0,{at:PE[1]})}),
       pln("E",PE,C.goal,"#f3d0f7",{fop:.35,lab:L("E",0,0,{at:PE[1]})}),
       arr("sv",O,Pp,C.sv,{w:2.6,lab:L("p",14,8,{vec:1,at:"m"})}),
-      arr("u",Pp,add(Pp,u),C.dir,{w:6,halo:1,lab:L("u",10,16,{vec:1,at:"b"})}),
-      arr("w",Pp,add(Pp,w),C.dirB,{w:6,halo:1,lab:L("w",16,-10,{vec:1,at:"b"})}),
+      arr("u",Pp,add(Pp,u),C.sp1,{w:6,halo:1,lab:L("u",10,16,{vec:1,at:"b"})}),
+      arr("w",Pp,add(Pp,w),C.sp2,{w:6,halo:1,lab:L("w",16,-10,{vec:1,at:"b"})}),
       pt("P",Pp,C.black,L("P",-18,-10)),
       pt("O",O,C.black,L("O",18,6))
     ],
@@ -2657,7 +2720,7 @@ const FAMPH=[-40,45,100,150];
       steps:[
         ["Richtungsvektor zerlegen",`${cv(1,"a",2)} = ${cv(1,0,2)} + a · ${cv(0,1,0)}, also ${VV("u")} = ${cv(1,0,2)}, ${VV("w")} = ${cv(0,1,0)}`],
         ["Parameterform",`E: ${VV("x")} = ${cv(1,2,0)} + r · ${cv(1,0,2)} + s · ${cv(0,1,0)}`],
-        ["Normalenvektor",`${VV("n")} = ${VV("u")} × ${VV("w")} = ${cv(1,0,2)} × ${cv(0,1,0)} = ${cv("0 · 0 − 2 · 1","2 · 0 − 1 · 0","1 · 1 − 0 · 0")} = ${cv(-2,0,1)}, mit (−1) multipliziert: ${VV("n")} = ${cv(2,0,-1)}`],
+        ["Normalenvektor",`${VV("n")} = ${VV("u")} × ${VV("w")} = ${cv(1,0,2)} × ${cv(0,1,0)} = ${cv("0 · 0 − 2 · 1","2 · 0 − 1 · 0","1 · 1 − 0 · 0")} = ${cv(-2,0,1)} = (−1) · ${cv(2,0,-1)}, weiter mit ${VV("n")} = ${cv(2,0,-1)}`],
         ["Koordinatenform",hNF("E",[2,0,-1],[1,2,0])]
       ],
       probe:`Probe: allgemeinen Punkt (1 + t | 2 + a·t | 2t) von g<sub>a</sub> in E einsetzen: 2 · (1 + t) − 2t = 2 ✓ für alle a und t.`,
@@ -2703,8 +2766,8 @@ const FAMPH=[-40,45,100,150];
       steps:[
         ["1. Hilfsebene H",`Stützpunkt P, Normalenvektor ist der Richtungsvektor von g:<br>${NW(`${VV("n",C.n)} = ${VV("u",C.dir)} = ${cv(2,-1,2)}`)}<br>${hNF("H",[2,-1,2],[5,3,1])}`],
         ["2. Mittelpunkt L",`Aus g ablesen: ${NW(`${x1} = 1 + 2t`)}, ${NW(`${x2} = 2 − t`)}, ${NW(`${x3} = 2t`)}. In H einsetzen:${EQ(`H: 2${x1} − ${x2} + 2${x3} = 9`)}2 · (1 + 2t) − (2 − t) + 2 · 2t = 9 ⇒ 9t = 9 ⇒ t = 1<br>${VV("OL",C.goal)} = ${cv(1,2,0)} + 1 · ${cv(2,-1,2)} = ${cv(3,1,2)}, also <b>${PT("L",3,1,2)}</b>`],
-        ["3. Radius",`${VV("LP")} = ${cv(5,3,1)} − ${cv(3,1,2)} = ${cv(2,2,-1)}, r = |${VV("LP")}| = ${ABS(cv(2,2,-1))} = √(2² + 2² + (−1)²) = √9 = <b>3</b>`],
-        ["4. Drehung um 180°",`${VV("PL")} = ${cv(3,1,2)} − ${cv(5,3,1)} = ${cv(-2,-2,1)}<br>${VV("OP'")} = ${VV("OP")} + 2 · ${VV("PL")} = ${cv(5,3,1)} + 2 · ${cv(-2,-2,1)} = ${cv(1,-1,3)}, also <b>${PT("P'",1,-1,3)}</b>`]
+        ["3. Radius",`${VV("LP")} = ${VB([3,1,2],[5,3,1])}, r = |${VV("LP")}| = ${ABS(cv(2,2,-1))} = √(2² + 2² + (−1)²) = √9 = <b>3</b>`],
+        ["4. Drehung um 180°",`${VV("PL")} = ${VB([5,3,1],[3,1,2])}<br>${VV("OP'")} = ${VV("OP")} + 2 · ${VV("PL")} = ${cv(5,3,1)} + 2 · ${cv(-2,-2,1)} = ${cv(1,-1,3)}, also <b>${PT("P'",1,-1,3)}</b>`]
       ],
       probe:`Probe: ${VV("LP")} · ${VV("u",C.dir)} = 2 · 2 + 2 · (−1) + (−1) · 2 = 0 ✓ (LP steht senkrecht auf g)`,
       v3d:{rows:["g: x = (1|2|0) + t*(2|-1|2)","P(5|3|1)"],sel:["P","g"],task:"dreh"}}
@@ -2735,8 +2798,8 @@ const FAMPH=[-40,45,100,150];
     ],
     ex:{task:`Der Punkt ${PT("P",-1,3,-1)} wird an einer Ebene E gespiegelt, sein Bildpunkt ist ${PT("Q",7,-1,7)}. Bestimme eine Koordinatengleichung von E.`,
       steps:[
-        ["1. Normalenvektor",`${VV("PQ")} = ${cv(7,-1,7)} − ${cv(-1,3,-1)} = ${cv("7 − (−1)","−1 − 3","7 − (−1)")} = ${cv(8,-4,8)} = 4 · ${cv(2,-1,2)}, also ${VV("n")} = ${cv(2,-1,2)}`],
-        ["2. Mittelpunkt M",`${VV("OM",C.help)} = ${VV("OP",C.sv)} + ½ · ${VV("PQ",C.n)} = ${cv(-1,3,-1)} + ½ · ${cv(8,-4,8)} = ${cv(-1,3,-1)} + ${cv(4,-2,4)} = ${cv(3,1,3)}, also ${NW(PT("M",3,1,3))}`],
+        ["1. Normalenvektor",`${VV("PQ")} = ${VB([-1,3,-1],[7,-1,7])} = 4 · ${cv(2,-1,2)}, weiter mit ${VV("n")} = ${cv(2,-1,2)}`],
+        ["2. Mittelpunkt M",`${VV("OM",C.help)} = ${VV("OP",C.sv)} + ${FR(1,2)} · ${VV("PQ",C.n)} = ${cv(-1,3,-1)} + ${FR(1,2)} · ${cv(8,-4,8)} = ${cv(-1,3,-1)} + ${cv(4,-2,4)} = ${cv(3,1,3)}, also ${NW(PT("M",3,1,3))}`],
         ["3. Koordinatenform",hNF("E",[2,-1,2],[3,1,3])]
       ],
       probe:`Probe: Abstände mit der HNF: d(P; E) = ${FR("|2 · (−1) − 3 + 2 · (−1) − 11|","√(2² + (−1)² + 2²)")} = ${FR(18,3)} = 6 und d(Q; E) = ${FR("|2 · 7 − (−1) + 2 · 7 − 11|","√(2² + (−1)² + 2²)")} = ${FR(18,3)} = 6 ✓ gleich weit, auf verschiedenen Seiten (−18 und +18).`,
@@ -2779,7 +2842,7 @@ const FAMPH=[-40,45,100,150];
     res:`Hier ist <b>0 ≤ t ≤ 1</b>: Der Schnittpunkt S liegt auf der Strecke. t in die Gerade einsetzen ergibt S.`},
     {task:`Untersuche, ob die Strecke von ${PT("A",1,0,4)} nach ${PT("B",3,2,0)} die Ebene E: 2${x1} + ${x2} + 2${x3} = 9 schneidet. Berechne gegebenenfalls den Schnittpunkt.`,
       steps:[
-        ["1. Gerade durch A und B",`${VV("AB")} = ${cv(3,2,0)} − ${cv(1,0,4)} = ${cv(2,2,-4)}; ${VV("x")} = ${cv(1,0,4)} + t · ${cv(2,2,-4)}, Strecke für 0 ≤ t ≤ 1`],
+        ["1. Gerade durch A und B",`${VV("AB")} = ${VB([1,0,4],[3,2,0])}; ${VV("x")} = ${cv(1,0,4)} + t · ${cv(2,2,-4)}, Strecke für 0 ≤ t ≤ 1`],
         ["2. Mit E schneiden",`Aus der Geraden ablesen: ${x1} = 1 + 2t, ${x2} = 2t, ${x3} = 4 − 4t. In E einsetzen:${EQ(`E: 2${x1} + ${x2} + 2${x3} = 9`)}2 · (1 + 2t) + 2t + 2 · (4 − 4t) = 9 ⇒ 10 − 2t = 9 ⇒ <b>t = ${FR(1,2)}</b>`],
         ["3. t prüfen",`0 ≤ ${FR(1,2)} ≤ 1 ✓: S liegt auf der Strecke.<br>${VV("OS",C.goal)} = ${cv(1,0,4)} + ${FR(1,2)} · ${cv(2,2,-4)} = ${cv(2,1,2)}, also <b>${PT("S",2,1,2)}</b>`]
       ],
@@ -2789,7 +2852,7 @@ const FAMPH=[-40,45,100,150];
     res:`Hier ist <b>t &gt; 1</b>: Die Gerade schneidet ${E} erst hinter ${Bt}. Die <b>Strecke trifft ${E} nicht</b>.`},
     {task:`Untersuche, ob die Strecke von ${PT("A",1,0,5)} nach ${PT("B",1,1,4)} die Ebene E: 2${x1} + ${x2} + 2${x3} = 9 schneidet.`,
       steps:[
-        ["1. Gerade durch A und B",`${VV("AB")} = ${cv(1,1,4)} − ${cv(1,0,5)} = ${cv(0,1,-1)}; ${VV("x")} = ${cv(1,0,5)} + t · ${cv(0,1,-1)}, Strecke für 0 ≤ t ≤ 1`],
+        ["1. Gerade durch A und B",`${VV("AB")} = ${VB([1,0,5],[1,1,4])}; ${VV("x")} = ${cv(1,0,5)} + t · ${cv(0,1,-1)}, Strecke für 0 ≤ t ≤ 1`],
         ["2. Mit E schneiden",`Aus der Geraden ablesen: ${x1} = 1, ${x2} = t, ${x3} = 5 − t. In E einsetzen:${EQ(`E: 2${x1} + ${x2} + 2${x3} = 9`)}2 · 1 + t + 2 · (5 − t) = 9 ⇒ 12 − t = 9 ⇒ <b>t = 3</b>`],
         ["3. t prüfen",`t = 3 &gt; 1: Der Schnittpunkt der Geraden liegt hinter B: ${VV("OS",C.help)} = ${cv(1,0,5)} + 3 · ${cv(0,1,-1)} = ${cv(1,3,2)}. <b>Die Strecke trifft E nicht.</b>`]
       ],
@@ -2830,7 +2893,7 @@ const FAMPH=[-40,45,100,150];
     ],
     ex:{task:`Gegeben sind ${PT("A",1,0,2)}, ${PT("B",5,4,0)} und ${PT("C",2,5,5)}. Bestimme den Punkt X auf der Strecke AB so, dass das Dreieck AXC bei X rechtwinklig ist.`,
       steps:[
-        ["1. Allgemeiner Punkt",`${VV("AB")} = ${cv(4,4,-2)}; X<sub>t</sub>(1 + 4t | 4t | 2 − 2t), 0 ≤ t ≤ 1`],
+        ["1. Allgemeiner Punkt",`${VBP("A",[1,0,2],"B",[5,4,0],VV("AB"))}<br>X<sub>t</sub>(1 + 4t | 4t | 2 − 2t), 0 ≤ t ≤ 1`],
         ["2. Skalarprodukt = 0",`${VV("CX")}<sub>t</sub> = ${cv("−1 + 4t","−5 + 4t","−3 − 2t")}<br>${VV("CX")}<sub>t</sub> · ${VV("AB")} = 4 · (−1 + 4t) + 4 · (−5 + 4t) − 2 · (−3 − 2t) = 36t − 18 = 0 ⇒ <b>t = ${FR(1,2)}</b>`],
         ["3. t prüfen, X",`0 ≤ ${FR(1,2)} ≤ 1 ✓; ${VV("OX",C.goal)} = ${cv(1,0,2)} + ${FR(1,2)} · ${cv(4,4,-2)} = ${cv(3,2,1)}, also <b>${PT("X",3,2,1)}</b>`]
       ],
@@ -2893,8 +2956,8 @@ const FAMPH=[-40,45,100,150];
     seg("d2",[1.8,1.0,0],[1.8,1.0,-hgt],C.goal,{w:4,lab:L("d",16,0,{at:"m"})}),
     pt("O",O,C.black,L("O",18,6))
   ];
-  const s0={show:["E","O"]}, s1={show:["F1s","F2s","d1","d2"],t:`Gesucht sind <b>zwei Ebenen</b> ${F12} (lila), eine auf jeder Seite von ${E}, beide parallel zu ${E} im Abstand d.`};
-  const task=`Gegeben sind eine Ebene ${E} in Koordinatenform und ein Abstand d. Bestimme Gleichungen aller Ebenen, die parallel zu ${E} sind und von ${E} den Abstand d haben.<br><b>Was ist gesucht?</b>`;
+  const s0={show:["E","O"]}, s1={show:["F1s","F2s","d1","d2"],t:`Gesucht sind <b>zwei Ebenen</b> ${F12} (lila), eine auf jeder Seite von ${E}, beide echt parallel zu ${E} im Abstand d.`};
+  const task=`Gegeben sind eine Ebene ${E} in Koordinatenform und ein Abstand d. Bestimme Gleichungen aller Ebenen, die echt parallel zu ${E} sind und von ${E} den Abstand d haben.<br><b>Was ist gesucht?</b>`;
   const exTask=`Bestimme Gleichungen der Ebenen, die parallel zu E: 2${x1} − ${x2} + 2${x3} = 4 sind und von E den Abstand 6 haben.`;
   P({id:"ead1",given:`${K("E",C.plane)} in Koordinatenform, Abstand d`,group:"Abstände",title:"Ebenen im Abstand d: Punkt verschieben",goal:"F₁, F₂",var:"Punkt verschieben",...fam,
     view:{az:-26,el:14},
@@ -2972,7 +3035,7 @@ const TICK=(id,a,b,across,col,k=1)=>{const m=lerp(a,b,.5),d=nrm(sub(b,a)),q=nrm(
       pt("D",D,C.goal,L("D",-14,-12))
     ],
     steps:[
-      {show:["AB0","BC0","O","A","B","C"],t:`Gegeben sind drei Punkte ${At}, ${Bt} und ${Ct}. Ergänze sie zu einem Parallelogramm ABCD.<br><b>Was ist gesucht?</b>`},
+      {show:["AB0","BC0","O","A","B","C"],t:`Gegeben sind drei Punkte ${At}, ${Bt} und ${Ct}. Bestimme den Punkt D so, dass ABCD ein Parallelogramm ist.<br><b>Was ist gesucht?</b>`},
       {show:["sought"],t:`Gesucht ist der vierte Eckpunkt ${Dt}. Die Ecken heißen der Reihe nach A, B, C, D, also liegt ${Dt} gegenüber von ${Bt}.`},
       {show:["BC"],t:`Im Parallelogramm sind gegenüberliegende Seiten <b>parallel und gleich lang</b>. Deshalb ist ${VV("AD")} derselbe Vektor wie ${BC}. Zuerst ${BC} berechnen: Koordinaten vom Endpunkt ${Ct} minus Koordinaten vom Anfangspunkt ${Bt}.`},
       {show:["BCo","BCc","OA"],hide:["BC"],vars:{m:1},vdelay:250,vdur:1800,t:`Eine Kopie von ${BC} wandert nach ${At}. Ihre Spitze ist ${Dt}. Zu ${At} kommt man mit dem Ortsvektor ${OA}.`},
@@ -3015,13 +3078,13 @@ const TICK=(id,a,b,across,col,k=1)=>{const m=lerp(a,b,.5),d=nrm(sub(b,a)),q=nrm(
       {show:["sought"],t:`Gesucht ist der <b>Diagonalenschnittpunkt ${Mt}</b>.`},
       {show:["dAC","dBD"],t:`Die Diagonalen eines Parallelogramms <b>halbieren sich</b>. Deshalb ist ${Mt} der Mittelpunkt der Diagonalen von ${At} nach ${Ct} (und ebenso der Diagonalen von B nach D).`},
       {show:["OA","AC"],t:`Zu ${At} kommt man mit ${OA}. Von ${At} nach ${Ct} führt ${AC}.`},
-      {show:["hAC"],t:`${Mt} liegt in der Mitte: Von ${At} aus nur den <b>halben</b> Vektor ½ · ${AC} gehen.`},
-      {show:["OM","M"],hide:["sought"],h:"Ergebnis",t:`<b>${OM} = ${OA} + ½ · ${AC}</b><br><b>Alternativ mit Formel: M(${FR("a₁ + c₁",2)} | ${FR("a₂ + c₂",2)} | ${FR("a₃ + c₃",2)})</b>`}
+      {show:["hAC"],t:`${Mt} liegt in der Mitte: Von ${At} aus nur den <b>halben</b> Vektor ${FR(1,2)} · ${AC} gehen.`},
+      {show:["OM","M"],hide:["sought"],h:"Ergebnis",t:`<b>${OM} = ${OA} + ${FR(1,2)} · ${AC}</b><br><b>Alternativ mit Formel: M(${FR("a₁ + c₁",2)} | ${FR("a₂ + c₂",2)} | ${FR("a₃ + c₃",2)})</b>`}
     ],
     ex:{task:`Das Viereck ABCD mit ${PT("A",1,0,2)}, ${PT("B",5,1,2)}, ${PT("C",5,4,0)} und ${PT("D",1,3,0)} ist ein Parallelogramm. Bestimme den Schnittpunkt M seiner Diagonalen.`,
       steps:[
         [`1. Diagonale ${VV("AC",C.help)}`,`${VV("AC",C.help)} = ${cv("5 − 1","4 − 0","0 − 2")} = ${cv(4,4,-2)}`],
-        [`2. ${VV("OM",C.goal)} = ${VV("OA",C.sv)} + ½ · ${VV("AC",C.help)}`,`${VV("OM",C.goal)} = ${cv(1,0,2)} + ½ · ${cv(4,4,-2)} = ${cv(1,0,2)} + ${cv(2,2,-1)} = ${cv(3,2,1)}, also <b>${PT("M",3,2,1)}</b>`],
+        [`2. ${VV("OM",C.goal)} = ${VV("OA",C.sv)} + ${FR(1,2)} · ${VV("AC",C.help)}`,`${VV("OM",C.goal)} = ${cv(1,0,2)} + ${FR(1,2)} · ${cv(4,4,-2)} = ${cv(1,0,2)} + ${cv(2,2,-1)} = ${cv(3,2,1)}, also <b>${PT("M",3,2,1)}</b>`],
         ["Alternativ mit Formel",`M(${FR("1 + 5",2)} | ${FR("0 + 4",2)} | ${FR("2 + 0",2)}) = <b>M(3 | 2 | 1)</b>`]
       ],
       probe:`Probe: Auch der Mittelpunkt der Diagonalen BD ist M: (${FR("5 + 1",2)} | ${FR("1 + 3",2)} | ${FR("2 + 0",2)}) = (3 | 2 | 1) ✓`}
@@ -3170,7 +3233,7 @@ const TICK=(id,a,b,across,col,k=1)=>{const m=lerp(a,b,.5),d=nrm(sub(b,a)),q=nrm(
       {show:["S12"],hide:["s12"],t:`<b>S₁₂:</b> In der ${x1}${x2}-Ebene ist ${x3} = 0. Die dritte Zeile der Geradengleichung gleich 0 setzen: 3 − t = 0 ⇒ t = 3. t in ${g} einsetzen ergibt S₁₂(4 | −1 | 0).`},
       {show:["S13"],hide:["s13"],t:`<b>S₁₃:</b> In der ${x1}${x3}-Ebene ist ${x2} = 0: 2 − t = 0 ⇒ t = 2, also S₁₃(3 | 0 | 1).`},
       {show:["S23"],hide:["s23"],t:`<b>S₂₃:</b> In der ${x2}${x3}-Ebene ist ${x1} = 0: 1 + t = 0 ⇒ t = −1, also S₂₃(0 | 3 | 4).`},
-      {h:"Ergebnis",t:`Für jeden Spurpunkt eine Koordinate gleich 0 setzen, nach t auflösen und t in ${g} einsetzen.<br>Ist eine Koordinate von ${uu} gleich 0, ist ${g} parallel zu dieser Koordinatenebene: Dann gibt es dort keinen Spurpunkt (oder ${g} liegt ganz in der Ebene).`}
+      {h:"Ergebnis",t:`Für jeden Spurpunkt eine Koordinate gleich 0 setzen, nach t auflösen und t in ${g} einsetzen.<br>Ist eine Koordinate von ${uu} gleich 0, ist ${g} echt parallel zu dieser Koordinatenebene (dann gibt es dort keinen Spurpunkt) oder liegt ganz in ihr.`}
     ],
     ex:{task:`Bestimme die Spurpunkte der Geraden g: ${VV("x")} = ${cv(1,3,4)} + t · ${cv(1,-1,-2)} mit den drei Koordinatenebenen.`,
       steps:[
@@ -3368,6 +3431,7 @@ const X={
   hl:(s,p,c)=>({k:"hl",s,p,c:c||C.help})
 };
 const O3=[0,0,0];
+const SPALE="#dca4e6"; /* blasse, gestrichelte Vorschau (noch nicht berechnet) */
 const foot=(P,n,b)=>sub(P,mul(n,(dot(n,P)-b)/dot(n,n)));
 const lp=(P,v,n,b)=>add(P,mul(v,(b-dot(n,P))/dot(n,v)));
 const fmtP=(n,p)=>`${n}(${p.map(x=>num(Math.round(x*100)/100)).join("|")})`;
@@ -3396,7 +3460,7 @@ const SC={
   schz:()=>[X.pl(0,[2,6,2],10,C.plane2,C.pfill2,"F",{hide:2}),X.pl(2,[2,6,2],10,C.plane2,C.pfill2,"F = E_a (a = 3)",{lc:C.goal}),X.pt(1,[5,0,0],C.help,"R(5|0|0)"),X.pl(2,[1,3,1],4,C.help,C.hfill,"G",{fop:.3}),X.pt(0,[0,0,0],C.axis,null,{inv:1}),X.pt(0,[5,3,5],C.axis,null,{inv:1})],
   schg:()=>[X.pl(1,[1,0,1],2,C.plane,C.pfill,"E_0"),X.pl(1,[1,1,1],3,C.plane2,C.pfill2,"E_1"),X.ln(2,[2,1,0],[-1,0,1],C.goal,"s",{w:4.5}),X.ar(2,O3,[2,1,0],C.sv,"p",{vec:1}),X.ar(2,[2,1,0],[1,1,1],C.dir,"v",{vec:1}),X.pt(0,[0,0,0],C.axis,null,{inv:1}),X.pt(0,[4,3,4],C.axis,null,{inv:1})],
   gsch:()=>{const P=[1,2,0];return[X.pt(0,P,C.black,"P(1|2|0)"),X.ln(0,P,[1,-1,2],C.line,null,{w:1.8}),X.ln(0,P,[1,1,2],C.line,null,{w:1.8}),X.ln(0,P,[1,2,2],C.line,"g_a",{w:1.8}),
-    X.ar(1,P,add(P,[1,0,2]),C.dir,"u",{vec:1}),X.ar(1,P,add(P,[0,1,0]),C.dirB,"w",{vec:1}),X.pl(3,[2,0,-1],2,C.goal,"rgba(192,38,211,.16)","E")];},
+    X.ar(1,P,add(P,[1,0,2]),C.sp1,"u",{vec:1}),X.ar(1,P,add(P,[0,1,0]),C.sp2,"w",{vec:1}),X.pl(3,[2,0,-1],2,C.goal,"rgba(192,38,211,.16)","E")];},
   dreh:()=>{const A=[1,2,0],v=[2,-1,2],P=[5,3,1],Lf=[3,1,2],e1=[2,2,-1],e2=[1,-2,-2],circ=[];for(let i=0;i<48;i++){const t=i/48*2*Math.PI;circ.push(add(Lf,add(mul(e1,Math.cos(t)),mul(e2,Math.sin(t)))));}
     return[X.ln(0,A,v,C.line,"g"),X.ar(0,[0,0,0],A,C.sv,null,{w:2.4}),X.ar(0,A,add(A,v),C.n,"u",{vec:1,w:4.5}),X.pt(0,P,C.black,"P(5|3|1)"),
       X.ar(1,P,add(P,v),C.n,"n",{vec:1,w:4.5,hide:3,mv:{a:A,dur:1800,delay:250,arc:1.5}}),X.pl(1,v,9,C.help,C.hfill,"H",{fop:.3,after:2200}),X.pt(2,Lf,C.goal,"L(3|1|2)"),X.sg(3,Lf,P,C.goal,"r = 3",{w:4}),X.rt(3,Lf,v,e1),
@@ -3415,11 +3479,11 @@ const SC={
     X.pl(3,[2,-1,2],22,C.goal,"rgba(192,38,211,.14)","F_1"),X.pl(3,[2,-1,2],-14,C.goal,"rgba(192,38,211,.14)","F_2"),X.pt(4,[5,2,7],C.help,"R(5|2|7)")],
   vp:()=>{const a=[1,-1,2],b=[2,1,1],c=[-3,3,3];return[X.ar(0,O3,a,C.line,"a",{vec:1}),X.ar(0,O3,b,C.line2,"b",{vec:1}),X.ar(5,O3,c,C.goal,"a × b",{vec:1}),X.rt(5,O3,c,a,C.goal),X.rt(5,O3,c,b,C.goal)];},
   skp:()=>{const a=[2,-1,3],b=[4,5,-1],c=[1,2,2];return[X.ar(1,O3,a,C.line,"a",{vec:1}),X.ar(1,O3,b,C.line2,"b",{vec:1}),X.rt(1,O3,a,b,C.goal),X.ar(2,O3,c,C.help,"c",{vec:1})];},
-  ebg:()=>{const P=[1,2,0],u=[1,0,1],v=[0,1,2],n=[1,2,-1];return[X.pt(1,P,C.black,"P(1|2|0)"),X.ar(1,O3,P,C.sv,"p",{vec:1}),X.ar(1,P,add(P,u),C.dir,"u",{vec:1}),X.ar(1,P,add(P,v),C.dirB,"v",{vec:1}),
-    X.ar(2,P,add(P,n),C.n,"n",{vec:1}),X.pl(4,n,5,C.plane,C.pfill,"E")];},
-  pk1:()=>{const P=[2,0,1],u=[1,1,0],v=[0,2,1],n=[1,-1,2];return[X.pt(0,P,C.black,"P(2|0|1)"),X.ar(0,O3,P,C.sv,"p",{vec:1}),X.ar(0,P,add(P,u),C.dir,"u",{vec:1}),X.ar(0,P,add(P,v),C.dirB,"v",{vec:1}),
-    X.ar(1,P,add(P,n),C.n,"n",{vec:1}),X.pl(3,n,4,C.plane,C.pfill,"E")];},
-  pk2:()=>{const P=[2,0,1],u=[1,1,0],v=[0,2,1],n=[1,-1,2];return[X.pt(0,P,C.black,"P(2|0|1)"),X.ar(0,O3,P,C.sv,"p",{vec:1}),X.ar(0,P,add(P,u),C.dir,"u",{vec:1}),X.ar(0,P,add(P,v),C.dirB,"v",{vec:1}),
+  ebg:()=>{const P=[1,2,0],u=[1,0,1],v=[0,1,2],n=[1,2,-1];return[X.pt(1,P,C.black,"P(1|2|0)"),X.ar(1,O3,P,C.sv,"p",{vec:1}),X.ar(1,P,add(P,u),C.sp1,"u",{vec:1,hide:2}),X.ar(1,P,add(P,v),C.sp2,"v",{vec:1,hide:2}),
+    X.ar(2,P,add(P,u),C.sp1p,"u",{vec:1}),X.ar(2,P,add(P,v),C.sp2p,"v",{vec:1}),X.ar(2,P,add(P,n),C.n,"n",{vec:1}),X.pl(4,n,5,C.plane,C.pfill,"E")];},
+  pk1:()=>{const P=[2,0,1],u=[1,1,0],v=[0,2,1],n=[1,-1,2];return[X.pt(0,P,C.black,"P(2|0|1)"),X.ar(0,O3,P,C.sv,"p",{vec:1}),X.ar(0,P,add(P,u),C.sp1,"u",{vec:1,hide:1}),X.ar(0,P,add(P,v),C.sp2,"v",{vec:1,hide:1}),
+    X.ar(1,P,add(P,u),C.sp1p,"u",{vec:1}),X.ar(1,P,add(P,v),C.sp2p,"v",{vec:1}),X.ar(1,P,add(P,n),C.n,"n",{vec:1}),X.pl(3,n,4,C.plane,C.pfill,"E")];},
+  pk2:()=>{const P=[2,0,1],u=[1,1,0],v=[0,2,1],n=[1,-1,2];return[X.pt(0,P,C.black,"P(2|0|1)"),X.ar(0,O3,P,C.sv,"p",{vec:1}),X.ar(0,P,add(P,u),C.sp1,"u",{vec:1}),X.ar(0,P,add(P,v),C.sp2,"v",{vec:1}),
     X.pl(3,n,4,C.plane,C.pfill,"E")];},
   pp1:()=>{const p=[1,2,0],v=[2,-1,3];return[X.ln(0,p,v,C.line,"g"),X.pt(1,[5,0,6],C.black,"P(5|0|6) ✓"),X.pt(2,[3,1,4],C.black,"Q(3|1|4) ✗")];},
   pp2:()=>[X.pl(0,[2,-1,3],7,C.plane,C.pfill,"E"),X.pt(1,[1,1,2],C.black,"P(1|1|2) ✓"),X.pt(2,[3,1,1],C.black,"Q(3|1|1) ✗")],
@@ -3459,15 +3523,22 @@ const SC={
     X.poly(3,[O3,A,B],C.plane,C.pfill)];},
   sge:()=>{const n=[2,3,2],P=[2,1,4],v=[1,-1,2];return[X.pl(0,n,12,C.plane,C.pfill,"E"),X.ln(0,P,v,C.line,"g"),X.ar(0,O3,P,C.sv,"p",{vec:1}),X.ar(0,P,add(P,v),C.dirB,"v",{vec:1}),X.pt(0,P,C.black,null,{r:3.5}),
     X.pt(1,lp(P,v,n,12),C.help,"G_t",{hide:3}),X.pt(3,[1,2,2],C.goal,"S(1|2|2)")];},
-  sg1:()=>{const P=[3,1,0],v=[-2,1,1];return[X.pl(0,[1,1,1],4,C.plane,C.pfill,"E_1"),X.pl(0,[1,-1,3],2,C.plane2,C.pfill2,"E_2"),
-    X.pl(1,[0,0,1],1,C.help,C.hfill,null,{fop:.35}),X.pt(2,[1,2,1],C.help,"S_t"),X.ln(3,P,v,C.goal,"s",{w:4.5}),X.ar(3,O3,P,C.sv,"p",{vec:1}),X.ar(3,P,add(P,v),C.dir,"v",{vec:1})];},
-  sgv:()=>{const P=[3,1,0],v=[4,-2,-2];return[X.pl(0,[1,1,1],4,C.plane,C.pfill,"E_1"),X.pl(0,[1,-1,3],2,C.plane2,C.pfill2,"E_2"),
-    X.pt(2,P,C.help,"P(3|1|0)"),X.ln(3,P,v,C.goal,"s",{w:4.5}),X.ar(3,P,add(P,mul(v,0.5)),C.dir,"½ v",{vec:0})];},
-  kpf:()=>{const A=[4,0,0],B=[0,-4,0],Cc=[0,0,2];return[X.pl(0,[1,-1,2],4,C.plane,C.pfill,"E"),
-    X.pt(1,A,C.black,"A(4|0|0)"),X.pt(1,B,C.black,"B(0|−4|0)"),X.pt(1,Cc,C.black,"C(0|0|2)"),
-    X.ar(2,A,B,C.dir,"AB",{vec:1}),X.ar(2,A,Cc,C.dirB,"AC",{vec:1})];},
-  sg2:()=>{const P=[3,1,0],Q=[1,2,1];return[X.pl(0,[1,1,1],4,C.plane,C.pfill,"E_1"),X.pl(0,[1,-1,3],2,C.plane2,C.pfill2,"E_2"),
-    X.pt(1,P,C.help,"P(3|1|0)"),X.pt(2,Q,C.help,"Q(1|2|1)"),X.ln(3,P,sub(Q,P),C.goal,"s",{w:4.5}),X.ar(3,P,Q,C.dir,"PQ",{vec:1})];},
+  /* Schnittgerade (Sammelliste 51j): E: x1 + x2 + 2x3 = 8, F: 3x1 + x2 + x3 = 9; s blass gestrichelt bis zum Schluss (51k) */
+  sg1:()=>{const Q=[1,5,1],p=[0.5,7.5,0],v=[1,-5,2];return[X.pl(0,[1,1,2],8,C.plane,C.pfill,"E"),X.pl(0,[3,1,1],9,C.plane2,C.pfill2,"F"),X.ln(0,Q,v,SPALE,null,{w:1.8,dash:"6 6",hide:3}),
+    X.pl(1,[0,0,1],1,C.help,C.hfill,null,{fop:.35,hide:3,sz:1.6}),X.pt(2,Q,C.help,"S_t (t = 1)",{hide:3}),X.ln(3,Q,v,C.goal,"s"),X.ar(3,O3,p,C.sv,"p",{vec:1}),X.ar(3,p,add(p,v),C.dir,"v",{vec:1})];},
+  sgv:()=>{const P=[2,0,3],v=[-1,5,-2];return[X.pl(0,[1,1,2],8,C.plane,C.pfill,"E"),X.pl(0,[3,1,1],9,C.plane2,C.pfill2,"F"),X.ln(0,P,v,SPALE,null,{w:1.8,dash:"6 6",hide:3}),
+    X.pt(2,P,C.help,"P(2|0|3)"),X.ln(3,P,v,C.goal,"s"),X.ar(3,O3,P,C.sv,"p",{vec:1}),X.ar(3,P,add(P,v),C.dir,"v",{vec:1})];},
+  kpf:()=>{const S1=[6,0,0],S2=[0,4,0],S3=[0,0,3];return[X.pl(0,[2,3,4],12,C.plane,C.pfill,"E"),
+    X.pt(1,S1,C.help,"S_1(6|0|0)"),X.pt(1,S2,C.help,"S_2(0|4|0)"),X.pt(1,S3,C.help,"S_3(0|0|3)"),
+    X.ar(3,O3,S1,C.sv,null,{w:2.4}),X.ar(2,S1,S2,C.sp1,"u",{vec:1}),X.ar(2,S1,S3,C.sp2,"v",{vec:1})];},
+  kpf2:()=>{const S1=[2,0,0],S2=[0,3,0];return[X.pl(0,[3,2,0],6,C.plane,C.pfill,"E"),
+    X.pt(1,S1,C.help,"S_1(2|0|0)"),X.pt(1,S2,C.help,"S_2(0|3|0)"),
+    X.ar(3,O3,S1,C.sv,null,{w:2.4}),X.ar(2,S1,S2,C.sp1,"u",{vec:1}),X.ar(2,S1,[2,0,1.6],C.sp2,"v",{vec:1}),X.pt(0,[0,0,3],C.axis,null,{inv:1})];},
+  kpf3:()=>{const S3=[0,0,5];return[X.pl(0,[0,0,1],5,C.plane,C.pfill,"E"),
+    X.pt(1,S3,C.help,"S_3(0|0|5)"),
+    X.ar(3,O3,S3,C.sv,null,{w:2.4}),X.ar(2,S3,[2.5,0,5],C.sp1,"u",{vec:1}),X.ar(2,S3,[0,2.5,5],C.sp2,"v",{vec:1}),X.pt(0,[3,3,0],C.axis,null,{inv:1})];},
+  sg2:()=>{const P=[2,0,3],Q=[1,5,1];return[X.pl(0,[1,1,2],8,C.plane,C.pfill,"E"),X.pl(0,[3,1,1],9,C.plane2,C.pfill2,"F"),X.ln(0,P,sub(Q,P),SPALE,null,{w:1.8,dash:"6 6",hide:3}),
+    X.pt(1,P,C.help,"P(2|0|3)"),X.pt(2,Q,C.help,"Q(1|5|1)"),X.ln(3,P,sub(Q,P),C.goal,"s"),X.ar(3,O3,P,C.sv,"p",{vec:1}),X.ar(3,P,Q,C.dir,"PQ",{vec:1})];},
   pe:()=>{const n=[2,-1,2],R=[5,-1,6],Lf=[1,1,2];return[X.pl(0,n,5,C.plane,C.pfill,"E"),X.pt(0,R,C.black,"R(5|−1|6)"),
     X.ar(2,R,add(R,n),C.n,"n",{vec:1,off:[0,1]}),X.ln(3,R,n,C.help,"l"),X.pt(4,Lf,C.help,"L(1|1|2)"),X.sg(5,R,Lf,C.goal,"d = 6",{w:5}),X.rt(5,Lf,n,[1,2,0])];},
   peh:()=>{const n=[2,-1,2],R=[5,-1,6],Lf=[1,1,2];return[X.pl(0,n,5,C.plane,C.pfill,"E"),X.pt(0,R,C.black,"R(5|−1|6)"),
@@ -3537,14 +3608,45 @@ function planePoly(n,b,box){
   const ctr=avg(out),u=nrm(sub(out[0],ctr)),w=cross(nrm(n),u);
   return out.sort((p,q)=>Math.atan2(dot(sub(p,ctr),w),dot(sub(p,ctr),u))-Math.atan2(dot(sub(q,ctr),w),dot(sub(q,ctr),u)));
 }
+/* Sammelliste 65 (Benjamin 11.12.): Ebenen als Parallelogramm mittig um das Wichtige der Aufgabe.
+   Spurdreieck/-parallelogramm nur, wo die Lage im Koordinatensystem das Thema ist (Ebene zeichnen, KF → PF über Spurpunkte). */
+const SPUR_IDS=/^(ez\d|kpf\d?|spur)$/;
+function planeParallelograms(list){
+  const pls=list.filter(o=>o.k==="pl"); if(!pls.length)return;
+  const all=[];list.forEach(o=>{["p","a","b"].forEach(k=>{if(Array.isArray(o[k])&&o[k].length===3)all.push(o[k]);});if(o.pts)o.pts.forEach(p=>all.push(p));});
+  const onP=o=>{const r=[];all.forEach(q=>{if(Math.abs(dot(o.n,q)-o.rhs)<1e-6*Math.max(1,len(o.n)))r.push(q);});
+    list.forEach(l=>{if(l.k!=="ln")return;const nv=dot(o.n,l.v);
+      if(Math.abs(nv)<1e-9){if(Math.abs(dot(o.n,l.p)-o.rhs)<1e-6){const u_=nrm(l.v);r.push(add(l.p,mul(u_,-1.6)),add(l.p,mul(u_,1.6)));}}
+      else{const S_=add(l.p,mul(l.v,(o.rhs-dot(o.n,l.p))/nv));if(S_.every(x=>Math.abs(x)<12))r.push(S_);}});
+    return r;};
+  const imp=[];pls.forEach(o=>{o._on=onP(o);o._on.forEach(q=>imp.push(q));});
+  const G=imp.length?avg(imp):(all.length>1?avg(all.filter(q=>len(q)>1e-9)):[1,1,1]);
+  let H=0;
+  pls.forEach(o=>{const nh=nrm(o.n),c=add(sub(G,mul(nh,dot(nh,G))),mul(nh,o.rhs/len(o.n)));
+    const ax=[0,1,2].sort((x,y)=>Math.abs(nh[x])-Math.abs(nh[y]))[0],ea=[0,0,0];ea[ax]=1;
+    const f1_=nrm(sub(ea,mul(nh,dot(nh,ea)))),f2_=cross(nh,f1_),w=30*Math.PI/180;
+    const e1=add(mul(f1_,Math.cos(w)),mul(f2_,Math.sin(w))),e2=cross(nh,e1);
+    let h=o.sz||2.6;if(!o.sz)o._on.forEach(q=>{h=Math.max(h,Math.abs(dot(sub(q,c),e1))*1.15+0.9,Math.abs(dot(sub(q,c),e2))*1.15+0.9);});
+    o._c=c;o._e1=e1;o._e2=e2;o._h=h;if(!o.sz)H=Math.max(H,h);});
+  pls.forEach(o=>{const h=o.sz?o._h:H;o._poly=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>add(o._c,add(mul(o._e1,a*h),mul(o._e2,b*h))));});
+}
 function exSetup(list){
   EXV.items=list; EXV.open=new Set(); EXV.t0=new Map(); EXV.zoom=1;
+  const spur=!!(proc&&SPUR_IDS.test(proc.id));
+  list.forEach(o=>{delete o._poly;});
   const pts=[O3];
   list.forEach(o=>{["p","a","b"].forEach(k=>{if(Array.isArray(o[k]))pts.push(o[k]);});if(o.pts)o.pts.forEach(p=>pts.push(p));});
   const mn=[0,0,0],mx=[0,0,0];pts.forEach(p=>{for(let i=0;i<3;i++){mn[i]=Math.min(mn[i],p[i]);mx[i]=Math.max(mx[i],p[i]);}});
   EXV.box=[mn.map(x=>Math.floor(x)-1),mx.map(x=>Math.ceil(x)+1)];
-  list.forEach(o=>{if(o.k!=="pl")return; if(Math.abs(o.rhs)>1e-9&&o.n.every(c=>Math.abs(c)>1e-9)&&o.n.every(c=>Math.abs(o.rhs/c)<=8)){o.n.forEach((c,i)=>{const v=o.rhs/c;mn[i]=Math.min(mn[i],v);mx[i]=Math.max(mx[i],v);});EXV.box=[mn.map(x=>Math.floor(x)-1),mx.map(x=>Math.ceil(x)+1)];}});
-  list.forEach(o=>{if(o.k!=="pl"||planePoly(o.n,o.rhs,EXV.box))return; o.n.forEach((c,i)=>{if(c){const v=o.rhs/c;if(Math.abs(v)<=8){mn[i]=Math.min(mn[i],v);mx[i]=Math.max(mx[i],v);}}}); EXV.box=[mn.map(x=>Math.floor(x)-1),mx.map(x=>Math.ceil(x)+1)];});
+  /* parallele Ebenen behalten ihre deckungsgleichen Ausschnitte (Regel 67) */
+  const par=list.filter(o=>o.k==="pl").some(o=>list.some(q=>q!==o&&q.k==="pl"&&len(cross(q.n,o.n))<1e-9*len(q.n)*len(o.n)));
+  if(!spur){
+    if(!par){planeParallelograms(list);
+      list.forEach(o=>{if(o._poly)o._poly.forEach(p=>{for(let i=0;i<3;i++){mn[i]=Math.min(mn[i],p[i]);mx[i]=Math.max(mx[i],p[i]);}});});
+      EXV.box=[mn.map(x=>Math.floor(x)-1),mx.map(x=>Math.ceil(x)+1)];}
+  }
+  if(spur||par)list.forEach(o=>{if(o.k!=="pl")return; if(Math.abs(o.rhs)>1e-9&&o.n.every(c=>Math.abs(c)>1e-9)&&o.n.every(c=>Math.abs(o.rhs/c)<=8)){o.n.forEach((c,i)=>{const v=o.rhs/c;mn[i]=Math.min(mn[i],v);mx[i]=Math.max(mx[i],v);});EXV.box=[mn.map(x=>Math.floor(x)-1),mx.map(x=>Math.ceil(x)+1)];}});
+  list.forEach(o=>{if(o.k!=="pl"||o._poly||planePoly(o.n,o.rhs,EXV.box))return; o.n.forEach((c,i)=>{if(c){const v=o.rhs/c;if(Math.abs(v)<=8){mn[i]=Math.min(mn[i],v);mx[i]=Math.max(mx[i],v);}}}); EXV.box=[mn.map(x=>Math.floor(x)-1),mx.map(x=>Math.ceil(x)+1)];});
   EXV.ax={P:mx.map(x=>Math.max(2,Math.ceil(x)+1)),N:mn.map(x=>Math.max(0,Math.ceil(-x)+(x<0?1:0)))};
   EXV.cx=mul(add(EXV.box[0],EXV.box[1]),.5);
   exAutoView(list); exFit(); exRender();
@@ -3583,7 +3685,7 @@ let OCC=[];
 function exOccluders(){
   OCC=[];
   for(const o of EXV.items){ if(!visEx(o))continue; let P3=null;
-    if(o.k==="pl")P3=planePoly(o.n,o.rhs,EXV.box); else if(o.k==="poly")P3=o.pts;
+    if(o.k==="pl")P3=o._poly||planePoly(o.n,o.rhs,EXV.box); else if(o.k==="poly")P3=o.pts;
     if(!P3||P3.length<3)continue;
     const sp=P3.map(exProj),[A,B,Cq]=[sp[0],sp[1],sp[2]];
     const det=(B[0]-A[0])*(Cq[1]-A[1])-(Cq[0]-A[0])*(B[1]-A[1]); if(Math.abs(det)<1e-3)continue;
@@ -3624,14 +3726,14 @@ function exRender(){
   for(const o of EXV.items){ if(o.after&&(o.s===0||EXV.open.has(o.s))&&exAge(o.s)<o.after)busy=true; }
   for(let o of EXV.items){ if(!visEx(o))continue;
     switch(o.k){
-      case "pl":{const poly=planePoly(o.n,o.rhs,EXV.box);if(!poly)break;const sp=poly.map(exProj);
+      case "pl":{const poly=o._poly||planePoly(o.n,o.rhs,EXV.box);if(!poly)break;const sp=poly.map(exProj);
         fills.push({d:avg(sp.map(s=>[0,0,s[2]]))[2],svg:`<polygon points="${sp.map(s=>f1(s[0])+","+f1(s[1])).join(" ")}" fill="${o.fill}" opacity="${o.fop||.5}" stroke="${o.c}" stroke-width="1.6"/>`});
         if(o.l){const top=sp.reduce((m,s,i)=>s[1]<sp[m][1]?i:m,0);labs+=labelSVG(sp[top][0]+14,sp[top][1]+10,{t:o.l,fs:16},o.lc||o.c,1);}break;}
       case "poly":{const sp=o.pts.map(exProj);fills.push({d:avg(sp.map(s=>[0,0,s[2]]))[2],svg:`<polygon points="${sp.map(s=>f1(s[0])+","+f1(s[1])).join(" ")}" fill="${o.fill}" opacity="${o.op||.6}" stroke="${o.c}" stroke-width="1.8" stroke-linejoin="round"/>`});break;}
       case "ln":{const cl=clipLine(o.p,o.v,EXV.box);if(!cl)break;const a=exProj(cl[0]),b=exProj(cl[1]);
-        lines+=exStroke(cl[0],cl[1],o.c,o.w||3,o.dash);XLIN.push([a,b]);
+        lines+=exStroke(cl[0],cl[1],o.c,o.w&&o.w<2.4?o.w:2.6,o.dash);XLIN.push([a,b]);
         if(o.l)labs+=labelSVG(b[0]+(b[0]>a[0]?10:-10),b[1]-12,{t:o.l,fs:16},o.c,1);break;}
-      case "sg":{lines+=exStroke(o.a,o.b,o.c,o.w||3,o.dash);XLIN.push([exProj(o.a),exProj(o.b)]);
+      case "sg":{lines+=exStroke(o.a,o.b,o.c,o.w&&o.w<2.4?o.w:2.6,o.dash);XLIN.push([exProj(o.a),exProj(o.b)]);
         if(o.l)lab(lerp(o.a,o.b,.5),o.l,o.c,{dx:o.fs?0:30,dy:0,fs:o.fs});break;}
       case "ar":{const [oa,ob,run]=exMv(o);if(run)busy=true;if(o.mv&&o.ghost)lines+=exStroke(o.mv.a,add(o.mv.a,sub(o.b,o.a)),o.c,(o.w||3.2)*0.6,"4 5");o={...o,a:oa,b:ob};const a=exProj(o.a),b=exProj(o.b),w=o.w||3.2,dx=b[0]-a[0],dy=b[1]-a[1],Ls=Math.hypot(dx,dy);if(Ls<1)break;
         const hl=Math.min(10+w*1.6,Ls*.5),ct=1-hl*.75/Ls,cut=[a[0]+dx*ct,a[1]+dy*ct];
