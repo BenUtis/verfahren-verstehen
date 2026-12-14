@@ -201,7 +201,7 @@ body.lay-c{background:#f6f7fb}
   #vars .vk{font-size:13px}
   .chip{padding:6px 12px;font-size:14px;min-height:40px}
 }
-.sq{white-space:nowrap}.sq .rad{border-top:0.09em solid currentColor;padding:0.06em 0.08em 0 0.06em;margin-left:0.02em}.fr .sq{display:inline-block;margin-top:0.28em}
+.sq{display:inline-flex;position:relative;padding-left:0.7em;white-space:nowrap;text-indent:0}.sq>svg{position:absolute;left:0;top:0;width:0.75em;height:100%;overflow:visible}.sq .rad{border-top:0.08em solid currentColor;padding:0.14em 0.1em 0 0.06em;line-height:1.15}.fr .sq{margin-top:0.2em}
 </style>
 </head>
 <body>
@@ -295,9 +295,10 @@ const x1="x<sub>1</sub>",x2="x<sub>2</sub>",x3="x<sub>3</sub>";
 const NW=t=>`<span class="nw">${t}</span>`;
 /* Punkte wie A(1 | 2 | 3) nie mitten im Punkt umbrechen (B7/Regel 70) */
 /* Benjamin 14.12.: Wurzelstrich über dem ganzen Radikanden (wie Vektor 3D) */
+const SQSVG='<svg viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 12 L3 10.5 L5.5 19 L9.6 0.6 L10 0.6" fill="none" stroke="currentColor" stroke-width="1.3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>';
 function sqrtHtml(h) {
   h = String(h); if (!h.includes("√")) return h; h = h.replace(/√((?:<span[^>]*>)+)(?=\()/g, "$1√"); let out = "", i = 0;
-  const wrap = x => `<span class="sq">√<span class="rad">${x}</span></span>`;
+  const wrap = x => `<span class="sq">${SQSVG}<span class="rad">${x}</span></span>`;
   while (i < h.length) { const c = h[i];
     if (c === "<") { const j = h.indexOf(">", i); if (j < 0) { out += h.slice(i); break; } out += h.slice(i, j + 1); i = j + 1; continue; }
     if (c !== "√") { out += c; i++; continue; }
