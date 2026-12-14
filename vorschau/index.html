@@ -977,11 +977,11 @@ const P=o=>PROCS.push(o);
   });
 })();
 
-/* A3 Abstand windschiefer Geraden (Lotfußpunkte | Hilfsebene) */
+/* A3 Abstand windschiefer Geraden (Hilfsebene | Lotfußpunkte) */
 (()=>{
   const hd=nrm([0.55,1,0]), Gs=[0,0,2], Ht=[0,0,0], O=[2.6,-2.6,-0.7];
   const g=K("g",C.line), h=K("h",C.line), u=VV("u",C.dir), v=VV("v",C.dirB);
-  const fam={fam:"ws",famTitle:"Abstand windschiefer Geraden",famShort:"Lotfußpunkte oder Hilfsebene",varKind:"Weg"};
+  const fam={fam:"ws",famTitle:"Abstand windschiefer Geraden",famShort:"Hilfsebene oder Lotfußpunkte",varKind:"Weg"};
   const common=[
     seg("h",mul(hd,4.0),mul(hd,-3.0),C.line,{w:4,lab:L("h",14,-8,{at:"a"})}),
     seg("g",[-4.8,0,2],[3.1,0,2],C.line,{w:4,halo:1,lab:L("g",16,6,{at:"b"})}),
@@ -996,42 +996,6 @@ const P=o=>PROCS.push(o);
   const v3d={rows:["g: x = (3|-3|3) + s*(1|2|0)","h: x = (-2|1|1) + t*(1|0|-1)"],sel:["g","h"],task:"dist"};
   const mG=V=>[-1.6+1.9*Math.sin(V.T*0.9),0,2], mH=V=>mul(hd,1.0+1.7*Math.sin(V.T*1.25+1));
   const GH=VV("G<sub>s</sub>H<sub>t</sub>");
-  P({id:"ws",given:`${K("g",C.line)}: ${VV("x")} = ${VV("p",C.sv)} + s · ${VV("u",C.dir)}, ${K("h",C.line)}: ${VV("x")} = ${VV("q",C.sv)} + t · ${VV("v",C.dirB)}`,group:"Abstände",title:"Windschiefe Geraden: Lotfußpunkte",goal:"d(g; h)",var:"Lotfußpunkte",...fam,
-    view:{az:22,el:22},
-    els:[...common,
-      arr("svg",O,[0.6,0,2],C.sv,{w:2.2,lab:L("p",8,-14,{vec:1,at:"m"})}),
-      arr("svh",O,mul(hd,-1.4),C.sv,{w:2.2,lab:L("q",0,16,{vec:1,at:"m"})}),
-      pt("P",[0.6,0,2],C.black,L("P",-4,-16)),pt("Q",mul(hd,-1.4),C.black,L("Q",-16,-4)),
-      arr("u",[0.6,0,2],[1.9,0,2],C.dir,{w:6,lab:L("u",4,-16,{vec:1,at:"m"})}),
-      arr("v",mul(hd,-1.4),mul(hd,-2.7),C.dirB,{w:6,lab:L("v",-18,4,{vec:1,at:"m"})}),
-      arr("md",mG,mH,C.help,{w:3.4,halo:1,live:1,lab:L("G_sH_t",26,-4,{vec:1,at:"m"})}),
-      pt("mG",mG,C.help,L("G_s",-6,-18),{live:1}),
-      pt("mH",mH,C.help,L("H_t",20,14),{live:1}),
-      arr("lot",Gs,Ht,C.help,{w:3.4,halo:1,lab:L("G_sH_t",-40,0,{vec:1,at:"m"})}),
-      rt("rtG",Gs,[0,0,-1],[1,0,0],C.help),
-      rt("rtH",Ht,[0,0,1],mul(hd,-1),C.help),
-      pt("Gs",Gs,C.help,L("G_s",-22,-14)),
-      pt("Ht",Ht,C.help,L("H_t",22,16)),
-      seg("d",Gs,Ht,C.goal,{w:5,lab:L("d",14,0,{at:"m"})})
-    ],
-    steps:[
-      {show:["h","g","O","svg","svh","P","Q"],t:t0},
-      {show:["sought","rtSG","rtSH"],t:t1},
-      {show:["u","v"],t:`Die Richtungsvektoren ablesen: ${u} gehört zu ${g}, ${v} gehört zu ${h}.`},
-      {show:["mG","mH","md"],t:`<b>Allgemeine Punkte</b> G<sub>s</sub> auf ${g} und H<sub>t</sub> auf ${h} aufschreiben. Sie hängen von s und t ab. Je nach s und t ist die Verbindung ${GH} länger oder kürzer.`},
-      {hide:["mG","mH","md","sought","rtSG","rtSH"],show:["lot","rtG","rtH","Gs","Ht"],t:`Die kürzeste Verbindung steht senkrecht auf <i>beiden</i> Geraden:<br>${GH} · ${u} = 0 und ${GH} · ${v} = 0.<br>Aus diesen zwei Gleichungen bekommt man s und t – also die Lotfußpunkte G<sub>s</sub> und H<sub>t</sub>.`},
-      {show:["d"],h:"Ergebnis",t:`Der Abstand ist die Länge des Verbindungsvektors:<br><b>d(g; h) = |${GH}|</b>`}
-    ],
-    ex:{task:exTask,
-      steps:[
-        ["1. Formel",`d(g; h) = |${GH}| mit ${GH} ⊥ ${VV("u",C.dir)} und ${GH} ⊥ ${VV("v",C.dirB)}`],
-        ["2. Allgemeine Punkte",`G<sub>s</sub>(3 + s | −3 + 2s | 3), H<sub>t</sub>(−2 + t | 1 | 1 − t)<br>${GH} = ${cv("−2 + t − (3 + s)","1 − (−3 + 2s)","1 − t − 3")} = ${cv("t − s − 5","4 − 2s","−t − 2")}`],
-        ["3. Senkrecht zu beiden Geraden",`${GH} · ${cv(1,2,0)} = 0: (t − s − 5) + 2 · (4 − 2s) = 0<br>${GH} · ${cv(1,0,-1)} = 0: (t − s − 5) − (−t − 2) = 0<br>${LG([["I","t","−","5s","=","−3"],["II","2t","−","s","=","3"]])}`],
-        ["4. LGS lösen",`${ZIEL}${LG([["I","t","−","5s","=","−3"],["II","2t","−","s","=","3"],["~","(−2) · I + II","","","9s","=","9","⇒ <b>s = 1</b>"],["~","In I","t","","","=","−3 + 5","⇒ <b>t = 2</b>"]])}<br>G(4 | −1 | 3), H(0 | 1 | −1)`],
-        ["5. Abstand",`${VV("GH")} = ${VB([4,-1,3],[0,1,-1])}<br>|${VV("GH")}| = ${ABS(cv(-4,2,-4))} = √((−4)² + 2² + (−4)²) = √36 = <b>6</b><br>Der Abstand beträgt 6 LE.`]
-      ],
-      probe:`Probe: ${cv(-4,2,-4)} · ${cv(1,2,0)} = −4 + 4 + 0 = 0 ✓ und ${cv(-4,2,-4)} · ${cv(1,0,-1)} = −4 + 0 + 4 = 0 ✓`,v3d}
-  });
   const Pp=[-2.2,0,2], Lf=[-2.2,0,0], Hp=mul(hd,-1.2), O2=[2.8,-2.9,-0.8];
   const E=K("E",C.help), n=VV("n",C.n), Pt=K("P",C.black), Ll=K("L",C.help);
   P({id:"wsh",given:`${K("g",C.line)}: ${VV("x")} = ${VV("p",C.sv)} + s · ${VV("u",C.dir)}, ${K("h",C.line)}: ${VV("x")} = ${VV("q",C.sv)} + t · ${VV("v",C.dirB)}`,group:"Abstände",title:"Windschiefe Geraden: Hilfsebene",goal:"d(g; h)",var:"Hilfsebene",...fam,
@@ -1072,6 +1036,42 @@ const P=o=>PROCS.push(o);
         ["4. Einsetzen",`P(3 | −3 | 3) ist Stützpunkt von g:<br>d = ${FR("|2 · 3 + (−1) · (−3) + 2 · 3 − (−3)|","√(2² + (−1)² + 2²)")} = ${FR("18","3")} = <b>6</b><br>Der Abstand beträgt 6 LE.`]
       ],
       probe:`Probe: Der Weg über die Lotfußpunkte ergibt ebenfalls d = 6 ✓`,v3d}
+  });
+  P({id:"ws",given:`${K("g",C.line)}: ${VV("x")} = ${VV("p",C.sv)} + s · ${VV("u",C.dir)}, ${K("h",C.line)}: ${VV("x")} = ${VV("q",C.sv)} + t · ${VV("v",C.dirB)}`,group:"Abstände",title:"Windschiefe Geraden: Lotfußpunkte",goal:"d(g; h)",var:"Lotfußpunkte",...fam,
+    view:{az:22,el:22},
+    els:[...common,
+      arr("svg",O,[0.6,0,2],C.sv,{w:2.2,lab:L("p",8,-14,{vec:1,at:"m"})}),
+      arr("svh",O,mul(hd,-1.4),C.sv,{w:2.2,lab:L("q",0,16,{vec:1,at:"m"})}),
+      pt("P",[0.6,0,2],C.black,L("P",-4,-16)),pt("Q",mul(hd,-1.4),C.black,L("Q",-16,-4)),
+      arr("u",[0.6,0,2],[1.9,0,2],C.dir,{w:6,lab:L("u",4,-16,{vec:1,at:"m"})}),
+      arr("v",mul(hd,-1.4),mul(hd,-2.7),C.dirB,{w:6,lab:L("v",-18,4,{vec:1,at:"m"})}),
+      arr("md",mG,mH,C.help,{w:3.4,halo:1,live:1,lab:L("G_sH_t",26,-4,{vec:1,at:"m"})}),
+      pt("mG",mG,C.help,L("G_s",-6,-18),{live:1}),
+      pt("mH",mH,C.help,L("H_t",20,14),{live:1}),
+      arr("lot",Gs,Ht,C.help,{w:3.4,halo:1,lab:L("G_sH_t",-40,0,{vec:1,at:"m"})}),
+      rt("rtG",Gs,[0,0,-1],[1,0,0],C.help),
+      rt("rtH",Ht,[0,0,1],mul(hd,-1),C.help),
+      pt("Gs",Gs,C.help,L("G_s",-22,-14)),
+      pt("Ht",Ht,C.help,L("H_t",22,16)),
+      seg("d",Gs,Ht,C.goal,{w:5,lab:L("d",14,0,{at:"m"})})
+    ],
+    steps:[
+      {show:["h","g","O","svg","svh","P","Q"],t:t0},
+      {show:["sought","rtSG","rtSH"],t:t1},
+      {show:["u","v"],t:`Die Richtungsvektoren ablesen: ${u} gehört zu ${g}, ${v} gehört zu ${h}.`},
+      {show:["mG","mH","md"],t:`<b>Allgemeine Punkte</b> G<sub>s</sub> auf ${g} und H<sub>t</sub> auf ${h} aufschreiben. Sie hängen von s und t ab. Je nach s und t ist die Verbindung ${GH} länger oder kürzer.`},
+      {hide:["mG","mH","md","sought","rtSG","rtSH"],show:["lot","rtG","rtH","Gs","Ht"],t:`Die kürzeste Verbindung steht senkrecht auf <i>beiden</i> Geraden:<br>${GH} · ${u} = 0 und ${GH} · ${v} = 0.<br>Aus diesen zwei Gleichungen bekommt man s und t – also die Lotfußpunkte G<sub>s</sub> und H<sub>t</sub>.`},
+      {show:["d"],h:"Ergebnis",t:`Der Abstand ist die Länge des Verbindungsvektors:<br><b>d(g; h) = |${GH}|</b>`}
+    ],
+    ex:{task:exTask,
+      steps:[
+        ["1. Formel",`d(g; h) = |${GH}| mit ${GH} ⊥ ${VV("u",C.dir)} und ${GH} ⊥ ${VV("v",C.dirB)}`],
+        ["2. Allgemeine Punkte",`G<sub>s</sub>(3 + s | −3 + 2s | 3), H<sub>t</sub>(−2 + t | 1 | 1 − t)<br>${GH} = ${cv("−2 + t − (3 + s)","1 − (−3 + 2s)","1 − t − 3")} = ${cv("t − s − 5","4 − 2s","−t − 2")}`],
+        ["3. Senkrecht zu beiden Geraden",`${GH} · ${cv(1,2,0)} = 0: (t − s − 5) + 2 · (4 − 2s) = 0<br>${GH} · ${cv(1,0,-1)} = 0: (t − s − 5) − (−t − 2) = 0<br>${LG([["I","t","−","5s","=","−3"],["II","2t","−","s","=","3"]])}`],
+        ["4. LGS lösen",`${ZIEL}${LG([["I","t","−","5s","=","−3"],["II","2t","−","s","=","3"],["~","(−2) · I + II","","","9s","=","9","⇒ <b>s = 1</b>"],["~","In I","t","","","=","−3 + 5","⇒ <b>t = 2</b>"]])}<br>G(4 | −1 | 3), H(0 | 1 | −1)`],
+        ["5. Abstand",`${VV("GH")} = ${VB([4,-1,3],[0,1,-1])}<br>|${VV("GH")}| = ${ABS(cv(-4,2,-4))} = √((−4)² + 2² + (−4)²) = √36 = <b>6</b><br>Der Abstand beträgt 6 LE.`]
+      ],
+      probe:`Probe: ${cv(-4,2,-4)} · ${cv(1,2,0)} = −4 + 4 + 0 = 0 ✓ und ${cv(-4,2,-4)} · ${cv(1,0,-1)} = −4 + 0 + 4 = 0 ✓`,v3d}
   });
 })();
 
