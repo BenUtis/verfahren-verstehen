@@ -201,6 +201,7 @@ body.lay-c{background:#f6f7fb}
   #vars .vk{font-size:13px}
   .chip{padding:6px 12px;font-size:14px;min-height:40px}
 }
+.sq{white-space:nowrap}.sq .rad{border-top:0.09em solid currentColor;padding:0.06em 0.08em 0 0.06em;margin-left:0.02em}.fr .sq{display:inline-block;margin-top:0.28em}
 </style>
 </head>
 <body>
@@ -293,7 +294,24 @@ const x1="x<sub>1</sub>",x2="x<sub>2</sub>",x3="x<sub>3</sub>";
 /* Nicht umbrechen (Punkte, kurze Gleichungen; Prüfliste 70) */
 const NW=t=>`<span class="nw">${t}</span>`;
 /* Punkte wie A(1 | 2 | 3) nie mitten im Punkt umbrechen (B7/Regel 70) */
-const NWP=h=>h.replace(/(?:[A-ZÄÖÜ][A-Za-z₀-₉′'ₐₛₜ]*(?:<sub>[^<]{1,4}<\/sub>)?)?\([^()<>|]+\|[^()<>|]+\|[^()<>|]+\)(?: [✓✗])?/g,m=>`<span class="nw">${m}</span>`);
+/* Benjamin 14.12.: Wurzelstrich über dem ganzen Radikanden (wie Vektor 3D) */
+function sqrtHtml(h) {
+  h = String(h); if (!h.includes("√")) return h; h = h.replace(/√((?:<span[^>]*>)+)(?=\()/g, "$1√"); let out = "", i = 0;
+  const wrap = x => `<span class="sq">√<span class="rad">${x}</span></span>`;
+  while (i < h.length) { const c = h[i];
+    if (c === "<") { const j = h.indexOf(">", i); if (j < 0) { out += h.slice(i); break; } out += h.slice(i, j + 1); i = j + 1; continue; }
+    if (c !== "√") { out += c; i++; continue; }
+    let k = i + 1;
+    if (h[k] === "(") { let d = 0, tg = 0, ok = false, e = k;
+      for (; e < h.length; e++) { const ch = h[e];
+        if (ch === "<") { const j = h.indexOf(">", e); if (j < 0) break; const t = h.slice(e, j + 1); if (/^<\//.test(t)) tg--; else if (!/\/>$|^<(br|wbr|img|input)\b/i.test(t)) tg++; if (tg < 0) break; e = j; continue; }
+        if (ch === "(") d++; else if (ch === ")") { d--; if (d === 0) { ok = tg === 0; break; } } }
+      if (ok) { out += wrap(sqrtHtml(h.slice(k + 1, e))); i = e + 1; continue; } }
+    const m = h.slice(k).match(/^[0-9]+(?:,[0-9]+)?|^[a-zA-Z][₀-₉]?/);
+    if (m) { out += wrap(m[0]); i = k + m[0].length; continue; }
+    out += c; i++; }
+  return out; }
+const NWP=h=>sqrtHtml(h).replace(/(?:[A-ZÄÖÜ][A-Za-z₀-₉′'ₐₛₜ]*(?:<sub>[^<]{1,4}<\/sub>)?)?\([^()<>|]+\|[^()<>|]+\|[^()<>|]+\)(?: [✓✗])?/g,m=>`<span class="nw">${m}</span>`);
 /* Normalenform → Koordinatenform, überall gleich (Prüfliste 33/50, Benjamin 09.12.): NIE ausmultiplizieren.
    [x⃗ − p⃗] · n⃗ = 0 → n⃗ · (x₁|x₂|x₃) = n⃗ · p⃗ → n₁x₁ + n₂x₂ + n₃x₃ = n₁·p₁ + n₂·p₂ + n₃·p₃ = b → KF */
 const KFL=n=>{let s="";n.forEach((c,i)=>{if(!c)return;const a=Math.abs(c),xv=[x1,x2,x3][i],t=(a===1?"":num(a))+xv;s+=s?(c<0?" − ":" + ")+t:(c<0?"−":"")+t;});return s||"0";};
